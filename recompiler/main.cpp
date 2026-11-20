@@ -39,7 +39,8 @@ namespace
 
 int main(int argc, char** argv)
 {
-    fs::path discPath, outDir, extraPath;
+    fs::path discPath, outDir;
+    std::vector<fs::path> extraPaths;
     int files = 32;
     bool any = false;
     for (int i = 1; i < argc; i++)
@@ -51,7 +52,7 @@ int main(int argc, char** argv)
         else if (a == "--out")
             outDir = fs::u8path(next());
         else if (a == "--extra")
-            extraPath = fs::u8path(next());
+            extraPaths.push_back(fs::u8path(next())); // May be given more than once.
         else if (a == "--files")
             files = std::max(1, std::stoi(next()));
         else if (a == "--any")
@@ -114,10 +115,11 @@ int main(int argc, char** argv)
     printf("info %s: %u bytes at %08X, entry %08X, sha1 %s\n", bootName.c_str(), tSize, tAddr, img.entry, hash.c_str());
 
     std::set<uint32_t> extra;
-    if (!extraPath.empty())
+    for (const fs::path& extraPath : extraPaths)
     {
         std::ifstream in(extraPath);
         std::string line;
+        size_t before = extra.size();
         while (std::getline(in, line))
         {
             if (line.empty() || line[0] == '#')
@@ -126,7 +128,7 @@ int main(int argc, char** argv)
             if (img.Contains(a))
                 extra.insert(a);
         }
-        printf("info %zu extra entry points from %s\n", extra.size(), extraPath.string().c_str());
+        printf("info %zu extra entry points from %s\n", extra.size() - before, extraPath.string().c_str());
     }
 
     Progress(0.02, "Finding the game's code");

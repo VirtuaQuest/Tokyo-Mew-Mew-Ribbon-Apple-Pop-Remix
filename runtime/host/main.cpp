@@ -13,6 +13,7 @@
 #include "settings.h"
 #include "video.h"
 #include "png.h"
+#include "assets.h"
 #include "../bios/bios.h"
 #include "../bios/memcard.h"
 #include "../core/exec.h"
@@ -58,6 +59,7 @@ namespace
     fs::path g_shotDir = "shots";
     bool g_fastForward;
     int g_tracePc; // Log the CPU's position every n frames.
+    fs::path g_extractDir; // Taking the icon and logo from the game (Setup).
     std::vector<SDL_Gamepad*> g_gamepads;
     SDL_Scancode g_keys[16][4];
 
@@ -128,8 +130,35 @@ namespace
         }
     }
 
+    FILE* g_wav;
+    uint32_t g_wavFrames;
+
+    void WavHeader(FILE* f, uint32_t frames)
+    {
+        uint32_t bytes = frames * 4, riff = 36 + bytes, fmtSize = 16, rate = 44100, byteRate = 44100 * 4;
+        uint16_t pcm = 1, channels = 2, align = 4, bits = 16;
+        fseek(f, 0, SEEK_SET);
+        fwrite("RIFF", 1, 4, f);
+        fwrite(&riff, 4, 1, f);
+        fwrite("WAVEfmt ", 1, 8, f);
+        fwrite(&fmtSize, 4, 1, f);
+        fwrite(&pcm, 2, 1, f);
+        fwrite(&channels, 2, 1, f);
+        fwrite(&rate, 4, 1, f);
+        fwrite(&byteRate, 4, 1, f);
+        fwrite(&align, 2, 1, f);
+        fwrite(&bits, 2, 1, f);
+        fwrite("data", 1, 4, f);
+        fwrite(&bytes, 4, 1, f);
+    }
+
     void AudioOut(const int16_t* samples, int frames)
     {
+        if (g_wav)
+        {
+            fwrite(samples, 4, size_t(frames), g_wav);
+            g_wavFrames += uint32_t(frames);
+        }
         if (!g_audio || g_fastForward)
             return;
         SDL_PutAudioStreamData(g_audio, samples, frames * 4);
@@ -282,6 +311,14 @@ namespace
     void OnFrame()
     {
         g_frame++;
+        if (!g_extractDir.empty())
+        {
+            host::assets::OnFrame(g_frame, g_extractDir);
+            psx::input::g_pads[0].buttons = host::assets::ScriptedButtons(g_frame);
+            if (g_frame >= host::assets::LAST_FRAME)
+                psx::ExecRequestStop();
+            return;
+        }
         if (g_tracePc && g_frame % g_tracePc == 0)
             fprintf(stderr, "[frame %llu] pc %08X ra %08X sp %08X sr %08X istat %03X imask %03X draws %u\n", (unsigned long long)g_frame, psx::g_cpu.pc,
                 psx::g_cpu.r[psx::RA], psx::g_cpu.r[psx::SP], psx::g_cpu.cop0[psx::COP0_SR], psx::g_iStat, psx::g_iMask, psx::gpu::TakeDrawCount());
@@ -401,12 +438,23 @@ int main(int argc, char** argv)
             while (std::getline(s, n, ','))
                 psx::g_breakpoints.push_back(uint32_t(std::stoul(n, nullptr, 16)));
         }
+        else if (a == "--wav")
+        {
+            _wfopen_s(&g_wav, fs::u8path(next()).c_str(), L"wb");
+            if (g_wav)
+                WavHeader(g_wav, 0);
+        }
         else if (a == "--log-sio")
             psx::hw::g_sioLog = true;
         else if (a == "--log-dma")
             psx::hw::g_dmaLog = true;
         else if (a == "--log-cd")
             psx::cdrom::g_log = true;
+        else if (a == "--extract-assets")
+        {
+            g_extractDir = fs::u8path(next());
+            g_headless = true;
+        }
         else if (a == "--trace-pc")
             g_tracePc = std::stoi(next());
         else if (a == "--log-bios")
@@ -414,6 +462,17 @@ int main(int argc, char** argv)
     }
 
     g_settings.Load(settingsPath);
+    if (!g_extractDir.empty())
+    {
+        // Fixed settings, so the frames are the same on every PC.
+        g_settings = host::Settings{};
+        g_settings.renderScale = 1;
+        g_settings.trueColor = false;
+        g_settings.fastLoading = 1;
+        g_settings.cpuSpeed = 100;
+        g_settings.english = false;
+        g_settings.volume = 0;
+    }
     g_userDir = g_exeDir / "user";
     std::error_code ec;
     fs::create_directories(g_userDir, ec);
@@ -424,6 +483,9 @@ int main(int argc, char** argv)
             gamePath = fs::u8path(f.Get("Game", "Disc"));
     }
 
+    // The window takes the program's icon (the one Setup made from the game) from its resources.
+    SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, "1");
+    SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON_SMALL, "1");
     if (!SDL_Init(g_headless ? 0 : (SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)))
         return Fail(std::string("SDL: ") + SDL_GetError());
 
@@ -438,12 +500,6 @@ int main(int argc, char** argv)
         g_window = SDL_CreateWindow("Tokyo Mew Mew", w, h, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (g_settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0));
         if (!g_window)
             return Fail(std::string("Can't open a window: ") + SDL_GetError());
-        fs::path icon = g_exeDir / "assets" / "icon.bmp";
-        if (SDL_Surface* s = SDL_LoadBMP(icon.string().c_str()))
-        {
-            SDL_SetWindowIcon(g_window, s);
-            SDL_DestroySurface(s);
-        }
         if (!host::video::Init(g_window, g_settings))
             return Fail("Direct3D 11 couldn't start.");
         SDL_AudioSpec spec{ SDL_AUDIO_S16, 2, 44100 };
@@ -470,6 +526,8 @@ int main(int argc, char** argv)
     psx::bios::Install();
     psx::hw::CdInsert(&image);
     psx::gpu::SetFrameCallback(OnFrame);
+    if (!g_extractDir.empty())
+        psx::gpu::TrackPrimitives(true);
     psx::spu::SetOutput(AudioOut);
     psx::memcard::g_cards[0].Load(g_userDir / "memcards" / "card1.mcd");
     psx::memcard::g_cards[1].Load(g_userDir / "memcards" / "card2.mcd");
@@ -493,6 +551,11 @@ int main(int argc, char** argv)
     fprintf(stderr, "[main] %llu frames in %.1f s (%.1f fps), %llu blocks, %llu interpreter entries\n", (unsigned long long)g_frame, seconds,
         g_frame / std::max(seconds, 0.001), (unsigned long long)psx::g_statBlocks, (unsigned long long)psx::g_statInterpreted);
 
+    if (g_wav)
+    {
+        WavHeader(g_wav, g_wavFrames);
+        fclose(g_wav);
+    }
     psx::bios::FlushCards();
     psx::WriteMissLog((g_userDir / "recomp_misses.txt").string().c_str());
     if (g_window)

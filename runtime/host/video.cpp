@@ -326,7 +326,13 @@ float4 ps(V i) : SV_Target
 
         int ww = 0, wh = 0;
         SDL_GetWindowSizeInPixels(g_window, &ww, &wh);
-        if (ww <= 0 || wh <= 0 || !g_rtv)
+        if (ww <= 0 || wh <= 0)
+            return;
+        // Keep the swap chain the size of the window (it can be made before the window settles on its size).
+        DXGI_SWAP_CHAIN_DESC1 desc{};
+        if (SUCCEEDED(g_swap->GetDesc1(&desc)) && (int(desc.Width) != ww || int(desc.Height) != wh))
+            Resize();
+        if (!g_rtv)
             return;
 
         // Where the picture goes in the window.

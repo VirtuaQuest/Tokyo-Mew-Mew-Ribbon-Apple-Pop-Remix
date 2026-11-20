@@ -68,6 +68,11 @@ namespace psx::hw
 
         uint32_t g_gpuReadLatch;
 
+        // Optional: which primitive of the frame last wrote each native pixel.
+        bool g_trackIds;
+        std::vector<uint32_t> g_primIds;
+        uint32_t g_primCounter;
+
         inline int SignExtend11(uint32_t v) { return int32_t(v << 21) >> 21; }
 
         inline uint8_t Expand5(uint32_t c5) { return uint8_t((c5 << 3) | (c5 >> 2)); }
@@ -230,6 +235,8 @@ namespace psx::hw
 
             uint32_t out = uint32_t(cr) | uint32_t(cg) << 8 | uint32_t(cb) << 16 | maskBit << 24;
             *dst = out;
+            if (g_trackIds)
+                g_primIds[(py / S) * VRAM_W + px / S] = g_primCounter;
             if (S == 1)
                 g_vram16[py * VRAM_W + px] = To16(out);
             else if ((px % S) == 0 && (py % S) == 0)
@@ -596,6 +603,8 @@ namespace psx::hw
                 {
                     int vx = (x + xx) & (VRAM_W - 1);
                     g_vram16[vy * VRAM_W + vx] = p16;
+                    if (g_trackIds)
+                        g_primIds[vy * VRAM_W + vx] = g_primCounter;
                 }
                 for (int sy = 0; sy < S; sy++)
                 {
@@ -698,6 +707,7 @@ namespace psx::hw
         {
             uint32_t c = g_cmd[0];
             uint32_t op = c >> 24;
+            g_primCounter++;
             if (op >= 0x20 && op < 0x40)
                 Polygon();
             else if (op >= 0x40 && op < 0x60)
@@ -1027,6 +1037,15 @@ namespace psx::gpu
     }
 
     void SetUploadHook(VramWriteHook hook) { g_uploadHook = hook; }
+
+    void TrackPrimitives(bool on)
+    {
+        g_trackIds = on;
+        g_primIds.assign(size_t(VRAM_W) * VRAM_H, 0);
+        g_primCounter = 0;
+    }
+
+    const uint32_t* PrimitiveIds() { return g_primIds.data(); }
 
     void WriteVramNative(int x, int y, int w, int h, const uint16_t* pixels)
     {

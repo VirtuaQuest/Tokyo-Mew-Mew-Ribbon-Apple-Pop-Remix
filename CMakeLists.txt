@@ -92,6 +92,7 @@ endif()
 # The game.
 add_executable(MewMew WIN32
     runtime/host/main.cpp
+    runtime/host/assets.cpp
     runtime/host/settings.cpp
     runtime/host/video.cpp
     runtime/game/game.cpp
@@ -108,6 +109,7 @@ endif()
 # A console build of the same game, for tests and logs.
 add_executable(MewMewCli
     runtime/host/main.cpp
+    runtime/host/assets.cpp
     runtime/host/settings.cpp
     runtime/host/video.cpp
     runtime/game/game.cpp
@@ -120,7 +122,8 @@ set_target_properties(MewMewCli PROPERTIES OUTPUT_NAME "TokyoMewMewCli")
 add_executable(MewLauncher WIN32
     launcher/main.cpp
     ui/theme.cpp
-    launcher/launcher.rc)
+    runtime/host/settings.cpp
+    ${CMAKE_BINARY_DIR}/game_icon.rc)
 target_include_directories(MewLauncher PRIVATE ui common runtime)
-target_link_libraries(MewLauncher PRIVATE comctl32 comdlg32 shell32 ole32 uxtheme gdiplus)
+target_link_libraries(MewLauncher PRIVATE comctl32 comdlg32 shell32 ole32 gdiplus msimg32)
 set_target_properties(MewLauncher PROPERTIES OUTPUT_NAME "TokyoMewMewLauncher")

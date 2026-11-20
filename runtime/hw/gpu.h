@@ -42,5 +42,9 @@ namespace psx::gpu
     using VramWriteHook = void (*)(int x, int y, int w, int h);
     void SetUploadHook(VramWriteHook hook);
     void WriteVramNative(int x, int y, int w, int h, const uint16_t* pixels);
+    // For taking pictures out of the game's frames: records which primitive (counted from 1, never reset) last wrote each
+    // native VRAM pixel.
+    void TrackPrimitives(bool on);
+    const uint32_t* PrimitiveIds();
     void ReadVramNative(int x, int y, int w, int h, uint16_t* out);
 }
