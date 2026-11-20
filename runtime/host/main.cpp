@@ -1,0 +1,507 @@
+// The game program: a window, sound and controllers around the recompiled game.
+//
+// Options (the launcher passes the first two):
+//   --game <cue or bin>   The disc image.
+//   --settings <ini>      Settings file (default: settings.ini next to this program).
+//   --interpreter         Run the game's code in the interpreter only (for comparing with the recompiled code).
+//   --headless            No window or sound; runs as fast as it can (tests).
+//   --frames <n>          Quit after n frames.
+//   --shot <frame>[,...]  Save a screenshot at these frames (into --out, default "shots").
+//   --out <folder>        Where test screenshots go.
+//   --script <file>       Lines of "<first frame> <frames> <buttons...>" pressed automatically (tests).
+//   --log-bios            Log the BIOS calls.
+#include "settings.h"
+#include "video.h"
+#include "png.h"
+#include "../bios/bios.h"
+#include "../bios/memcard.h"
+#include "../core/exec.h"
+#include "../core/gte.h"
+#include "../core/mem.h"
+#include "../core/sched.h"
+#include "../hw/cdrom.h"
+#include "../hw/gpu.h"
+#include "../hw/hw.h"
+#include "../hw/input.h"
+#include "../hw/spu.h"
+#include "../game/game.h"
+#include "../../common/disc.h"
+#include "../../common/ini.h"
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <set>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+namespace fs = std::filesystem;
+
+namespace
+{
+    host::Settings g_settings;
+    fs::path g_exeDir, g_userDir;
+    SDL_Window* g_window;
+    SDL_AudioStream* g_audio;
+    bool g_headless;
+    uint64_t g_frame;
+    uint64_t g_quitAt;
+    std::set<uint64_t> g_shotFrames;
+    fs::path g_shotDir = "shots";
+    bool g_fastForward;
+    int g_tracePc; // Log the CPU's position every n frames.
+    std::vector<SDL_Gamepad*> g_gamepads;
+    SDL_Scancode g_keys[16][4];
+
+    struct ScriptLine
+    {
+        uint64_t from, frames;
+        uint16_t buttons;
+    };
+    std::vector<ScriptLine> g_script;
+
+    using Clock = std::chrono::steady_clock;
+    Clock::time_point g_nextFrame;
+    bool g_paceByVsync;
+    int g_fpsFrames;
+    Clock::time_point g_fpsStart;
+
+    fs::path ExeDir()
+    {
+        wchar_t path[MAX_PATH];
+        GetModuleFileNameW(nullptr, path, MAX_PATH);
+        return fs::path(path).parent_path();
+    }
+
+    uint16_t ButtonByName(const std::string& n)
+    {
+        static const char* names[16] = { "SELECT", "L3", "R3", "START", "UP", "RIGHT", "DOWN", "LEFT", "L2", "R2", "L1", "R1", "TRIANGLE", "CIRCLE", "CROSS", "SQUARE" };
+        std::string u = n;
+        for (char& ch : u)
+            ch = char(toupper(uint8_t(ch)));
+        for (int i = 0; i < 16; i++)
+            if (u == names[i])
+                return uint16_t(1 << i);
+        return 0;
+    }
+
+    void LoadScript(const fs::path& path)
+    {
+        std::ifstream in(path);
+        std::string line;
+        while (std::getline(in, line))
+        {
+            std::istringstream s(line);
+            ScriptLine l{};
+            if (!(s >> l.from >> l.frames))
+                continue;
+            std::string b;
+            while (s >> b)
+                l.buttons |= ButtonByName(b);
+            g_script.push_back(l);
+        }
+    }
+
+    void ParseKeys()
+    {
+        for (int i = 0; i < 16; i++)
+        {
+            for (auto& k : g_keys[i])
+                k = SDL_SCANCODE_UNKNOWN;
+            std::stringstream s(g_settings.keys[i]);
+            std::string name;
+            int n = 0;
+            while (std::getline(s, name, ',') && n < 4)
+            {
+                SDL_Scancode sc = SDL_GetScancodeFromName(name.c_str());
+                if (sc != SDL_SCANCODE_UNKNOWN)
+                    g_keys[i][n++] = sc;
+            }
+        }
+    }
+
+    void AudioOut(const int16_t* samples, int frames)
+    {
+        if (!g_audio || g_fastForward)
+            return;
+        SDL_PutAudioStreamData(g_audio, samples, frames * 4);
+    }
+
+    // Keeps about 70 ms of sound queued by playing very slightly faster or slower.
+    void AdjustAudioRate()
+    {
+        if (!g_audio)
+            return;
+        int queued = SDL_GetAudioStreamQueued(g_audio) / 4;
+        const int target = 44100 * 70 / 1000;
+        if (queued > target * 4)
+        {
+            SDL_ClearAudioStream(g_audio);
+            return;
+        }
+        float error = float(queued - target) / target;
+        float ratio = 1.0f + std::clamp(error * 0.01f, -0.006f, 0.006f);
+        SDL_SetAudioStreamFrequencyRatio(g_audio, ratio);
+    }
+
+    void ReadInput()
+    {
+        using namespace psx::input;
+        uint16_t buttons[2] = { 0, 0 };
+        if (!g_headless)
+        {
+            const bool* keys = SDL_GetKeyboardState(nullptr);
+            for (int i = 0; i < 16; i++)
+                for (SDL_Scancode sc : g_keys[i])
+                    if (sc != SDL_SCANCODE_UNKNOWN && keys[sc])
+                        buttons[0] |= uint16_t(1 << i);
+            int deadzone = g_settings.deadzone * 32767 / 100;
+            int pad = 0;
+            for (SDL_Gamepad* gp : g_gamepads)
+            {
+                if (pad > 1)
+                    break;
+                uint16_t& b = buttons[pad];
+                struct Map
+                {
+                    SDL_GamepadButton sdl;
+                    uint16_t psx;
+                };
+                // Face buttons by position: south is Cross, east Circle, west Square, north Triangle.
+                static const Map map[] = {
+                    { SDL_GAMEPAD_BUTTON_SOUTH, CROSS }, { SDL_GAMEPAD_BUTTON_EAST, CIRCLE },
+                    { SDL_GAMEPAD_BUTTON_WEST, SQUARE }, { SDL_GAMEPAD_BUTTON_NORTH, TRIANGLE },
+                    { SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, L1 }, { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, R1 },
+                    { SDL_GAMEPAD_BUTTON_BACK, SELECT }, { SDL_GAMEPAD_BUTTON_START, START },
+                    { SDL_GAMEPAD_BUTTON_LEFT_STICK, L3 }, { SDL_GAMEPAD_BUTTON_RIGHT_STICK, R3 },
+                    { SDL_GAMEPAD_BUTTON_DPAD_UP, UP }, { SDL_GAMEPAD_BUTTON_DPAD_DOWN, DOWN },
+                    { SDL_GAMEPAD_BUTTON_DPAD_LEFT, LEFT }, { SDL_GAMEPAD_BUTTON_DPAD_RIGHT, RIGHT },
+                };
+                for (const Map& m : map)
+                    if (SDL_GetGamepadButton(gp, m.sdl))
+                        b |= m.psx;
+                if (SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 16000)
+                    b |= L2;
+                if (SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 16000)
+                    b |= R2;
+                // The game reads a digital pad: the left stick works as the d-pad.
+                int lx = SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFTX), ly = SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFTY);
+                if (lx < -deadzone)
+                    b |= LEFT;
+                if (lx > deadzone)
+                    b |= RIGHT;
+                if (ly < -deadzone)
+                    b |= UP;
+                if (ly > deadzone)
+                    b |= DOWN;
+                pad++;
+            }
+        }
+        for (const ScriptLine& l : g_script)
+            if (g_frame >= l.from && g_frame < l.from + l.frames)
+                buttons[0] |= l.buttons;
+        g_pads[0].buttons = buttons[0];
+        g_pads[1].buttons = buttons[1];
+        g_pads[1].connected = g_gamepads.size() > 1;
+    }
+
+    void SaveShot(const fs::path& path)
+    {
+        std::vector<uint8_t> rgba;
+        int w, h;
+        host::video::Capture(rgba, w, h);
+        std::error_code ec;
+        fs::create_directories(path.parent_path(), ec);
+        host::WritePng(path, rgba.data(), w, h);
+    }
+
+    void ToggleFullscreen()
+    {
+        g_settings.fullscreen = !g_settings.fullscreen;
+        SDL_SetWindowFullscreen(g_window, g_settings.fullscreen);
+    }
+
+    void PumpEvents()
+    {
+        SDL_Event e;
+        while (SDL_PollEvent(&e))
+        {
+            switch (e.type)
+            {
+            case SDL_EVENT_QUIT:
+                psx::ExecRequestStop();
+                break;
+            case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+                host::video::Resize();
+                break;
+            case SDL_EVENT_GAMEPAD_ADDED:
+                if (SDL_Gamepad* gp = SDL_OpenGamepad(e.gdevice.which))
+                    g_gamepads.push_back(gp);
+                break;
+            case SDL_EVENT_GAMEPAD_REMOVED:
+                for (size_t i = 0; i < g_gamepads.size(); i++)
+                    if (SDL_GetGamepadID(g_gamepads[i]) == e.gdevice.which)
+                    {
+                        SDL_CloseGamepad(g_gamepads[i]);
+                        g_gamepads.erase(g_gamepads.begin() + i);
+                        break;
+                    }
+                break;
+            case SDL_EVENT_KEY_DOWN:
+                if (e.key.repeat)
+                    break;
+                if (e.key.scancode == SDL_SCANCODE_F11 || (e.key.scancode == SDL_SCANCODE_RETURN && (e.key.mod & SDL_KMOD_ALT)))
+                    ToggleFullscreen();
+                else if (e.key.scancode == SDL_SCANCODE_F12)
+                {
+                    auto now = std::chrono::system_clock::now().time_since_epoch();
+                    SaveShot(g_userDir / "screenshots" / ("shot_" + std::to_string(std::chrono::duration_cast<std::chrono::seconds>(now).count()) + ".png"));
+                }
+                else if (e.key.scancode == SDL_SCANCODE_TAB)
+                    g_fastForward = true;
+                break;
+            case SDL_EVENT_KEY_UP:
+                if (e.key.scancode == SDL_SCANCODE_TAB)
+                    g_fastForward = false;
+                break;
+            default:
+                break;
+            }
+        }
+    }
+
+    // Called by the GPU at the start of each vblank: show the frame, read the controls, keep time.
+    void OnFrame()
+    {
+        g_frame++;
+        if (g_tracePc && g_frame % g_tracePc == 0)
+            fprintf(stderr, "[frame %llu] pc %08X ra %08X sp %08X sr %08X istat %03X imask %03X draws %u\n", (unsigned long long)g_frame, psx::g_cpu.pc,
+                psx::g_cpu.r[psx::RA], psx::g_cpu.r[psx::SP], psx::g_cpu.cop0[psx::COP0_SR], psx::g_iStat, psx::g_iMask, psx::gpu::TakeDrawCount());
+        game::OnFrame(g_frame);
+        if (g_shotFrames.count(g_frame))
+            SaveShot(g_shotDir / ("frame_" + std::to_string(g_frame) + ".png"));
+        if (g_quitAt && g_frame >= g_quitAt)
+            psx::ExecRequestStop();
+
+        if (g_headless)
+        {
+            ReadInput();
+            return;
+        }
+        PumpEvents();
+        ReadInput();
+        bool show = !g_fastForward || (g_frame % 4) == 0;
+        if (show)
+            host::video::Present();
+        AdjustAudioRate();
+
+        // Pace to the console's frame rate unless vsync at about 60 Hz already does it.
+        const auto frameTime = std::chrono::nanoseconds(16715000); // 59.826 Hz
+        auto now = Clock::now();
+        if (g_fastForward)
+            g_nextFrame = now;
+        else if (!g_paceByVsync)
+        {
+            g_nextFrame += frameTime;
+            if (g_nextFrame < now - std::chrono::milliseconds(100))
+                g_nextFrame = now;
+            while (Clock::now() < g_nextFrame - std::chrono::microseconds(1500))
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            while (Clock::now() < g_nextFrame)
+                std::this_thread::yield();
+        }
+
+        if (g_settings.showFps)
+        {
+            g_fpsFrames++;
+            double seconds = std::chrono::duration<double>(Clock::now() - g_fpsStart).count();
+            if (seconds >= 1.0)
+            {
+                char title[128];
+                snprintf(title, sizeof(title), "Tokyo Mew Mew - %.1f fps", g_fpsFrames / seconds);
+                SDL_SetWindowTitle(g_window, title);
+                g_fpsFrames = 0;
+                g_fpsStart = Clock::now();
+            }
+        }
+    }
+
+    bool PacedByVsync()
+    {
+        if (!g_settings.vsync)
+            return false;
+        SDL_DisplayID display = SDL_GetDisplayForWindow(g_window);
+        const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(display);
+        return mode && mode->refresh_rate >= 59.0f && mode->refresh_rate <= 61.0f;
+    }
+
+    void ApplySettings()
+    {
+        psx::gpu::g_options.scale = g_settings.renderScale;
+        psx::gpu::g_options.trueColor = g_settings.trueColor;
+        psx::gte::g_widescreenScale = (g_settings.widescreenHack && g_settings.aspect == host::Aspect::Widescreen) ? 0.75f : 1.0f;
+        psx::spu::g_options.volume = g_settings.volume / 100.0f;
+        psx::spu::g_options.interpolation = psx::spu::Interpolation(g_settings.interpolation);
+        psx::spu::g_options.reverb = g_settings.reverb;
+        psx::cdrom::g_options.fastLoading = g_settings.fastLoading;
+        psx::g_cyclesPerInstrNum = (2 << psx::CYCLE_SHIFT) * 100 / g_settings.cpuSpeed;
+        game::g_english = g_settings.english;
+    }
+
+    int Fail(const std::string& message)
+    {
+        fprintf(stderr, "%s\n", message.c_str());
+        if (!g_headless)
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tokyo Mew Mew", message.c_str(), nullptr);
+        return 1;
+    }
+}
+
+int main(int argc, char** argv)
+{
+    g_exeDir = ExeDir();
+    fs::path gamePath, settingsPath = g_exeDir / "settings.ini";
+    for (int i = 1; i < argc; i++)
+    {
+        std::string a = argv[i];
+        auto next = [&]() -> std::string { return i + 1 < argc ? argv[++i] : ""; };
+        if (a == "--game")
+            gamePath = fs::u8path(next());
+        else if (a == "--settings")
+            settingsPath = fs::u8path(next());
+        else if (a == "--interpreter")
+            psx::g_interpretOnly = true;
+        else if (a == "--headless")
+            g_headless = true;
+        else if (a == "--frames")
+            g_quitAt = std::stoull(next());
+        else if (a == "--shot")
+        {
+            std::stringstream s(next());
+            std::string n;
+            while (std::getline(s, n, ','))
+                g_shotFrames.insert(std::stoull(n));
+        }
+        else if (a == "--out")
+            g_shotDir = fs::u8path(next());
+        else if (a == "--script")
+            LoadScript(fs::u8path(next()));
+        else if (a == "--break")
+        {
+            std::stringstream s(next());
+            std::string n;
+            while (std::getline(s, n, ','))
+                psx::g_breakpoints.push_back(uint32_t(std::stoul(n, nullptr, 16)));
+        }
+        else if (a == "--log-sio")
+            psx::hw::g_sioLog = true;
+        else if (a == "--log-dma")
+            psx::hw::g_dmaLog = true;
+        else if (a == "--log-cd")
+            psx::cdrom::g_log = true;
+        else if (a == "--trace-pc")
+            g_tracePc = std::stoi(next());
+        else if (a == "--log-bios")
+            psx::bios::g_logCalls = true;
+    }
+
+    g_settings.Load(settingsPath);
+    g_userDir = g_exeDir / "user";
+    std::error_code ec;
+    fs::create_directories(g_userDir, ec);
+    if (gamePath.empty())
+    {
+        ini::File f;
+        if (f.Load(settingsPath))
+            gamePath = fs::u8path(f.Get("Game", "Disc"));
+    }
+
+    if (!SDL_Init(g_headless ? 0 : (SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)))
+        return Fail(std::string("SDL: ") + SDL_GetError());
+
+    disc::Image image;
+    if (gamePath.empty() || !image.Open(gamePath))
+        return Fail("Can't open the game's disc image" + (gamePath.empty() ? std::string(": none was given (--game)") : ": " + image.error()));
+
+    if (!g_headless)
+    {
+        int w = 320 * g_settings.windowScale * (g_settings.aspect == host::Aspect::Widescreen ? 4 : 1) / (g_settings.aspect == host::Aspect::Widescreen ? 3 : 1);
+        int h = 240 * g_settings.windowScale;
+        g_window = SDL_CreateWindow("Tokyo Mew Mew", w, h, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (g_settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0));
+        if (!g_window)
+            return Fail(std::string("Can't open a window: ") + SDL_GetError());
+        fs::path icon = g_exeDir / "assets" / "icon.bmp";
+        if (SDL_Surface* s = SDL_LoadBMP(icon.string().c_str()))
+        {
+            SDL_SetWindowIcon(g_window, s);
+            SDL_DestroySurface(s);
+        }
+        if (!host::video::Init(g_window, g_settings))
+            return Fail("Direct3D 11 couldn't start.");
+        SDL_AudioSpec spec{ SDL_AUDIO_S16, 2, 44100 };
+        g_audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+        if (g_audio)
+            SDL_ResumeAudioStreamDevice(g_audio);
+        int count = 0;
+        SDL_JoystickID* ids = SDL_GetGamepads(&count);
+        for (int i = 0; i < count; i++)
+            if (SDL_Gamepad* gp = SDL_OpenGamepad(ids[i]))
+                g_gamepads.push_back(gp);
+        SDL_free(ids);
+        ParseKeys();
+        g_paceByVsync = PacedByVsync();
+    }
+
+    // The console.
+    ApplySettings();
+    psx::SchedInit();
+    psx::g_cpu = {};
+    psx::ExecInit();
+    psx::hw::Reset();
+    psx::gpu::ApplyScale();
+    psx::bios::Install();
+    psx::hw::CdInsert(&image);
+    psx::gpu::SetFrameCallback(OnFrame);
+    psx::spu::SetOutput(AudioOut);
+    psx::memcard::g_cards[0].Load(g_userDir / "memcards" / "card1.mcd");
+    psx::memcard::g_cards[1].Load(g_userDir / "memcards" / "card2.mcd");
+    std::string error;
+    if (!psx::bios::Boot(image, error))
+        return Fail(error);
+    game::Install(image);
+
+    g_nextFrame = Clock::now();
+    g_fpsStart = g_nextFrame;
+    auto started = Clock::now();
+    try
+    {
+        psx::ExecRun();
+    }
+    catch (const std::exception& e)
+    {
+        fprintf(stderr, "[main] stopped: %s at pc %08X\n", e.what(), psx::g_cpu.pc);
+    }
+    double seconds = std::chrono::duration<double>(Clock::now() - started).count();
+    fprintf(stderr, "[main] %llu frames in %.1f s (%.1f fps), %llu blocks, %llu interpreter entries\n", (unsigned long long)g_frame, seconds,
+        g_frame / std::max(seconds, 0.001), (unsigned long long)psx::g_statBlocks, (unsigned long long)psx::g_statInterpreted);
+
+    psx::bios::FlushCards();
+    psx::WriteMissLog((g_userDir / "recomp_misses.txt").string().c_str());
+    if (g_window)
+    {
+        host::video::Shutdown();
+        SDL_DestroyWindow(g_window);
+    }
+    if (g_audio)
+        SDL_DestroyAudioStream(g_audio);
+    SDL_Quit();
+    return 0;
+}

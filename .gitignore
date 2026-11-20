@@ -1,0 +1,20 @@
+# Nothing made from the game is ever committed: no disc images, no code recompiled from it, no assets taken from it.
+/out/
+/run/
+/generated/
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+*.mcd
+*.exe
+*.dll
+*.pdb
+*.obj
+*.lib
+*.ilk
+*.log
+__pycache__/
+.vs/
+.vscode/
