@@ -22,6 +22,8 @@ namespace psx
         const uint32_t* image;
         const RecompBlock* blocks;
         uint32_t blockCount;
+        const uint32_t* codeRanges; // [start, end) pairs of the instructions the code was made from.
+        uint32_t codeRangeCount;
     };
 
     void ExecInit();

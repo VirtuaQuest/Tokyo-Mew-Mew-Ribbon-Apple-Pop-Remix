@@ -1,0 +1,13 @@
+# Entry points the analysis doesn't find by itself (callbacks handed over at run time), from the runtime's
+# user/recomp_misses.txt. Addresses in SLPM_871.78 only: nothing of the game itself.
+8003F9F0
+8003FAB0
+8003FAFC
+800CC1F8
+800CC214
+800CC2A4
+800D9AFC
+800D9B88
+800D9F64
+800DC738
+800DC758

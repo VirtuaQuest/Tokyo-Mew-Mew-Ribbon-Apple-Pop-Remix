@@ -11,6 +11,7 @@
 namespace psx
 {
     bool g_interpretOnly = false;
+    extern uint32_t g_interpreterStoppedAt;
     std::vector<uint32_t> g_breakpoints;
     int g_breakLimit = 200;
     extern BlockFn* g_table; // dispatch.cpp
@@ -312,7 +313,10 @@ namespace psx
             if (s.loadReg)
                 continue; // Nor with a load in flight.
             if (c->cycle >= c->nextEvent)
+            {
+                g_interpreterStoppedAt = c->pc;
                 break;
+            }
             // Stop where the dispatcher has something: recompiled code, or a native function (HLE BIOS, hooks).
             uint32_t p = Physical(c->pc);
             if (p >= 0x800000 || g_table[(p & RAM_MASK) >> 2] != nullptr)

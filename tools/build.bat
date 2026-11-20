@@ -1,6 +1,7 @@
 @echo off
 rem Usage: tools\build.bat [target...]   (MewMew, MewMewCli, MewLauncher, psxrecomp; everything when omitted)
 rem Configures out\build on first use: Ninja, clang-cl when there is one (it compiles the recompiled code much faster), Release.
+rem Later runs configure again, which is quick and picks up recompiled code made since the last build.
 setlocal
 set "PATH=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer;%PATH%"
 set "VSROOT="
@@ -12,5 +13,10 @@ set "COMPILER=cl"
 where clang-cl >nul 2>nul && set "COMPILER=clang-cl"
 if exist "%ProgramFiles%\LLVM\bin\clang-cl.exe" set "PATH=%ProgramFiles%\LLVM\bin;%PATH%" & set "COMPILER=clang-cl"
 cd /d "%~dp0.."
-if not exist out\build\build.ninja cmake -S . -B out\build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=%COMPILER% -DCMAKE_CXX_COMPILER=%COMPILER% || exit /b 1
+if exist out\build\build.ninja goto configured
+cmake -S . -B out\build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=%COMPILER% -DCMAKE_CXX_COMPILER=%COMPILER% || exit /b 1
+goto build
+:configured
+cmake -S . -B out\build >nul || exit /b 1
+:build
 if "%~1"=="" (cmake --build out\build) else (cmake --build out\build --target %*)

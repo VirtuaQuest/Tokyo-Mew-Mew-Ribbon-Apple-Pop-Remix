@@ -44,14 +44,22 @@ namespace psx
         std::set<uint32_t> g_misses;
         std::mutex g_missLock;
 
+        // Whether the instructions a module's code was made from are in RAM on this page. Only code is compared:
+        // data sharing the page changes all the time.
         bool PageMatches(const RecompModule* m, uint32_t page)
         {
-            uint32_t pageStart = 0x80000000 + (page << CODE_PAGE_SHIFT);
-            uint32_t start = std::max(pageStart, m->base);
-            uint32_t end = std::min(pageStart + (1u << CODE_PAGE_SHIFT), m->base + m->size);
-            if (start >= end)
-                return false;
-            return memcmp(&g_ram[start & RAM_MASK], reinterpret_cast<const uint8_t*>(m->image) + (start - m->base), end - start) == 0;
+            uint32_t pageStart = 0x80000000 + (page << CODE_PAGE_SHIFT), pageEnd = pageStart + (1u << CODE_PAGE_SHIFT);
+            bool any = false;
+            for (uint32_t r = 0; r < m->codeRangeCount; r++)
+            {
+                uint32_t start = std::max(pageStart, m->codeRanges[r * 2]), end = std::min(pageEnd, m->codeRanges[r * 2 + 1]);
+                if (start >= end)
+                    continue;
+                any = true;
+                if (memcmp(&g_ram[start & RAM_MASK], reinterpret_cast<const uint8_t*>(m->image) + (start - m->base), end - start) != 0)
+                    return false;
+            }
+            return any;
         }
 
         void FillPage(uint32_t page, const RecompModule* m)
@@ -139,13 +147,18 @@ namespace psx
         for (unsigned i = 0; i < g_recompModuleCount; i++)
         {
             const RecompModule* m = g_recompModules[i];
-            uint32_t first = (m->base & RAM_MASK) >> CODE_PAGE_SHIFT;
-            uint32_t last = ((m->base + m->size - 1) & RAM_MASK) >> CODE_PAGE_SHIFT;
-            for (uint32_t page = first; page <= last; page++)
+            // Only pages with code in them are watched.
+            for (uint32_t r = 0; r < m->codeRangeCount; r++)
             {
-                g_pageCandidates[page].push_back(m);
-                g_codePage[page] = 1;
-                g_codeDirty[page] = 1; // Checked on first use.
+                uint32_t first = (m->codeRanges[r * 2] & RAM_MASK) >> CODE_PAGE_SHIFT;
+                uint32_t last = ((m->codeRanges[r * 2 + 1] - 1) & RAM_MASK) >> CODE_PAGE_SHIFT;
+                for (uint32_t page = first; page <= last; page++)
+                {
+                    if (std::find(g_pageCandidates[page].begin(), g_pageCandidates[page].end(), m) == g_pageCandidates[page].end())
+                        g_pageCandidates[page].push_back(m);
+                    g_codePage[page] = 1;
+                    g_codeDirty[page] = 1; // Checked on first use.
+                }
             }
         }
         ExecSetNative(MAGIC_RETURN, MagicReturn);
@@ -264,9 +277,21 @@ namespace psx
             IrqUpdate();
     }
 
+    void RecompBadEntry(CpuState* c)
+    {
+        // The table sent an address to a function that doesn't have it: run it in the interpreter instead.
+        fprintf(stderr, "[cpu] recompiled code entered at %08X, which it has no label for\n", c->pc);
+        Interpret(c);
+    }
+
+    uint32_t g_interpreterStoppedAt = 0xFFFFFFFF;
+
     void NoteInterpreted(uint32_t pc)
     {
         if (g_recompModuleCount == 0 || g_interpretOnly)
+            return;
+        // Coming back to where the interpreter paused for an event isn't code the recompiler missed.
+        if (pc == g_interpreterStoppedAt)
             return;
         // Only addresses inside a module's image are interesting: code the recompiler should have found.
         for (unsigned i = 0; i < g_recompModuleCount; i++)
