@@ -17,7 +17,7 @@ namespace psx::gpu
         bool spriteQuads = true;
         bool profile = false;
         // Threads for drawing large primitives (they split the rows); 1 draws on the emulation thread only.
-        int threads = std::clamp(int(std::thread::hardware_concurrency()) / 4, 1, 4);
+        int threads = std::clamp(int(std::thread::hardware_concurrency()) / 2, 1, 8);
     };
     extern Options g_options;
     // Applies g_options.scale (rebuilds the high resolution VRAM from the native one).

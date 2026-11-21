@@ -9,6 +9,7 @@
 #include "../core/sched.h"
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <vector>
 #include <intrin.h>
@@ -269,6 +270,36 @@ namespace psx::hw
                 g_vram16[(py / S) * VRAM_W + px / S] = To16(out);
         }
 
+        // The four blend modes over what is there (d), as Write does them without dithering; mask bit left out.
+        inline uint32_t Blend(int mode, uint32_t d, int r, int g, int b)
+        {
+            int cr, cg, cb;
+            if (!g_trueColor)
+            {
+                r >>= 3;
+                g >>= 3;
+                b >>= 3;
+                int br = (d >> 3) & 31, bg = (d >> 11) & 31, bb = (d >> 19) & 31;
+                switch (mode)
+                {
+                case 0: cr = (br + r) >> 1; cg = (bg + g) >> 1; cb = (bb + b) >> 1; break;
+                case 1: cr = std::min(31, br + r); cg = std::min(31, bg + g); cb = std::min(31, bb + b); break;
+                case 2: cr = std::max(0, br - r); cg = std::max(0, bg - g); cb = std::max(0, bb - b); break;
+                default: cr = std::min(31, br + (r >> 2)); cg = std::min(31, bg + (g >> 2)); cb = std::min(31, bb + (b >> 2)); break;
+                }
+                return uint32_t(Expand5(uint32_t(cr))) | uint32_t(Expand5(uint32_t(cg))) << 8 | uint32_t(Expand5(uint32_t(cb))) << 16;
+            }
+            int br = d & 0xFF, bg = (d >> 8) & 0xFF, bb = (d >> 16) & 0xFF;
+            switch (mode)
+            {
+            case 0: cr = (br + r) >> 1; cg = (bg + g) >> 1; cb = (bb + b) >> 1; break;
+            case 1: cr = std::min(255, br + r); cg = std::min(255, bg + g); cb = std::min(255, bb + b); break;
+            case 2: cr = std::max(0, br - r); cg = std::max(0, bg - g); cb = std::max(0, bb - b); break;
+            default: cr = std::min(255, br + (r >> 2)); cg = std::min(255, bg + (g >> 2)); cb = std::min(255, bb + (b >> 2)); break;
+            }
+            return uint32_t(cr) | uint32_t(cg) << 8 | uint32_t(cb) << 16;
+        }
+
         // Shades and writes one pixel at internal resolution coordinates. r, g, b: 8 bit shading color.
         inline void Plot(const Shader& s, int px, int py, int r, int g, int b, uint32_t u, uint32_t v, bool dither)
         {
@@ -295,7 +326,8 @@ namespace psx::hw
             ny1 = std::min(ny1, VRAM_H - 1);
             if (nx0 > nx1 || ny0 > ny1)
                 return;
-            bool opaqueFast = !g_maskCheck && !g_trackIds && !(dither && !g_trueColor);
+            static const bool exact = getenv("MEW_GPU_EXACT") != nullptr;
+            bool opaqueFast = !g_maskCheck && !g_trackIds && !(dither && !g_trueColor) && !exact;
             auto rows = [&](int ra, int rb) {
                 for (int ny = ra; ny <= rb; ny++)
                 {
@@ -323,6 +355,17 @@ namespace psx::hw
                                 for (int sx = 0; sx < S; sx++)
                                     row[sx] = out;
                             g_vram16[ny * VRAM_W + nx] = To16(out);
+                            continue;
+                        }
+                        if (opaqueFast)
+                        {
+                            // Blended, nothing else to test: the blend inline over the block.
+                            uint32_t* row = &g_vram32[size_t(ny) * S * W32 + size_t(nx) * S];
+                            uint32_t mask = src.maskBit << 24;
+                            for (int sy = 0; sy < S; sy++, row += W32)
+                                for (int sx = 0; sx < S; sx++)
+                                    row[sx] = Blend(s.semiMode, row[sx], src.r, src.g, src.b) | mask;
+                            g_vram16[ny * VRAM_W + nx] = To16(g_vram32[size_t(ny) * S * W32 + size_t(nx) * S]);
                             continue;
                         }
                         for (int sy = 0; sy < S; sy++)
@@ -598,6 +641,9 @@ namespace psx::hw
             Edge e0 = edge(b, c), e1 = edge(c, a), e2 = edge(a, b);
 
             bool flatDither = s.dither && (gouraud || (s.textured && !s.raw));
+            // MEW_GPU_EXACT: every pixel through Write (to check the shortcuts draw the same).
+            static const bool exact = getenv("MEW_GPU_EXACT") != nullptr;
+            bool opaqueFast = !g_maskCheck && !g_trackIds && !exact;
             // Rows [ra, rb] of the triangle. Rows are independent, so large triangles are split among threads.
             auto rows = [&](int ra, int rb) {
                 int64_t k = ra - y0;
@@ -614,7 +660,8 @@ namespace psx::hw
                     bool inside = false;
                     // At higher scales neighbouring sub-pixels usually read the same texel: shade it once.
                     uint32_t lastU = ~0u, lastV = ~0u;
-                    bool lastShown = false;
+                    bool lastShown = false, lastDirect = false;
+                    uint32_t lastOut = 0;
                     Source last{};
                     for (int px = x0; px <= x1; px++)
                     {
@@ -636,8 +683,34 @@ namespace psx::hw
                                     lastU = tu;
                                     lastV = tv;
                                     lastShown = Shade(s, a.r, a.g, a.b, tu, tv, flatDither, last);
+                                    // Opaque and nothing to test: the final colour is the same for every sub-pixel
+                                    // of this texel.
+                                    lastDirect = lastShown && opaqueFast && !last.blend && !(last.dither && !g_trueColor);
+                                    if (lastDirect)
+                                        lastOut = g_trueColor
+                                            ? uint32_t(last.r) | uint32_t(last.g) << 8 | uint32_t(last.b) << 16 | last.maskBit << 24
+                                            : uint32_t(Expand5(uint32_t(last.r) >> 3)) | uint32_t(Expand5(uint32_t(last.g) >> 3)) << 8 |
+                                                  uint32_t(Expand5(uint32_t(last.b) >> 3)) << 16 | last.maskBit << 24;
                                 }
-                                if (lastShown)
+                                if (lastDirect)
+                                {
+                                    g_vram32[size_t(py) * W32 + px] = lastOut;
+                                    if (S == 1)
+                                        g_vram16[py * VRAM_W + px] = To16(lastOut);
+                                    else if ((px % S) == 0 && (py % S) == 0)
+                                        g_vram16[(py / S) * VRAM_W + px / S] = To16(lastOut);
+                                }
+                                else if (lastShown && opaqueFast && !(last.dither && !g_trueColor))
+                                {
+                                    // Blended, nothing else to test.
+                                    uint32_t& dst = g_vram32[size_t(py) * W32 + px];
+                                    dst = Blend(s.semiMode, dst, last.r, last.g, last.b) | last.maskBit << 24;
+                                    if (S == 1)
+                                        g_vram16[py * VRAM_W + px] = To16(dst);
+                                    else if ((px % S) == 0 && (py % S) == 0)
+                                        g_vram16[(py / S) * VRAM_W + px / S] = To16(dst);
+                                }
+                                else if (lastShown)
                                     Write(s, px, py, last);
                             }
                         }
