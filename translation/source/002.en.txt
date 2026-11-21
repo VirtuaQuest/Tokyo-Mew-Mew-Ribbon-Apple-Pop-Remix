@@ -43,7 +43,7 @@
 282	Attack{FC FFFF}
 283	If it works, you take no damage. Higher Speed makes it more likely to succeed.
 284	Reduces the damage you take. It always works.
-285	 - use it on them?
+285	{LEAD}Use it on them?
 286	Attacks land more easily!
 287	Too bad! It can't go any higher!
 288	Counter{FC 0020} activated!
@@ -59,17 +59,17 @@
 298	Mew Mew Dictionary
 299	Memory Album
 300	Photo Shoot
-301	 owned
-302	points
-303	 points needed
+301	{LEAD} owned
+302	{LEAD} points
+303	{LEAD} points needed
 304	Sound|Story Voices|Battle Voices|Vibration|Text Advance|Back
-305	Stereo{FC 0020}/{FC FFFF}Mono|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off
+305	{LEAD}Stereo{FC 0020}/{FC FFFF}Mono|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off
 306	Sound|Voice|Vibration|Back
-307	Stereo{FC 0020}/{FC FFFF}Mono|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off
-308	: info get!
-309	x{FC FFFF}|Got it!
+307	{LEAD}Stereo{FC 0020}/{FC FFFF}Mono|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off
+308	Got info on|{FC 0420}{FC FFFF}{FC 0020}!
+309	{LEAD} x{FC FFFF}|Got it!
 310	Yes|No
-311	{PAD 84}x{FC FFFF}
+311	{LEAD}x{FC FFFF}
 312	Total Points {FC FFFF}P
 313	Are you ready?
 314	Got {FC FFFF} item points!
@@ -79,7 +79,7 @@
 318	You can't start Explore Mode|from this data.
 319	Snapshot {FC FFFF}|Delete it?|--|{PAD 36}Yes  /  No
 320	Snapshot {FC FFFF}|Overwrite it?|--|{PAD 48}Yes  /  No
-321	: End of the Day
+321	End of Day {LEAD}
 322	Equip and use items.
 323	Set Ichigo's Skills.
 324	Choose the members who fight in battle.

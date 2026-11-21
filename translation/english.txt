@@ -295,9 +295,9 @@ Here you go.
 Please come again.
 
 @ba32da3dc36bd933
-Slot 1
-Slot 2
-Cancel
+        Slot 1
+        Slot 2
+        Cancel
 
 @65ec9204344786fa
 Choose a memory card slot.
@@ -669,35 +669,35 @@ By type
 Sword to forge
 
 @e814b8a55bc338cd
-Lv{FC FFFF}
-Next Lv in{FC FFFF}
+{LEAD}        Lv {FC FFFF}
+Next Lv in {FC FFFF}
 
 @f64fa588e19ab20a
 Memory Card Slot 1                Memory Card Slot 2
 
 @6353dbcc44a6a131
-(Mew Ichigo)
+                            (Mew Ichigo)
 
 @0d9c962a5f8713c7
-(Mew Mint)
+                            (Mew Mint)
 
 @f8ca96dcff1babec
-(Mew Lettuce)
+                            (Mew Lettuce)
 
 @ed62875c61ee5ffd
-(Mew Pudding)
+                            (Mew Pudding)
 
 @60cd5266821fe0c6
-(Mew Zakuro)
+                            (Mew Zakuro)
 
 @2fd51c1171c178a0
-(Mew Ringo)
+                            (Mew Ringo)
 
 @abeea127b25b9675
-(Shirogane)
+                            (Shirogane)
 
 @966b1cb6d37691fa
-(Blue Knight)
+                            (Blue Knight)
 
 @d063d881fcb95b02
 Iriomote Wildcat
@@ -724,7 +724,7 @@ Humboldt Penguin
 (Blue Knight)
 
 @fa7071397da402c5
-years old
+{LEAD} years old
 
 @ef88c74bfec6e955
 Amazing!
@@ -769,7 +769,7 @@ Parapara (Rank A)
 Parapara (Rank S)
 
 @c2a1d8fd15d341e1
-'s level rose to {FC 0420}{FC FFFF}{FC 0020}!
+{LEAD}'s level rose to {FC 0420}{FC FFFF}{FC 0020}!
 
 @f55e9e0b0f785621
 x{FC FFFF}={FC FFFF} pts
@@ -836,7 +836,7 @@ RDA whose data you've collected get a "Got it!" mark on their picture in the Ani
 1000 item points get!
 
 @9065c8b43e055c34
-- use it?
+ - use it?
 
 @8abd50b5542ff901
 You don't have any
@@ -859,17 +859,17 @@ Save
 Quit game
 
 @30c207cd2b8b34a2
-{FC FFFF} -> {FC 0420}{FC FFFF}
+                {FC FFFF} -> {FC 0420}{FC FFFF}
 
 @e5a14ae3102ce1cb
-{FC FFFF} {FC FFFF}{FC 0020}
+ {FC FFFF} {FC FFFF}{FC 0020}
 Use on whom?
 
 @6accca0b87ddd145
-taught you {FC 0420}{FC FFFF}{FC 0020}!
+{LEAD} taught you {FC 0420}{FC FFFF}{FC 0020}!
 
 @0bb26ed17ab3e248
-learned
+{LEAD} learned
 {FC 0420}{FC FFFF}{FC 0020}!
 
 @3c148373d804c56e
@@ -1045,7 +1045,7 @@ If it works, you take no damage. Higher Speed makes it more likely to succeed.
 Reduces the damage you take. It always works.
 
 @e88c163e8cc79fa4
-- use it on them?
+{LEAD}Use it on them?
 
 @f5991cb55dada737
 Attacks land more easily!
@@ -1094,13 +1094,13 @@ Memory Album
 Photo Shoot
 
 @ccd55e82d70d86fc
-owned
+{LEAD} owned
 
 @458f2059b9d81925
-points
+{LEAD} points
 
 @ee62b1cdc41aa7b0
-points needed
+{LEAD} points needed
 
 @d5ab70505c910a6b
 Sound
@@ -1111,7 +1111,7 @@ Text Advance
 Back
 
 @4957aafcfa4bcbd6
-Stereo{FC 0020}/{FC FFFF}Mono
+{LEAD}Stereo{FC 0020}/{FC FFFF}Mono
 {FC FFFF} On {FC 0020}/{FC FFFF} Off
 {FC FFFF} On {FC 0020}/{FC FFFF} Off
 {FC FFFF} On {FC 0020}/{FC FFFF} Off
@@ -1124,15 +1124,16 @@ Vibration
 Back
 
 @17197017eb94b388
-Stereo{FC 0020}/{FC FFFF}Mono
+{LEAD}Stereo{FC 0020}/{FC FFFF}Mono
 {FC FFFF} On {FC 0020}/{FC FFFF} Off
 {FC FFFF} On {FC 0020}/{FC FFFF} Off
 
 @4db8a4fa5c7b8c1b
-: info get!
+Got info on
+{FC 0420}{FC FFFF}{FC 0020}!
 
 @e51fe2b8957da442
-x{FC FFFF}
+{LEAD} x{FC FFFF}
 Got it!
 
 @d5c7b312eeba40c2
@@ -1140,7 +1141,7 @@ Yes
 No
 
 @8a7f938faae9090b
-x{FC FFFF}
+{LEAD}x{FC FFFF}
 
 @99f8f482cc90e35c
 Total Points {FC FFFF}P
@@ -1169,16 +1170,16 @@ from this data.
 Snapshot {FC FFFF}
 Delete it?
 --
-Yes  /  No
+            Yes  /  No
 
 @7236b3e17d245b3b
 Snapshot {FC FFFF}
 Overwrite it?
 --
-Yes  /  No
+                Yes  /  No
 
 @d3027daed123ab77
-: End of the Day
+End of Day {LEAD}
 
 @10e3cd82f33cbf5e
 Equip and use items.
@@ -1459,7 +1460,7 @@ Living Room
 Dining Room
 
 @ed35a1e6d0f4d587
--Person Room
+{LEAD}-Person Room
 
 @0ff5adb0986a029c
 Iceberg Hideout 1F
@@ -1495,16 +1496,16 @@ Ranger's Forest
 Iceberg Hideout 5F
 
 @3ce9bc399a2cf8c5
-x{FC FFFF}{FC 0082}Got an item!
+{LEAD}x{FC FFFF}{FC 0082}Got an item!
 
 @7a6ef3b9e75b0282
-x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}Got items!
+{LEAD}x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}Got items!
 
 @f1e484d2ebae407d
-x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}{FC 0420}{FC FFFF}{FC 0D84}{FC 0020}x{FC FFFF}{FC 0086}Got items!
+{LEAD}x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}{FC 0420}{FC FFFF}{FC 0D84}{FC 0020}x{FC FFFF}{FC 0086}Got items!
 
 @958b130ab72f18fa
-x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}{FC 0420}{FC FFFF}{FC 0D84}{FC 0020}x{FC FFFF}{FC 0086}{FC 0420}{FC FFFF}{FC 0D86}{FC 0020}x{FC FFFF}{FC 0088}Got items!
+{LEAD}x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}{FC 0420}{FC FFFF}{FC 0D84}{FC 0020}x{FC FFFF}{FC 0086}{FC 0420}{FC FFFF}{FC 0D86}{FC 0020}x{FC FFFF}{FC 0088}Got items!
 
 @1339afe2c9f06499
 Gateau's Spirit is full!
@@ -2844,10 +2845,10 @@ Ribbon Strawberry Excellent (B)
 Ribbon Strawberry Check Healing (B)
 
 @cd24050fc7ec45fb
--Girl Transformation!
+{LEAD}-Girl Transformation!
 
 @8e377e85a5efbf6d
--Girl Transformation! (B)
+{LEAD}-Girl Transformation! (B)
 
 @919fe87210ed7a1d
 Epilogue
@@ -2913,7 +2914,7 @@ Mew Ichigo, Mew Mint, Mew Lettuce, Mew Pudding and Mew Zakuro attack together!
 Mew Ichigo attacks together with Mew Mint, Mew Lettuce, Mew Pudding and Mew Zakuro!
 
 @ef04e1c153fb191d
--girl all-out attack!!
+{LEAD}-girl all-out attack!!
 
 @e1d2b828418e5869
 The transformation of all five: Ichigo, Mint, Lettuce, Pudding and Zakuro.
@@ -3383,7 +3384,7 @@ All five girls except Mew Ringo hit all enemies together! Uses 2 Spirit each. Ig
 All five girls except Mew Ringo hit all enemies together! Uses 2 Spirit each. Restores 50 Stamina to all your friends.
 
 @68ca4d175a7525ac
--girl all-out attack!! The strongest attack there is. Uses 2 Spirit each. Ignores defense.
+{LEAD}-girl all-out attack!! The strongest attack there is. Uses 2 Spirit each. Ignores defense.
 
 @e583576821b0020c
 An attack by the powered-up Mew Ichigo!
@@ -12000,7 +12001,7 @@ It seems to be saying "thank you."
 "Thank you for everything."
 
 @4104864c5314ded3
-{FC FFFF}
+{LEAD}                 {FC FFFF}
 
 @c20cf5c5f2bd246d
 Money{FC 0580}{FC FFFF}

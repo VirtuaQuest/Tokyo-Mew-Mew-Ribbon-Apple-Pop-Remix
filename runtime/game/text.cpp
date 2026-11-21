@@ -157,8 +157,12 @@ namespace game::text
             uint32_t end = Unpack(dst, src, srcEnd, &regs);
             static const bool log = getenv("MEW_LZSS_LOG") != nullptr;
             if (log)
-                fprintf(stderr, "[lzss] dst %08X src %08X packed %u size %u ra %08X%s\n", dst, src, srcEnd - src, end - dst,
-                    c->r[psx::RA], reading ? " (CD reading)" : "");
+            {
+                uint32_t start = dst & psx::RAM_MASK, size = end - dst;
+                uint64_t h = start + size <= psx::RAM_SIZE ? Hash(psx::g_ram + start, size) : 0;
+                fprintf(stderr, "[lzss] dst %08X src %08X packed %u size %u ra %08X hash %016llx%s\n", dst, src, srcEnd - src, size,
+                    c->r[psx::RA], (unsigned long long)h, reading ? " (CD reading)" : "");
+            }
             if (!g_dumpFolder.empty())
             {
                 std::vector<uint8_t> out(end - dst);
@@ -280,12 +284,37 @@ namespace game::text
             psx::Write16(ctx, x);
         }
 
+        // The game's one-byte codes as ASCII (0 when the font has nothing for one): 00 space, 01-1A A-Z, 1B-34 a-z,
+        // 36-3F 0-9, then . / = + - %.
+        char GameToAscii(uint8_t b)
+        {
+            static const char symbols[] = "0123456789.\0\0\0\0/=+-\0%";
+            if (b == 0x00)
+                return ' ';
+            if (b <= 0x1A)
+                return char('A' + b - 0x01);
+            if (b <= 0x34)
+                return char('a' + b - 0x1B);
+            if (b >= 0x36 && b <= 0x4A)
+                return symbols[b - 0x36];
+            return 0;
+        }
+
         void DrawCharHook(psx::CpuState* c)
         {
             uint32_t ctx = c->r[psx::A0], code = c->r[psx::A1] & 0xFFFF;
             uint8_t flags = uint8_t(psx::Read8(ctx + 4));
             if (g_drawingEnglish && code < 0x100)
             {
+                // A one-byte code from the game's own memory (a number or name it inserts into our English) is in
+                // the game's encoding, not ASCII. DrawString (s4) has just read it.
+                uint32_t from = (c->r[20] - 1) & 0x1FFFFFFF;
+                if (from < (ARENA & 0x1FFFFFFF) || from >= (ARENA_END & 0x1FFFFFFF))
+                {
+                    char ascii = GameToAscii(uint8_t(code));
+                    if (ascii)
+                        code = uint8_t(ascii);
+                }
                 DrawEnglishChar(ctx, uint8_t(code));
                 c->cycle += 400;
                 c->pc = c->r[psx::RA];
@@ -363,9 +392,10 @@ namespace game::text
                     line += 8;
             }
             o.widestLine = std::max(o.widestLine, line);
-            // Typing: one insertion used between most characters.
+            // Typing: one pause (FC 00 yy, in practice FC 00 3E) used between most characters. Not FC FF FF, which a
+            // block of values (the status screen) repeats, nor FC 00 20, a color.
             for (auto& [v, n] : fcCounts)
-                if (n >= 3 && (v & 0xFF) >= 0x20)
+                if (n >= 3 && (v >> 8) == 0 && (v & 0xFF) > 0x20)
                 {
                     o.typed = true;
                     o.typing[0] = 0xFC;
@@ -593,6 +623,41 @@ namespace game::text
             return Hash(key.data(), key.size());
         }
 
+        // What a string has before its first two-byte character (which its key leaves out), as translation text: a
+        // number or name the game inserts (FC xx yy, kept as {FC xxyy}) and one-byte letters and digits, so "{LEAD}" in
+        // the English can put them back ("2" in "2-Person Room", a name before "'s level rose"). Typing pauses go.
+        std::string LeadOf(const std::vector<uint8_t>& bytes)
+        {
+            std::string lead;
+            for (size_t i = 0; i < bytes.size() && !(bytes[i] >= 0xF0 && bytes[i] <= 0xFA); i++)
+            {
+                uint8_t b = bytes[i];
+                if (b == 0xFF || b == 0xFE)
+                    break;
+                if (b == 0xFD)
+                {
+                    lead += '\n';
+                    continue;
+                }
+                if (b == 0xFC)
+                {
+                    if (i + 2 >= bytes.size())
+                        break;
+                    if (!(bytes[i + 1] == 0x00 && bytes[i + 2] == 0x3E))
+                    {
+                        char t[16];
+                        snprintf(t, sizeof(t), "{FC %02X%02X}", bytes[i + 1], bytes[i + 2]);
+                        lead += t;
+                    }
+                    i += 2;
+                    continue;
+                }
+                if (char ascii = GameToAscii(b))
+                    lead += ascii;
+            }
+            return lead;
+        }
+
         // The English for a string, if there is one (and English is on).
         const std::string* EnglishFor(uint32_t string)
         {
@@ -600,6 +665,135 @@ namespace game::text
                 return nullptr;
             auto it = g_english.find(KeyOf(ReadString(string)));
             return it == g_english.end() ? nullptr : &it->second;
+        }
+
+        // A message's string: group (0-11) and index into the table at 0x8001E770, as DrawString's insertions and
+        // MeasureMessage find it.
+        uint32_t MessageAddress(uint32_t group, uint32_t index)
+        {
+            uint32_t table = psx::Read32(0x8001E770);
+            uint32_t base = table + psx::Read32(table + group * 4) + group * 4;
+            uint32_t entry = base + index * 4;
+            return base + psx::Read32(entry) + index * 4;
+        }
+
+        // ---- Insertions ----
+        // FC xx yy inserts something: when xx or yy is FF, DrawString takes the value from a queue its caller filled
+        // (the routine at 0x8003AE90: a ring of bytes at 0x80111000-0x80111400, read pointer at 0x800FFB74, count at
+        // 0x800FFB78), xx first. yy below 12 inserts message xx of group yy, which DrawString draws inline, so a
+        // translation of it never gets looked up. ExpandInserts takes those values from the queue itself, writes them
+        // in (FC xx yy) and puts the English of the inserted messages in their place; the game then reads the same
+        // values in the same order as it would have.
+        constexpr uint32_t ARGS_BEGIN = 0x80111000, ARGS_END = 0x80111400, ARGS_READ = 0x800FFB74, ARGS_COUNT = 0x800FFB78;
+
+        bool HasPop(const std::vector<uint8_t>& s)
+        {
+            for (size_t i = 0; i < s.size(); i++)
+            {
+                if (s[i] >= 0xF0 && s[i] <= 0xFA)
+                    i++;
+                else if (s[i] == 0xFC && i + 2 < s.size())
+                {
+                    if (s[i + 1] == 0xFF || s[i + 2] == 0xFF)
+                        return true;
+                    i += 2;
+                }
+                else if (s[i] == 0xFF)
+                    break;
+            }
+            return false;
+        }
+
+        struct Queue
+        {
+            uint32_t read;
+            int taken = 0;
+            uint8_t Take()
+            {
+                uint8_t v = uint8_t(psx::Read8(read));
+                if (++read == ARGS_END)
+                    read = ARGS_BEGIN;
+                taken++;
+                return v;
+            }
+        };
+
+        // False when it can't be done exactly (a value of FF, which can't be written in; an untranslated inserted
+        // message that takes values itself; nesting too deep). The result is drawn as ours (ASCII), so the game's
+        // one-byte codes in "in" are turned into ASCII unless it already is.
+        bool Expand(const std::vector<uint8_t>& in, bool ascii, Queue& q, std::vector<uint8_t>& out, bool& english, int depth)
+        {
+            if (depth > 6)
+                return false;
+            for (size_t i = 0; i < in.size();)
+            {
+                uint8_t b = in[i];
+                if (b == 0xFF)
+                    break;
+                if (b >= 0xF0 && b <= 0xFA && i + 1 < in.size())
+                {
+                    out.push_back(b);
+                    out.push_back(in[i + 1]);
+                    i += 2;
+                    continue;
+                }
+                if (b != 0xFC || i + 2 >= in.size())
+                {
+                    char a = ascii || b >= 0xF0 ? 0 : GameToAscii(b);
+                    out.push_back(a ? uint8_t(a) : b);
+                    i++;
+                    continue;
+                }
+                uint8_t xx = in[i + 1], yy = in[i + 2];
+                i += 3;
+                if (xx == 0xFF)
+                    xx = q.Take();
+                if (yy == 0xFF)
+                    yy = q.Take();
+                if (yy < 12)
+                {
+                    uint32_t at = MessageAddress(yy, xx);
+                    if (const std::string* e = EnglishFor(at))
+                    {
+                        std::vector<uint8_t> inner = Encode(*e, true, 100000, Original{});
+                        if (!Expand(inner, true, q, out, english, depth + 1))
+                            return false;
+                        english = true;
+                        continue;
+                    }
+                    if (HasPop(ReadString(at)))
+                        return false;
+                }
+                if (xx == 0xFF || yy == 0xFF)
+                    return false;
+                out.push_back(0xFC);
+                out.push_back(xx);
+                out.push_back(yy);
+                // FC xx 20 with xx odd draws a picture: four bytes of operands follow, copied as they are.
+                if (yy == 0x20 && (xx & 1))
+                    for (int k = 0; k < 4 && i < in.size(); k++)
+                        out.push_back(in[i++]);
+            }
+            return true;
+        }
+
+        // The string with its insertions resolved, if any inserted message has English (and nothing is taken from
+        // the queue otherwise).
+        bool ExpandInserts(const std::vector<uint8_t>& s, bool ascii, std::vector<uint8_t>& out)
+        {
+            if (std::find(s.begin(), s.end(), uint8_t(0xFC)) == s.end())
+                return false;
+            Queue q{ psx::Read32(ARGS_READ) };
+            if (q.read < ARGS_BEGIN || q.read >= ARGS_END)
+                return false;
+            out.clear();
+            bool english = false;
+            if (!Expand(s, ascii, q, out, english, 0) || !english)
+                return false;
+            out.push_back(0xFF);
+            psx::Write32(ARGS_READ, q.read);
+            psx::Write16(ARGS_COUNT, uint16_t(psx::Read16(ARGS_COUNT) - q.taken));
+            return true;
         }
 
         // Width in pixels of the widest line of some English, as it will be drawn.
@@ -717,6 +911,8 @@ namespace game::text
                 // rest then comes from the English the game keeps reading.
                 if (!english.empty() && !(flags & 0x20))
                 {
+                    for (size_t at; (at = english.find("{LEAD}")) != std::string::npos;)
+                        english.replace(at, 6, LeadOf(bytes));
                     uint32_t a = c->r[psx::A0] & 0xFF;
                     int x = int(c->r[psx::A2] & 0xFFFF);
                     Original original = Measure(bytes);
@@ -728,6 +924,25 @@ namespace game::text
                     std::vector<uint8_t> encoded = Encode(english, (flags & 0x40) != 0, width, original);
                     string = Store(encoded);
                     psx::Write32(sp + 0x10, string);
+                }
+                // Inserted messages (names, skills) in English too.
+                static const bool noInserts = getenv("MEW_NO_INSERT_ENGLISH") != nullptr;
+                if (!(flags & 0x20) && g_english_enabled() && !g_english.empty() && !noInserts)
+                {
+                    bool ours = string >= ARENA && string < ARENA_END;
+                    std::vector<uint8_t> expanded;
+                    if (ExpandInserts(ours ? ReadString(string) : bytes, ours, expanded))
+                    {
+                        string = Store(expanded);
+                        psx::Write32(sp + 0x10, string);
+                    }
+                }
+                if (g_stringLog && string >= ARENA && string < ARENA_END)
+                {
+                    fprintf(g_stringLog, "  =>");
+                    for (uint8_t b : ReadString(string))
+                        fprintf(g_stringLog, " %02X", b);
+                    fprintf(g_stringLog, "\n");
                 }
             }
             g_drawingEnglish = string >= ARENA && string < ARENA_END;

@@ -48,7 +48,7 @@
 407	Terrace
 408	Living Room
 409	Dining Room
-410	-Person Room
+410	{LEAD}-Person Room
 411	Iceberg Hideout 1F
 412	Iceberg Hideout 2F
 413	Secret Cave
@@ -60,10 +60,10 @@
 419	Mountain Path
 420	Ranger's Forest
 421	Iceberg Hideout 5F
-422	x{FC FFFF}{FC 0082}Got an item!
-423	x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}Got items!
-424	x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}{FC 0420}{FC FFFF}{FC 0D84}{FC 0020}x{FC FFFF}{FC 0086}Got items!
-425	x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}{FC 0420}{FC FFFF}{FC 0D84}{FC 0020}x{FC FFFF}{FC 0086}{FC 0420}{FC FFFF}{FC 0D86}{FC 0020}x{FC FFFF}{FC 0088}Got items!
+422	{LEAD}x{FC FFFF}{FC 0082}Got an item!
+423	{LEAD}x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}Got items!
+424	{LEAD}x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}{FC 0420}{FC FFFF}{FC 0D84}{FC 0020}x{FC FFFF}{FC 0086}Got items!
+425	{LEAD}x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}{FC 0420}{FC FFFF}{FC 0D84}{FC 0020}x{FC FFFF}{FC 0086}{FC 0420}{FC FFFF}{FC 0D86}{FC 0020}x{FC FFFF}{FC 0088}Got items!
 426	Gateau's Spirit is full!
 427	Mew Ichigo powered up! With Mew Ringo in the party, Mew Ichigo's moves change and get stronger. Special team-up moves with her friends keep their names, but get stronger too!
 428	Map

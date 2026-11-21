@@ -52,7 +52,7 @@
 1011	Mew Ichigo, Mew Lettuce and Mew Ringo hit all enemies. Uses 2 Spirit each. Restores 50 Stamina to all your friends.
 1012	All five girls except Mew Ringo hit all enemies together! Uses 2 Spirit each. Ignores defense.
 1013	All five girls except Mew Ringo hit all enemies together! Uses 2 Spirit each. Restores 50 Stamina to all your friends.
-1014	-girl all-out attack!! The strongest attack there is. Uses 2 Spirit each. Ignores defense.
+1014	{LEAD}-girl all-out attack!! The strongest attack there is. Uses 2 Spirit each. Ignores defense.
 1015	An attack by the powered-up Mew Ichigo!
 1016	A powered-up Cat Uppercut! Uses 1 Spirit. Lowers the enemy's Accuracy a little.
 1017	The powered-up Mew Ichigo's new move. Hits harder than Cat Uppercut.

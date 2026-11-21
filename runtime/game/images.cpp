@@ -27,6 +27,7 @@ namespace game::images
             int dx = 0, dy = 0, dw = 0, dh = 0; // Where to draw the English, if not the box ("@x,y,w,h").
             int background = -1;                 // What erased pixels become, if one colour ("#n").
             bool columns = false;                // Rebuild the background by columns ("v").
+            bool mini = false;                   // Scale "m": 3x5 capitals, for labels only 8 pixels tall.
             std::string english;      // "|" breaks a line.
         };
 
@@ -121,6 +122,67 @@ namespace game::images
             return b;
         }
 
+        // A 3x5 font of capitals (lower case drawn as capitals), digits and a little punctuation: rows top to bottom,
+        // "#" ink. For the 8 pixel tall labels (button hints), where the dialogue font does not fit.
+        const char* MiniGlyph(char c)
+        {
+            // Five rows of three, written out row by row.
+            static const std::unordered_map<char, const char*> glyphs = {
+                { 'A', ".#." "#.#" "###" "#.#" "#.#" }, { 'B', "##." "#.#" "##." "#.#" "##." },
+                { 'C', ".##" "#.." "#.." "#.." ".##" }, { 'D', "##." "#.#" "#.#" "#.#" "##." },
+                { 'E', "###" "#.." "##." "#.." "###" }, { 'F', "###" "#.." "##." "#.." "#.." },
+                { 'G', ".##" "#.." "#.#" "#.#" ".##" }, { 'H', "#.#" "#.#" "###" "#.#" "#.#" },
+                { 'I', "###" ".#." ".#." ".#." "###" }, { 'J', "..#" "..#" "..#" "#.#" ".#." },
+                { 'K', "#.#" "#.#" "##." "#.#" "#.#" }, { 'L', "#.." "#.." "#.." "#.." "###" },
+                { 'M', "#.#" "###" "###" "#.#" "#.#" }, { 'N', "##." "#.#" "#.#" "#.#" "#.#" },
+                { 'O', ".#." "#.#" "#.#" "#.#" ".#." }, { 'P', "##." "#.#" "##." "#.." "#.." },
+                { 'Q', ".#." "#.#" "#.#" "###" ".##" }, { 'R', "##." "#.#" "##." "#.#" "#.#" },
+                { 'S', ".##" "#.." ".#." "..#" "##." }, { 'T', "###" ".#." ".#." ".#." ".#." },
+                { 'U', "#.#" "#.#" "#.#" "#.#" "###" }, { 'V', "#.#" "#.#" "#.#" "#.#" ".#." },
+                { 'W', "#.#" "#.#" "###" "###" "#.#" }, { 'X', "#.#" "#.#" ".#." "#.#" "#.#" },
+                { 'Y', "#.#" "#.#" ".#." ".#." ".#." }, { 'Z', "###" "..#" ".#." "#.." "###" },
+                { '0', "###" "#.#" "#.#" "#.#" "###" }, { '1', ".#." "##." ".#." ".#." "###" },
+                { '2', "##." "..#" ".#." "#.." "###" }, { '3', "##." "..#" ".#." "..#" "##." },
+                { '4', "#.#" "#.#" "###" "..#" "..#" }, { '5', "###" "#.." "##." "..#" "##." },
+                { '6', ".##" "#.." "###" "#.#" "###" }, { '7', "###" "..#" ".#." ".#." ".#." },
+                { '8', "###" "#.#" "###" "#.#" "###" }, { '9', "###" "#.#" "###" "..#" "##." },
+                { '.', "..." "..." "..." "..." ".#." }, { '-', "..." "..." "###" "..." "..." },
+                { '!', ".#." ".#." ".#." "..." ".#." }, { '?', "##." "..#" ".#." "..." ".#." },
+                { '\'', ".#." ".#." "..." "..." "..." }, { '/', "..#" "..#" ".#." "#.." "#.." },
+                { ':', "..." ".#." "..." ".#." "..." },
+            };
+            if (c >= 'a' && c <= 'z')
+                c = char(c - 'a' + 'A');
+            auto it = glyphs.find(c);
+            return it == glyphs.end() ? nullptr : it->second;
+        }
+
+        Bitmap RenderMini(const std::string& english)
+        {
+            Bitmap b;
+            for (char ch : english)
+                b.w += ch == ' ' ? 2 : 4;
+            b.w = std::max(0, b.w - 1);
+            b.h = 5;
+            b.ink.assign(size_t(std::max(1, b.w)) * b.h, 0);
+            int x = 0;
+            for (char ch : english)
+            {
+                if (ch == ' ')
+                {
+                    x += 2;
+                    continue;
+                }
+                if (const char* g = MiniGlyph(ch))
+                    for (int r = 0; r < 5; r++)
+                        for (int c = 0; c < 3; c++)
+                            if (g[r * 3 + c] == '#' && x + c < b.w)
+                                b.ink[size_t(r) * b.w + x + c] = 1;
+                x += 4;
+            }
+            return b;
+        }
+
         void Apply(Image& im, const Patch& p)
         {
             int x0 = std::clamp(p.x, 0, im.w), y0 = std::clamp(p.y, 0, im.h);
@@ -190,9 +252,15 @@ namespace game::images
                 aw = p.dw;
                 ah = p.dh;
             }
-            Bitmap b = Render(p.english, true, p.scaleX, p.scaleY);
-            if (b.w + 2 > aw)
-                b = Render(p.english, false, p.scaleX, p.scaleY);
+            Bitmap b;
+            if (p.mini)
+                b = RenderMini(p.english);
+            else
+            {
+                b = Render(p.english, true, p.scaleX, p.scaleY);
+                if (b.w + 2 > aw)
+                    b = Render(p.english, false, p.scaleX, p.scaleY);
+            }
             int bx = ax + (aw - b.w) / 2, by = ay + (ah - b.h) / 2;
             bx = std::clamp(bx, 1, std::max(1, im.w - b.w - 1));
             for (int y = -1; y <= b.h; y++)
@@ -233,6 +301,7 @@ namespace game::images
             fields >> hash >> p.index >> p.x >> p.y >> p.w >> p.h >> p.fill >> p.outline >> text >> scale;
             if (!fields)
                 continue;
+            p.mini = scale == "m";
             p.scaleX = std::max(1, atoi(scale.c_str()));
             size_t cross = scale.find('x');
             p.scaleY = cross == std::string::npos ? p.scaleX : std::max(1, atoi(scale.c_str() + cross + 1));

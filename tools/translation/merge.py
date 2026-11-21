@@ -1,4 +1,4 @@
-# Builds translation/english.txt from the batches' English (NNN.en.txt: "index<TAB>English", "|" forces a line
+﻿# Builds translation/english.txt from the batches' English (NNN.en.txt: "index<TAB>English", "|" forces a line
 # break, a lone "--" between "|" starts a new page). Only keys and English go into the project.
 import json, sys, os, glob, re
 sys.stdout.reconfigure(encoding='utf-8')
@@ -28,6 +28,6 @@ with open(os.path.join(repo, 'translation', 'english.txt'), 'w', encoding='utf-8
     for key, text in entries:
         f.write('@%s\n' % key)
         for part in text.split('|'):
-            f.write(part.strip() + '\n')
+            f.write(part.rstrip() + '\n')
         f.write('\n')
 print('merged', len(entries), 'strings')

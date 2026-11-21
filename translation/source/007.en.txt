@@ -13,8 +13,8 @@
 852	Ribbon Trinity Nocturne
 853	Ribbon Strawberry Excellent (B)
 854	Ribbon Strawberry Check Healing (B)
-855	-Girl Transformation!
-856	-Girl Transformation! (B)
+855	{LEAD}-Girl Transformation!
+856	{LEAD}-Girl Transformation! (B)
 857	Epilogue
 858	The opening movie.
 859	The transformation into Mew Ichigo.
@@ -36,7 +36,7 @@
 875	Mew Ichigo, Mew Lettuce and Mew Ringo attack together!
 876	Mew Ichigo, Mew Mint, Mew Lettuce, Mew Pudding and Mew Zakuro attack together!
 877	Mew Ichigo attacks together with Mew Mint, Mew Lettuce, Mew Pudding and Mew Zakuro!
-878	-girl all-out attack!!
+878	{LEAD}-girl all-out attack!!
 879	The transformation of all five: Ichigo, Mint, Lettuce, Pudding and Zakuro.
 880	The transformation of all six: Ichigo, Mint, Lettuce, Pudding, Zakuro and Ringo.
 881	The epilogue movie.

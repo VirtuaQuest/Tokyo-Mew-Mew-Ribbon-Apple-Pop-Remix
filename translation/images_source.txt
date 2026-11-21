@@ -233,3 +233,13 @@ D_EFFECT.BIN 1744876 0 | Day 3
 D_EFFECT.BIN 1745712 0 | Day 4
 D_EFFECT.BIN 1746768 0 | Day 5
 D_EFFECT.BIN 1747808 0 | Day 6
+
+# Button hints and list labels, 8 pixels tall: the 3x5 capitals.
+D_SYSTEM.BIN 452 63 scale=m | Ask
+D_SYSTEM.BIN 452 157 scale=m | Sort
+D_SYSTEM.BIN 452 158 scale=m | Sound
+D_SYSTEM.BIN 452 159 scale=m | OK
+D_SYSTEM.BIN 452 160 scale=m | Cancel
+D_SYSTEM.BIN 452 178 scale=m | Back
+D_SYSTEM.BIN 452 221 scale=m | Attacks
+D_SYSTEM.BIN 452 222 scale=m | Skills

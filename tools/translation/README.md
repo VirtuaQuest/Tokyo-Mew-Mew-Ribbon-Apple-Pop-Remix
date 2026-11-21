@@ -18,8 +18,12 @@ work/
 2. `python -I tools/batches.py` splits them into `batches/NNN.ja.txt` (index, text) with `NNN.map.json` (index to hash).
 3. Write English as `batches/NNN.en.txt`: `index<TAB>English`. `|` is a forced line break, `|--|` a new page,
    `{FC xxxx}` keeps an insertion from the original (a name or number), `{X n}` moves to n pixels from the start of
-   the line (menu columns), `{PAD n}` is n pixels of spaces. `tools/add.py file` merges a file of such lines into
-   the right batches; `tools/todo.py NNN` lists what is left.
+   the line (menu columns), `{PAD n}` is n pixels of spaces (kept at the start of a line too). `{LEAD}` puts back
+   what the original has before its first character, which the hash leaves out and the extractor does not show: a
+   number or name the game inserts (`{LEAD} points` for a points count, `{LEAD}-Person Room` for a room size, where
+   the same string serves both the 2- and 4-person rooms). Check the bytes before a string that starts mid-phrase ("'s level rose"):
+   without `{LEAD}` its insertions are lost and every later value on the screen shifts by one.
+   `tools/add.py file` merges a file of such lines into the right batches; `tools/todo.py NNN` lists what is left.
 4. `python -I tools/fit.py <repo>` wraps the English like the game does and lists text with more lines than the
    original box holds.
 5. `python -I tools/merge.py <repo>` writes `translation/english.txt`.

@@ -46,7 +46,7 @@
 165	Something is written here in neat handwriting.|--|"Deep in the Tranquil Sea of Trees is a place where even we rangers get lost. Beyond it, I discovered a cave."|--|"I'll call it the Mystery Cave."|--|"Looking inside, I found giant armadillos. I left quietly, so as not to disturb their home."
 166	By quantity|By type
 167	Sword to forge
-168	{PAD 24}Lv{FC FFFF}|Next Lv in{FC FFFF}
+168	{LEAD}{PAD 24}Lv {FC FFFF}|Next Lv in {FC FFFF}
 169	Memory Card Slot 1{PAD 48}Memory Card Slot 2
 170	{PAD 84}(Mew Ichigo)
 171	{PAD 84}(Mew Mint)
@@ -64,7 +64,7 @@
 183	Humboldt Penguin
 184	(Shirogane)
 185	(Blue Knight)
-186	 years old
+186	{LEAD} years old
 187	Amazing!
 188	Pretty good
 189	Okay
@@ -79,7 +79,7 @@
 198	Parapara (Rank B)
 199	Parapara (Rank A)
 200	Parapara (Rank S)
-201	's level rose to {FC 0420}{FC FFFF}{FC 0020}!
+201	{LEAD}'s level rose to {FC 0420}{FC FFFF}{FC 0020}!
 202	x{FC FFFF}={FC FFFF} pts
 203	x{FC FFFF}={FC FFFF} pts|{FC FFFF}x{FC FFFF}={FC FFFF} pts
 204	x{FC FFFF}={FC FFFF} pts|{FC FFFF}x{FC FFFF}={FC FFFF} pts|{FC FFFF}x{FC FFFF}={FC FFFF} pts
@@ -107,8 +107,8 @@
 226	Try again|Save|Quit game
 227	{PAD 48}{FC FFFF} -> {FC 0420}{FC FFFF}
 228	 {FC FFFF} {FC FFFF}{FC 0020}|Use on whom?
-229	 taught you {FC 0420}{FC FFFF}{FC 0020}!
-230	 learned|{FC 0420}{FC FFFF}{FC 0020}!
+229	{LEAD} taught you {FC 0420}{FC FFFF}{FC 0020}!
+230	{LEAD} learned|{FC 0420}{FC FFFF}{FC 0020}!
 231	Ichigo Momomiya|Mint Aizawa|Lettuce Midorikawa|Pudding Fong|Zakuro Fujiwara|Ringo Akai
 232	You've been cut off!
 233	Couldn't get away!
