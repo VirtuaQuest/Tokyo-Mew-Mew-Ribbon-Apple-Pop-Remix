@@ -20,6 +20,7 @@
 #include "png.h"
 #include "assets.h"
 #include "input.h"
+#include "backlog.h"
 #include "../bios/bios.h"
 #include "../bios/memcard.h"
 #include "../core/exec.h"
@@ -35,6 +36,7 @@
 #include "../game/game.h"
 #include "../game/text.h"
 #include "../game/images.h"
+#include "../game/dialogue.h"
 #include "../../common/disc.h"
 #include "../../common/ini.h"
 #include <SDL3/SDL.h>
@@ -75,6 +77,8 @@ namespace
     std::vector<SDL_Gamepad*> g_gamepads;
     bool g_hotkeysHeld[controls::HOTKEY_COUNT];
     int g_speed = 100;     // Percent of the console's speed (the speed up hotkey).
+    int g_speedBeforeSkip = 100;
+    bool g_openLog;        // The dialogue log asked for: opens once the frame is done.
     int g_stateSlot = 1;   // 1-9.
     bool g_stateBusy;      // A save or load waits for the dispatcher.
     int g_promptCheck;     // Frames until the button pictures' style is looked at again.
@@ -179,8 +183,20 @@ namespace
         }
     }
 
+    // Silence put in front of what comes next, so the queue starts full instead of refilling over many seconds
+    // (after a state is loaded, or a long pause such as a slow disc or memory card access).
+    void QueueSilence(int frames)
+    {
+        if (!g_audio || frames <= 0)
+            return;
+        std::vector<int16_t> zero(size_t(frames) * 2, 0);
+        SDL_PutAudioStreamData(g_audio, zero.data(), frames * 4);
+    }
+
     // Keeps about 100 ms of sound queued by playing very slightly faster or slower: enough that a frame which takes
-    // longer than usual doesn't run the queue dry (which is heard as crackling).
+    // longer than usual doesn't run the queue dry (which is heard as crackling). The rate only moves by 0.6%, which
+    // would take some 17 s to refill an empty queue, crackling all the while: when it is nearly empty, a short
+    // silence fills it at once instead.
     void AdjustAudioRate()
     {
         if (!g_audio)
@@ -205,6 +221,13 @@ namespace
                 fprintf(stderr, "[audio] frame %llu: %d samples queued, flushed\n", (unsigned long long)g_frame, queued);
             SDL_ClearAudioStream(g_audio);
             return;
+        }
+        if (queued < target / 4 && !g_fastForward)
+        {
+            if (stats)
+                fprintf(stderr, "[audio] frame %llu: %d samples queued, filled with silence\n", (unsigned long long)g_frame, queued);
+            QueueSilence(target - queued);
+            queued = target;
         }
         float error = float(queued - target) / target;
         float ratio = 1.0f + std::clamp(error * 0.01f, -0.006f, 0.006f);
@@ -291,8 +314,20 @@ namespace
         }
         if (ok)
             ok = psx::state::LoadAll(raw);
+        if (ok)
+        {
+            // What the conversation tracking saw belongs to the moment left behind.
+            if (host::backlog::Skipping())
+                g_speed = g_speedBeforeSkip;
+            host::backlog::Reset();
+            game::dialogue::Reset();
+        }
         if (ok && g_audio)
+        {
+            // The sound queued before is from the old moment: drop it, and start again with the usual cushion.
             SDL_ClearAudioStream(g_audio);
+            QueueSilence(44100 * 100 / 1000 * g_speed / 100);
+        }
         Message(ok ? "Loaded state " + std::to_string(g_stateSlot) : "State " + std::to_string(g_stateSlot) + " is from another version of the game program");
     }
 
@@ -383,6 +418,28 @@ namespace
         for (const ScriptLine& l : g_script)
             if (g_frame >= l.from && g_frame < l.from + l.frames)
                 buttons[0] |= l.buttons;
+        // In conversations: the log, auto and skip.
+        host::backlog::Events ev;
+        if (g_settings.dialogueButtons)
+            ev = host::backlog::Filter(buttons[0]);
+        if (ev.autoChanged)
+            Message(host::backlog::AutoOn() ? "Auto: on" : "Auto: off");
+        if (ev.skipChanged)
+        {
+            if (host::backlog::Skipping())
+            {
+                g_speedBeforeSkip = g_speed;
+                g_speed = 500;
+                Message("Skip: on");
+            }
+            else
+            {
+                g_speed = g_speedBeforeSkip;
+                Message("Skip: off");
+            }
+        }
+        if (ev.openLog)
+            g_openLog = true;
         g_pads[0].buttons = buttons[0];
         g_pads[1].buttons = buttons[1];
         g_pads[1].connected = g_gamepads.size() > 1;
@@ -461,6 +518,55 @@ namespace
     double g_slowestFrameMs;
     uint64_t g_slowFrames; // Slower than a frame at 59.8 Hz.
 
+    // The dialogue log: the game waits (this runs inside its frame) while the log has its own frames, sound and
+    // pace. Its frames count as frames, so test scripts and screenshots go on through it.
+    void RunBacklog()
+    {
+        g_openLog = false;
+        host::backlog::Open(host::input::ActiveStyle(g_gamepads), g_settings.swapConfirm);
+        int16_t sound[738 * 2];
+        while (host::backlog::IsOpen() && !psx::ExecStopRequested())
+        {
+            g_frame++;
+            uint16_t buttons = 0;
+            if (!g_headless)
+            {
+                PumpEvents();
+                bool focused = (SDL_GetWindowFlags(g_window) & SDL_WINDOW_INPUT_FOCUS) != 0;
+                buttons = host::input::Read(g_gamepads, focused).buttons[0];
+            }
+            for (const ScriptLine& l : g_script)
+                if (g_frame >= l.from && g_frame < l.from + l.frames)
+                    buttons |= l.buttons;
+            host::backlog::Update(buttons);
+            // About 44100 / 59.8 samples a frame.
+            int frames = (g_frame % 5) == 0 ? 738 : 737;
+            host::backlog::Mix(sound, frames);
+            AudioOut(sound, frames);
+            if (g_shotFrames.count(g_frame))
+                SaveShot(g_shotDir / ("frame_" + std::to_string(g_frame) + ".png"));
+            if (g_quitAt && g_frame >= g_quitAt)
+                psx::ExecRequestStop();
+            if (g_headless)
+                continue;
+            host::video::Present();
+            AdjustAudioRate();
+            g_nextFrame += std::chrono::nanoseconds(16715000);
+            auto now = Clock::now();
+            if (g_nextFrame < now - std::chrono::milliseconds(100))
+                g_nextFrame = now;
+            if (!g_paceByVsync)
+            {
+                while (Clock::now() < g_nextFrame - std::chrono::microseconds(1500))
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                while (Clock::now() < g_nextFrame)
+                    std::this_thread::yield();
+            }
+        }
+        // The buttons held to close it shouldn't reach the game as a press.
+        g_hotkeysHeld[controls::FAST_FORWARD] = false;
+    }
+
     void OnFrame()
     {
         g_frame++;
@@ -522,10 +628,14 @@ namespace
         if (g_headless)
         {
             ReadInput();
+            if (g_openLog)
+                RunBacklog();
             return;
         }
         PumpEvents();
         ReadInput();
+        if (g_openLog)
+            RunBacklog();
         // Speed up: k frames for each one shown, so a display at 60 Hz still paces it.
         int every = g_speed > 100 ? (g_speed + 99) / 100 : 1;
         bool show = g_fastForward ? (g_frame % 4) == 0 : (g_frame % every) == 0;
@@ -757,6 +867,7 @@ int main(int argc, char** argv)
     if (!g_extractDir.empty())
         psx::gpu::TrackPrimitives(true);
     psx::spu::SetOutput(AudioOut);
+    host::video::SetDrawHook(host::backlog::Draw);
     psx::memcard::g_cards[0].Load(g_userDir / "memcards" / "card1.mcd");
     psx::memcard::g_cards[1].Load(g_userDir / "memcards" / "card2.mcd");
     std::string error;

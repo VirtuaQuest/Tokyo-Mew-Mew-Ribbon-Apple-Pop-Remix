@@ -1467,6 +1467,7 @@ namespace psx::hw
     void GpuState(state::Stream& s)
     {
         s.Section(state::Tag("GPU "));
+        SchedHandler(EV_GPU, OnLine);
         s.Bytes(g_vram16, sizeof(g_vram16));
         // The drawn picture at the resolution in use. A state made at another resolution gets the native picture
         // scaled up instead.

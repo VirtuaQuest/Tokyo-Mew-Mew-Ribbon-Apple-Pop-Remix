@@ -1,7 +1,7 @@
 #pragma once
 // Save states: every part of the console writes its state into a Stream, or reads it back, with the same function
-// (Do for each field). A state is only good for the build that made it (function pointers of scheduled events are
-// kept as offsets in the program), which the file's header records.
+// (Do for each field). The header records the layout's version (state.cpp); Version() tells a part which one it is
+// reading, so older states can still be read.
 #include <cstdint>
 #include <cstring>
 #include <deque>
@@ -18,6 +18,8 @@ namespace psx::state
         Stream(std::vector<uint8_t>& data, bool loading) : m_data(data), m_loading(loading) {}
 
         bool Loading() const { return m_loading; }
+        uint32_t Version() const { return m_version; }
+        void SetVersion(uint32_t v) { m_version = v; }
         bool Ok() const { return m_ok; }
         void Fail() { m_ok = false; }
 
@@ -104,20 +106,9 @@ namespace psx::state
                 m_ok = false;
         }
 
-        // Pointers to this program's functions, as offsets from the program's start.
-        template <class Fn>
-        void Function(Fn& fn)
-        {
-            int64_t offset = fn ? int64_t(reinterpret_cast<uintptr_t>(fn)) - int64_t(Base()) : INT64_MIN;
-            Do(offset);
-            if (m_loading)
-                fn = offset == INT64_MIN ? nullptr : reinterpret_cast<Fn>(uintptr_t(int64_t(Base()) + offset));
-        }
-
-        static uintptr_t Base();
-
     private:
         std::vector<uint8_t>& m_data;
+        uint32_t m_version = 0;
         bool m_loading;
         bool m_ok = true;
         size_t m_pos = 0;

@@ -15,6 +15,7 @@
 #include "font.h"
 #include "images.h"
 #include "game.h"
+#include "dialogue.h"
 #include "../core/exec.h"
 #include "../core/mem.h"
 #include "../core/state.h"
@@ -885,6 +886,37 @@ namespace game::text
             c->pc = c->r[psx::RA];
         }
 
+        // A drawn string as plain text for the dialogue log, in the font's codes: our English (ASCII mode in the
+        // arena) as it is, line breaks as spaces, insertions and the typing pauses left out.
+        std::string PlainText(uint32_t string)
+        {
+            if (string < ARENA || string >= ARENA_END)
+                return "(not translated)";
+            std::string out;
+            for (uint32_t p = string, end = string + 4096; p < end;)
+            {
+                uint8_t b = psx::Read8(p);
+                if (b == 0xFF)
+                    break;
+                if (b == 0xFC)
+                {
+                    p += 3;
+                    continue;
+                }
+                p++;
+                if (b == 0xFD || b == 0xFE || b == ' ')
+                {
+                    if (!out.empty() && out.back() != ' ')
+                        out += ' ';
+                }
+                else if (b >= 0x21 && b <= 0x80)
+                    out += char(b);
+            }
+            while (!out.empty() && out.back() == ' ')
+                out.pop_back();
+            return out;
+        }
+
         void DrawStringHook(psx::CpuState* c)
         {
             uint32_t sp = c->r[psx::SP];
@@ -963,6 +995,15 @@ namespace game::text
                 }
             }
             g_drawingEnglish = string >= ARENA && string < ARENA_END;
+            // Dialogue (and the speaker's name before it) for the dialogue log.
+            if (!(flags & 0x20))
+            {
+                uint32_t ra = c->r[psx::RA];
+                if (ra == 0x800ADD90)
+                    dialogue::OnLine(PlainText(string));
+                else if (ra == 0x8005E16C && (c->r[psx::A0] & 0xFF) == 5)
+                    dialogue::OnName(PlainText(string));
+            }
             c->r[psx::SP] -= 0x78;
             c->pc = DRAW_STRING + 4;
         }

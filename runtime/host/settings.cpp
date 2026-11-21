@@ -32,6 +32,7 @@ namespace host
         swapConfirm = f.GetBool("Input", "SwapConfirm", swapConfirm);
         prompts = controls::Style(std::clamp(f.GetInt("Input", "Prompts", int(prompts)), 0, controls::STYLE_COUNT - 1));
         backgroundInput = f.GetBool("Input", "BackgroundInput", backgroundInput);
+        dialogueButtons = f.GetBool("Input", "DialogueButtons", dialogueButtons);
         for (int i = 0; i < 16; i++)
         {
             keys[i] = f.Get("Keyboard", controls::PsButtonName(i), controls::DefaultKeys(i));
@@ -69,6 +70,7 @@ namespace host
         f.SetBool("Input", "SwapConfirm", swapConfirm);
         f.SetInt("Input", "Prompts", int(prompts));
         f.SetBool("Input", "BackgroundInput", backgroundInput);
+        f.SetBool("Input", "DialogueButtons", dialogueButtons);
         for (int i = 0; i < 16; i++)
         {
             f.Set("Keyboard", controls::PsButtonName(i), keys[i]);

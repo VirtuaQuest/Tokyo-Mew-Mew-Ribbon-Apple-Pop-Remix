@@ -98,7 +98,9 @@ add_executable(MewMew WIN32
     runtime/host/settings.cpp
     common/controls.cpp
     runtime/host/video.cpp
+    runtime/host/backlog.cpp
     runtime/game/game.cpp
+    runtime/game/dialogue.cpp
     runtime/game/font.cpp
     runtime/game/text.cpp
     runtime/game/images.cpp
@@ -119,7 +121,9 @@ add_executable(MewMewCli
     runtime/host/settings.cpp
     common/controls.cpp
     runtime/host/video.cpp
+    runtime/host/backlog.cpp
     runtime/game/game.cpp
+    runtime/game/dialogue.cpp
     runtime/game/font.cpp
     runtime/game/text.cpp
     runtime/game/images.cpp)

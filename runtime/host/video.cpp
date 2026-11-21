@@ -42,6 +42,8 @@ namespace host::video
         std::string g_overlay;
         std::chrono::steady_clock::time_point g_overlayUntil;
 
+        void (*g_drawHook)(uint32_t*, int, int);
+
         void DrawOverlay()
         {
             if (g_overlay.empty() || std::chrono::steady_clock::now() > g_overlayUntil || g_frameW <= 0 || g_frameH <= 0)
@@ -360,6 +362,8 @@ float4 ps(V i) : SV_Target
     void Present()
     {
         Grab();
+        if (g_drawHook && g_frameW > 0 && g_frameH > 0)
+            g_drawHook(g_frame.data(), g_frameW, g_frameH);
         DrawOverlay();
         if (!g_device)
             return;
@@ -443,11 +447,15 @@ float4 ps(V i) : SV_Target
     void Capture(std::vector<uint8_t>& rgba, int& width, int& height)
     {
         Grab();
+        if (g_drawHook && g_frameW > 0 && g_frameH > 0)
+            g_drawHook(g_frame.data(), g_frameW, g_frameH);
         width = g_frameW;
         height = g_frameH;
         rgba.resize(g_frame.size() * 4);
         memcpy(rgba.data(), g_frame.data(), rgba.size());
     }
+
+    void SetDrawHook(void (*hook)(uint32_t* pixels, int w, int h)) { g_drawHook = hook; }
 
     void SetOverlayText(const char* text)
     {

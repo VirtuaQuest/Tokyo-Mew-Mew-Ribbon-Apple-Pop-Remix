@@ -15,4 +15,6 @@ namespace host::video
     // The last picture shown, RGBA, for screenshots and the window icon.
     void Capture(std::vector<uint8_t>& rgba, int& width, int& height);
     void SetOverlayText(const char* text);
+    // Draws over each picture before it is shown (and in screenshots): RGBA pixels, w x h.
+    void SetDrawHook(void (*hook)(uint32_t* pixels, int w, int h));
 }

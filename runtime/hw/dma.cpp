@@ -328,6 +328,7 @@ namespace psx::hw
     void DmaState(state::Stream& s)
     {
         s.Section(state::Tag("DMA "));
+        SchedHandler(EV_DMA, OnDoneEvent);
         s.Do(g_ch);
         s.Do(g_dpcr);
         s.Do(g_dicr);

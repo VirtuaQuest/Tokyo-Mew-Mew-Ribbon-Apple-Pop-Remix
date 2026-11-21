@@ -268,6 +268,7 @@ namespace psx::hw
     void SioState(state::Stream& s)
     {
         s.Section(state::Tag("SIO "));
+        SchedHandler(EV_SIO, OnAck);
         for (input::Pad& p : input::g_pads)
         {
             s.Do(p.analog);

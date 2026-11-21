@@ -26,6 +26,10 @@ namespace psx
 
     void SchedInit();
     void SchedSet(EventSlot slot, int64_t cyclesFromNow, EventFn fn);
+    // Each slot always runs the same function; its part of the console names it when a state is saved or loaded
+    // (states keep slots, not addresses, so they work in every build). False if an active slot has no function.
+    void SchedHandler(EventSlot slot, EventFn fn);
+    bool SchedHandlersOk();
     void SchedCancel(EventSlot slot);
     bool SchedActive(EventSlot slot);
     int64_t SchedRemaining(EventSlot slot);

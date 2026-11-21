@@ -216,6 +216,9 @@ namespace psx::hw
     void TimersState(state::Stream& s)
     {
         s.Section(state::Tag("TIMR"));
+        SchedHandler(EV_TIMER0, OnEvent0);
+        SchedHandler(EV_TIMER1, OnEvent1);
+        SchedHandler(EV_TIMER2, OnEvent2);
         s.Do(g_t);
         s.Do(g_hblank);
         s.Do(g_vblank);

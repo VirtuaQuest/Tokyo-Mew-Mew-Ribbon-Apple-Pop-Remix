@@ -19,32 +19,29 @@ namespace psx::state
 {
     void (*g_gameState)(Stream& s);
 
-    uintptr_t Stream::Base() { return reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)); }
-
     namespace
     {
-        constexpr uint32_t MAGIC = Tag("MEWS"), VERSION = 1;
-
-        // Which build made a state: the program's link time and size.
-        uint64_t BuildId()
-        {
-            auto base = reinterpret_cast<const uint8_t*>(GetModuleHandleW(nullptr));
-            auto dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
-            auto nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
-            return uint64_t(nt->FileHeader.TimeDateStamp) << 32 | nt->OptionalHeader.SizeOfImage;
-        }
+        // The layout of a state. Raise it whenever a part's State function saves something new or in another way:
+        // older states are then refused instead of being read wrong. (Builds don't matter: a state holds the
+        // console, not this program.) Version 1 also kept the build's identity and its scheduled events' addresses,
+        // which are skipped.
+        constexpr uint32_t MAGIC = Tag("MEWS"), VERSION = 2, OLDEST = 1;
 
         void All(Stream& s)
         {
             uint32_t magic = MAGIC, version = VERSION;
-            uint64_t build = BuildId();
             s.Do(magic);
             s.Do(version);
-            s.Do(build);
-            if (s.Loading() && (magic != MAGIC || version != VERSION || build != BuildId()))
+            if (s.Loading() && (magic != MAGIC || version < OLDEST || version > VERSION))
             {
                 s.Fail();
                 return;
+            }
+            s.SetVersion(version);
+            if (version == 1)
+            {
+                uint64_t build = 0;
+                s.Do(build);
             }
             s.Section(Tag("CPU "));
             s.Do(g_cpu);
@@ -62,6 +59,8 @@ namespace psx::state
             if (g_gameState)
                 g_gameState(s);
             s.Section(Tag("END "));
+            if (s.Loading() && !SchedHandlersOk())
+                s.Fail();
         }
     }
 
@@ -79,11 +78,9 @@ namespace psx::state
             // The header first: a state from another build is refused without touching anything.
             Stream probe(copy, true);
             uint32_t magic = 0, version = 0;
-            uint64_t build = 0;
             probe.Do(magic);
             probe.Do(version);
-            probe.Do(build);
-            if (!probe.Ok() || magic != MAGIC || version != VERSION || build != BuildId())
+            if (!probe.Ok() || magic != MAGIC || version < OLDEST || version > VERSION)
                 return false;
         }
         // The parts are read in place; if one turns out damaged, the console goes back to where it was.

@@ -26,13 +26,13 @@ namespace
         ID_SCALE, ID_COLOR, ID_WIDE3D,
         ID_VOLUME, ID_INTERP, ID_REVERB,
         ID_LANGUAGE, ID_LOADING, ID_CPU, ID_FPS,
-        ID_SWAP, ID_PROMPTS, ID_BACKGROUND, ID_SPEEDUP,
+        ID_SWAP, ID_PROMPTS, ID_BACKGROUND, ID_SPEEDUP, ID_DIALOGUE,
         ID_DISC, ID_BROWSE, ID_PLAY, ID_SAVE, ID_DEFAULTS, ID_REMAP,
     };
 
     theme::Form g_form;
     HWND g_window;
-    HWND g_controls[ID_SPEEDUP + 1];
+    HWND g_controls[ID_DIALOGUE + 1];
     HWND g_disc;
     int g_status;
     host::Settings g_settings;
@@ -59,6 +59,7 @@ namespace
     const wchar_t* PROMPTS[] = { L"Automatic (your controller)", L"PlayStation", L"Xbox", L"Nintendo Switch" };
     const wchar_t* BACKGROUNDS[] = { L"Off (only when in front)", L"On" };
     const wchar_t* SPEEDUPS[] = { L"2x", L"3x", L"4x", L"6x" };
+    const wchar_t* DIALOGUES[] = { L"Off (as the original)", L"On (log, auto, skip)" };
     const int SPEEDUP_VALUES[] = { 200, 300, 400, 600 };
 
     template <size_t N>
@@ -122,6 +123,7 @@ namespace
         g_settings.prompts = controls::Style(std::clamp(Get(ID_PROMPTS), 0, controls::STYLE_COUNT - 1));
         g_settings.backgroundInput = Get(ID_BACKGROUND) == 1;
         g_settings.speedUp = SPEEDUP_VALUES[std::clamp(Get(ID_SPEEDUP), 0, 3)];
+        g_settings.dialogueButtons = Get(ID_DIALOGUE) == 1;
     }
 
     void ToControls()
@@ -147,6 +149,7 @@ namespace
         set(ID_PROMPTS, int(g_settings.prompts));
         set(ID_BACKGROUND, g_settings.backgroundInput);
         set(ID_SPEEDUP, IndexOf(SPEEDUP_VALUES, g_settings.speedUp));
+        set(ID_DIALOGUE, g_settings.dialogueButtons);
         EnableWindow(g_controls[ID_WIDE3D], g_settings.aspect == host::Aspect::Widescreen);
     }
 
@@ -253,24 +256,27 @@ namespace
         // Controls: the options here, the bindings on their own page.
         y = std::max(leftBottom, y) + 22;
         int controlsTop = y;
-        g_form.AddSection(col1, y, col2 + colW - col1, 2 * 34 + 30 + 50, L"Controls (keyboard and controllers: Xbox, PlayStation, Switch and others)");
+        g_form.AddSection(col1, y, col2 + colW - col1, 3 * 34 + 30 + 66, L"Controls (keyboard and controllers: Xbox, PlayStation, Switch and others)");
         y += 32;
         combo(ID_SWAP, col1, y, L"Swap confirm button", SWAPS, 2);
         combo(ID_PROMPTS, col2, y, L"Button prompts", PROMPTS, 4);
         y += 34;
         combo(ID_BACKGROUND, col1, y, L"Background input", BACKGROUNDS, 2);
         combo(ID_SPEEDUP, col2, y, L"Speed up", SPEEDUPS, 4);
+        y += 34;
+        combo(ID_DIALOGUE, col1, y, L"Conversations", DIALOGUES, 2);
         y += 40;
         g_form.AddButton(ID_REMAP, col1, y, 190, 30, L"Remap buttons...");
-        g_form.AddLabel(col1 + 204, y - 4, col2 + colW - col1 - 204, 40,
-            L"In the game: F5 saves a state and F8 loads it (F6/F7 pick the slot), Space speeds up battles, Tab fast forwards, F11 is full screen, F12 takes a screenshot.",
+        g_form.AddLabel(col1 + 204, y - 4, col2 + colW - col1 - 204, 58,
+            L"In the game: F5 saves a state and F8 loads it (F6/F7 pick the slot), Space speeds up battles, Tab fast forwards, F11 is full screen, F12 takes a screenshot. "
+            L"In conversations: Y (Triangle) shows the dialogue log, Select turns auto on and off, Start skips.",
             theme::DIM, theme::Font::Small, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
         int rows = 0;
         int keysTop = controlsTop;
         (void)rows;
 
         // Bottom: the disc, status and the main buttons.
-        y = keysTop + 2 * 34 + 30 + 50 + 26;
+        y = keysTop + 3 * 34 + 30 + 66 + 26;
         g_form.AddLabel(col1, y, 90, 28, L"Your disc", theme::TEXT);
         g_disc = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_PATHELLIPSIS | SS_CENTERIMAGE, col1 + 92, y + 2, 420, 24, g_window, nullptr, nullptr, nullptr);
         SendMessageW(g_disc, WM_SETFONT, SendMessageW(g_controls[ID_FULLSCREEN], WM_GETFONT, 0, 0), TRUE);

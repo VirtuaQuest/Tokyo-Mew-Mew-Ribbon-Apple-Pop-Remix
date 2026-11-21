@@ -46,6 +46,7 @@ namespace host
         bool swapConfirm = false; // Controllers: the bottom button (Xbox A) confirms and the right one (B) cancels.
         controls::Style prompts = controls::Style::Auto; // Button pictures in the game.
         bool backgroundInput = false; // Read the controls while the window isn't in front.
+        bool dialogueButtons = true;  // In conversations: Triangle the log, Select auto, Start skip.
 
         void Load(const std::filesystem::path& path);
         void Save(const std::filesystem::path& path) const;

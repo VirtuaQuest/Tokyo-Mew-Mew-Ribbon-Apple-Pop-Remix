@@ -50,6 +50,19 @@ namespace psx
         g_events[slot].active = false;
     }
 
+    void SchedHandler(EventSlot slot, EventFn fn)
+    {
+        g_events[slot].fn = fn;
+    }
+
+    bool SchedHandlersOk()
+    {
+        for (const Event& e : g_events)
+            if (e.active && !e.fn)
+                return false;
+        return true;
+    }
+
     bool SchedActive(EventSlot slot)
     {
         return g_events[slot].active;
@@ -111,7 +124,11 @@ namespace psx
         {
             s.Do(e.when);
             s.Do(e.active);
-            s.Function(e.fn);
+            if (s.Version() == 1)
+            {
+                int64_t oldAddress = 0;
+                s.Do(oldAddress);
+            }
         }
         s.Do(g_iStat);
         s.Do(g_iMask);

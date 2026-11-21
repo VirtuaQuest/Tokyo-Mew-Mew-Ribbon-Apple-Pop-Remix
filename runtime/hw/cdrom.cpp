@@ -198,7 +198,8 @@ namespace psx::hw
             }
         }
 
-        void DecodeXa(const uint8_t* raw)
+        // Decodes one XA-ADPCM sector into samples at its own rate (prev: the decoder history per channel).
+        int DecodeXaSector(const uint8_t* raw, int32_t prev[2][2], std::vector<int16_t>& left, std::vector<int16_t>& right)
         {
             const uint8_t* sub = raw + 16;
             uint8_t coding = sub[3];
@@ -206,16 +207,15 @@ namespace psx::hw
             int rate = (coding & 4) ? 18900 : 37800;
             bool eightBit = (coding & 0x10) != 0;
             const uint8_t* data = raw + 24;
-            std::vector<int16_t> left, right;
-            left.reserve(18 * 224);
-            right.reserve(18 * 224);
+            left.clear();
+            right.clear();
             for (int group = 0; group < 18; group++)
             {
                 const uint8_t* g = data + group * 128;
                 int units = eightBit ? 4 : 8;
                 for (int unit = 0; unit < units; unit++)
                 {
-                    uint8_t header = eightBit ? g[4 + unit] : g[4 + unit];
+                    uint8_t header = g[4 + unit];
                     int shift = header & 0x0F;
                     int filter = (header >> 4) & 3;
                     if (shift > 12)
@@ -234,10 +234,10 @@ namespace psx::hw
                             sample = int16_t(nibble << 12);
                         }
                         sample >>= shift;
-                        sample += (g_xaPrev[ch][0] * k0 + g_xaPrev[ch][1] * k1 + 32) >> 6;
+                        sample += (prev[ch][0] * k0 + prev[ch][1] * k1 + 32) >> 6;
                         sample = std::clamp(sample, -32768, 32767);
-                        g_xaPrev[ch][1] = g_xaPrev[ch][0];
-                        g_xaPrev[ch][0] = sample;
+                        prev[ch][1] = prev[ch][0];
+                        prev[ch][0] = sample;
                         if (stereo)
                             (ch == 0 ? left : right).push_back(int16_t(sample));
                         else
@@ -251,7 +251,29 @@ namespace psx::hw
             size_t n = std::min(left.size(), right.size());
             left.resize(n);
             right.resize(n);
+            return rate;
+        }
+
+        void DecodeXa(const uint8_t* raw)
+        {
+            std::vector<int16_t> left, right;
+            left.reserve(18 * 224);
+            right.reserve(18 * 224);
+            int rate = DecodeXaSector(raw, g_xaPrev, left, right);
             XaOutput(left, right, rate);
+        }
+
+        // The voice clip playing now: XA audio through the channel filter, from a read the game started.
+        bool g_clipActive;
+        int g_clipSectors;
+
+        void ClipStopped()
+        {
+            if (!g_clipActive)
+                return;
+            g_clipActive = false;
+            if (cdrom::g_onClipStop)
+                cdrom::g_onClipStop(g_clipSectors);
         }
 
         void PlayCdda(const uint8_t* raw)
@@ -279,6 +301,7 @@ namespace psx::hw
 
         void StopDrive()
         {
+            ClipStopped();
             SchedCancel(EV_CDREAD);
             g_state = State::Idle;
             g_stat &= ~0xE0u;
@@ -372,7 +395,11 @@ namespace psx::hw
                 deliver = false;
                 bool match = !(g_mode & 0x08) || (sub[0] == g_filterFile && sub[1] == g_filterChannel);
                 if (match && !(g_paused))
+                {
                     DecodeXa(raw);
+                    if (g_clipActive)
+                        g_clipSectors++;
+                }
             }
             else if (mode2 && (g_mode & 0x08) && (sub[2] & 0x04))
                 deliver = false; // Audio sectors of other channels are skipped with the filter on.
@@ -408,7 +435,7 @@ namespace psx::hw
             g_busy = true;
             if (g_log && cmd != 0x01)
             {
-                fprintf(stderr, "[cdrom] command %02X", cmd);
+                fprintf(stderr, "[cdrom] cycle %lld command %02X", (long long)g_cpu.cycle, cmd);
                 for (uint8_t b : p)
                     fprintf(stderr, " %02X", b);
                 fprintf(stderr, "\n");
@@ -469,6 +496,14 @@ namespace psx::hw
                 g_paused = false;
                 g_sectorValid = false;
                 SchedCancel(EV_CDREAD);
+                ClipStopped();
+                if ((g_mode & 0x48) == 0x48)
+                {
+                    g_clipActive = true;
+                    g_clipSectors = 0;
+                    if (cdrom::g_onClipStart)
+                        cdrom::g_onClipStart(cdrom::XaClip{ g_pos, g_filterFile, g_filterChannel });
+                }
                 g_stat = (g_stat & ~0xE0u) | 0x02;
                 Queue(3, { g_stat }, ACK_DELAY);
                 StartReading(SeekTime(from, g_pos) + SectorTime());
@@ -493,6 +528,7 @@ namespace psx::hw
                 Queue(3, { g_stat }, ACK_DELAY);
                 StopDrive();
                 g_paused = true;
+                ClipStopped();
                 Queue(2, { g_stat }, wasActive ? SECTOR_1X * ((g_mode & 0x80) ? 1 : 2) : 7000);
                 break;
             }
@@ -801,6 +837,59 @@ namespace psx::hw
 namespace psx::cdrom
 {
     bool IsReading() { return psx::hw::g_state == psx::hw::State::Reading; }
+
+    void (*g_onClipStart)(const XaClip& clip);
+    void (*g_onClipStop)(int sectorsPlayed);
+
+    bool ClipPlaying() { return psx::hw::g_clipActive && psx::hw::g_state == psx::hw::State::Reading; }
+
+    bool DecodeClip(const XaClip& clip, int sectors, bool untilSilence, int maxSectors, std::vector<int16_t>& out)
+    {
+        using namespace psx::hw;
+        out.clear();
+        if (!g_disc)
+            return false;
+        int32_t prev[2][2] = {};
+        std::vector<int16_t> left, right, pcmL, pcmR;
+        std::vector<size_t> ends; // Where each sector's samples end, to drop silent sectors at the end.
+        int rate = 37800, got = 0, silent = 0;
+        uint8_t raw[disc::RAW_SECTOR];
+        // The clip's sectors are its file and channel among the others interleaved with it (16 channels here).
+        for (int lba = clip.lba; got < maxSectors && lba < clip.lba + maxSectors * 32; lba++)
+        {
+            if (!g_disc->ReadRaw(lba, raw))
+                break;
+            const uint8_t* sub = raw + 16;
+            if (raw[15] != 2 || sub[0] != clip.file || sub[1] != clip.channel || !(sub[2] & 0x04))
+                continue;
+            rate = DecodeXaSector(raw, prev, left, right);
+            got++;
+            bool quiet = std::all_of(left.begin(), left.end(), [](int16_t v) { return v == 0; }) &&
+                std::all_of(right.begin(), right.end(), [](int16_t v) { return v == 0; });
+            silent = quiet ? silent + 1 : 0;
+            pcmL.insert(pcmL.end(), left.begin(), left.end());
+            pcmR.insert(pcmR.end(), right.begin(), right.end());
+            ends.push_back(pcmL.size());
+            // Clips follow one another on a channel with a few silent sectors between them.
+            if (got >= sectors && (!untilSilence || silent >= 3))
+                break;
+        }
+        size_t keep = pcmL.size();
+        for (size_t i = ends.size(); i-- > 0 && silent > 0; silent--)
+            keep = i > 0 ? ends[i - 1] : 0;
+        pcmL.resize(keep);
+        pcmR.resize(keep);
+        // To 44.1 kHz stereo.
+        double step = double(rate) / 44100.0;
+        for (double t = 0; t + 1 < double(pcmL.size()); t += step)
+        {
+            size_t i = size_t(t);
+            double f = t - double(i);
+            out.push_back(int16_t(pcmL[i] + (pcmL[i + 1] - pcmL[i]) * f));
+            out.push_back(int16_t(pcmR[i] + (pcmR[i + 1] - pcmR[i]) * f));
+        }
+        return !out.empty();
+    }
 }
 
 namespace psx::hw
@@ -808,6 +897,8 @@ namespace psx::hw
     void CdState(state::Stream& s)
     {
         s.Section(state::Tag("CD  "));
+        SchedHandler(EV_CDROM, OnPending);
+        SchedHandler(EV_CDREAD, OnSector);
         s.Do(g_index);
         s.Do(g_params);
         s.Do(g_response);

@@ -5,6 +5,8 @@
 #include "../core/sched.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 namespace psx::spu
@@ -76,9 +78,11 @@ namespace psx::hw
             }
         }
 
+        bool g_rendering; // RenderNotes is playing samples for the host: no interrupts, no flags.
+
         void CheckIrq(uint32_t halfwordAddress)
         {
-            if ((g_spucnt & 0x40) && !(g_spustat & 0x40) && (halfwordAddress & ~3u) == (g_irqAddress & ~3u))
+            if (!g_rendering && (g_spucnt & 0x40) && !(g_spustat & 0x40) && (halfwordAddress & ~3u) == (g_irqAddress & ~3u))
             {
                 g_spustat |= 0x40;
                 IrqRaise(IRQ_SPU);
@@ -124,7 +128,8 @@ namespace psx::hw
             uint8_t flags = uint8_t(g_ram16[a] >> 8);
             if (flags & 1)
             {
-                g_endx |= 1u << index;
+                if (!g_rendering)
+                    g_endx |= 1u << index;
                 v.current = v.repeat;
                 if (!(flags & 2))
                 {
@@ -235,6 +240,10 @@ namespace psx::hw
         void KeyOn(int i)
         {
             Voice& v = g_v[i];
+            static const bool logKeyOn = getenv("MEW_LOG_KEYON") != nullptr;
+            if (logKeyOn)
+                fprintf(stderr, "[spu] key on %d: start %05X pitch %04X adsr %08X %08X vol %04X %04X frame %lld\n", i, unsigned(v.start * 2),
+                    v.pitch, unsigned(v.adsrLo), unsigned(v.adsrHi), uint16_t(g_regs[i * 8]), uint16_t(g_regs[i * 8 + 1]), (long long)(g_cpu.cycle / 564480));
             v.current = v.start;
             v.repeatSet = false;
             v.counter = 0;
@@ -600,6 +609,56 @@ namespace psx::spu
 
     void SetOutput(OutputFn fn) { g_output = fn; }
 
+    void RenderNotes(const Note* notes, int count, int frames, std::vector<int16_t>& out)
+    {
+        std::vector<int32_t> mix(size_t(std::max(frames, 0)) * 2, 0);
+        g_rendering = true;
+        for (int n = 0; n < count; n++)
+        {
+            const Note& note = notes[n];
+            Voice v{};
+            v.start = (note.start / 2) & (SPU_RAM_WORDS - 1);
+            v.current = v.start;
+            v.pitch = note.pitch;
+            v.adsrLo = note.adsrLo;
+            v.adsrHi = note.adsrHi;
+            v.volL = note.volL;
+            v.volR = note.volR;
+            v.phase = Phase::Attack;
+            for (int t = std::max(0, note.delay), played = 0; t < frames && v.phase != Phase::Off; t++, played++)
+            {
+                if (played == note.length && v.phase != Phase::Release)
+                {
+                    v.phase = Phase::Release;
+                    v.envCounter = 0;
+                }
+                if (!v.blockLoaded)
+                    DecodeBlock(v);
+                int16_t sample = Interpolate(v, int(v.counter >> 12));
+                Envelope(v);
+                int32_t x = (sample * v.level) >> 15;
+                mix[size_t(t) * 2] += (x * VolumeOf(v.volL)) >> 15;
+                mix[size_t(t) * 2 + 1] += (x * VolumeOf(v.volR)) >> 15;
+                v.counter += uint32_t(std::min<int32_t>(v.pitch, 0x3FFF));
+                while ((v.counter >> 12) >= 28)
+                {
+                    v.counter -= 28 << 12;
+                    v.history[1] = v.block[25];
+                    v.history[2] = v.block[26];
+                    v.history[3] = v.block[27];
+                    EndOfBlock(v, 0);
+                    DecodeBlock(v);
+                }
+            }
+        }
+        g_rendering = false;
+        // As the console's main volume and the player's volume setting would play it.
+        float gainL = float(VolumeOf(g_mainL)) / 32768.0f * g_options.volume, gainR = float(VolumeOf(g_mainR)) / 32768.0f * g_options.volume;
+        out.resize(mix.size());
+        for (size_t i = 0; i < mix.size(); i++)
+            out[i] = int16_t(std::clamp(int(mix[i] * ((i & 1) ? gainR : gainL)), -32768, 32767));
+    }
+
     void Reset()
     {
         BuildGauss();
@@ -624,6 +683,7 @@ namespace psx::hw
     void SpuState(state::Stream& s)
     {
         s.Section(state::Tag("SPU "));
+        SchedHandler(EV_SPU, OnBatch);
         s.Bytes(g_ram16, sizeof(g_ram16));
         s.Do(g_regs);
         s.Do(g_v);
