@@ -165,6 +165,21 @@ namespace
         if (!g_audio || g_fastForward)
             return;
         SDL_PutAudioStreamData(g_audio, samples, frames * 4);
+        static const bool stats = getenv("MEW_AUDIO_STATS") != nullptr;
+        if (stats)
+        {
+            // Sound made per second of real time (should be 44100).
+            static Clock::time_point start = Clock::now();
+            static uint64_t made;
+            made += uint64_t(frames);
+            double seconds = std::chrono::duration<double>(Clock::now() - start).count();
+            static int reported;
+            if (seconds >= 10.0 * (reported + 1))
+            {
+                reported++;
+                fprintf(stderr, "[audio] %.0f samples a second made over %.0f s\n", made / seconds, seconds);
+            }
+        }
     }
 
     // Keeps about 100 ms of sound queued by playing very slightly faster or slower: enough that a frame which takes
@@ -175,8 +190,22 @@ namespace
             return;
         int queued = SDL_GetAudioStreamQueued(g_audio) / 4;
         const int target = 44100 * 100 / 1000;
+        // MEW_AUDIO_STATS: report when the queue runs (nearly) dry or is flushed, which is heard as stutter.
+        static const bool stats = getenv("MEW_AUDIO_STATS") != nullptr;
+        if (stats && g_frame % 10 == 0)
+        {
+            static Clock::time_point last = Clock::now();
+            auto now = Clock::now();
+            fprintf(stderr, "[audio] frame %llu: %d queued, %.1f ms for 10 frames, vsync pacing %d\n", (unsigned long long)g_frame, queued,
+                std::chrono::duration<double, std::milli>(now - last).count(), int(g_paceByVsync));
+            last = now;
+        }
+        if (stats && queued < 44100 / 100)
+            fprintf(stderr, "[audio] frame %llu: only %d samples queued\n", (unsigned long long)g_frame, queued);
         if (queued > target * 4)
         {
+            if (stats)
+                fprintf(stderr, "[audio] frame %llu: %d samples queued, flushed\n", (unsigned long long)g_frame, queued);
             SDL_ClearAudioStream(g_audio);
             return;
         }
@@ -568,7 +597,10 @@ int main(int argc, char** argv)
     {
         int w = 320 * g_settings.windowScale * (g_settings.aspect == host::Aspect::Widescreen ? 4 : 1) / (g_settings.aspect == host::Aspect::Widescreen ? 3 : 1);
         int h = 240 * g_settings.windowScale;
-        g_window = SDL_CreateWindow("Tokyo Mew Mew", w, h, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (g_settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0));
+        // MEW_HIDDEN_WINDOW: the full game loop (pacing, presenting, sound) without showing the window (tests).
+        bool hidden = getenv("MEW_HIDDEN_WINDOW") != nullptr;
+        g_window = SDL_CreateWindow("Tokyo Mew Mew", w, h, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY |
+            (hidden ? SDL_WINDOW_HIDDEN : (g_settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0)));
         if (!g_window)
             return Fail(std::string("Can't open a window: ") + SDL_GetError());
         if (!host::video::Init(g_window, g_settings))

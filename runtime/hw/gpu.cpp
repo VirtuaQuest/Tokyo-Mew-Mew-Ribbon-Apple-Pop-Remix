@@ -1142,10 +1142,13 @@ namespace psx::hw
         void ScheduleLine(int64_t late)
         {
             int perLine = Pal() ? GPU_CYCLES_PER_LINE_PAL : GPU_CYCLES_PER_LINE_NTSC;
-            // CPU cycles = GPU cycles * 7 / 11.
-            g_gpuFraction += int64_t(perLine) * 7;
-            int64_t cpu = g_gpuFraction / 11;
-            g_gpuFraction -= cpu * 11;
+            // CPU cycles from GPU cycles by the real clock ratio (CPU 33.8688 MHz; GPU 53.693175 MHz NTSC,
+            // 53.203425 MHz PAL), which gives 59.826 frames a second. (7/11 is close but makes frames 0.9% long, and
+            // the sound, made by CPU time, then runs ahead of the frame rate the host keeps.)
+            const int64_t cpuHz = 33868800, gpuHz = Pal() ? 53203425 : 53693175;
+            g_gpuFraction += int64_t(perLine) * cpuHz;
+            int64_t cpu = g_gpuFraction / gpuHz;
+            g_gpuFraction -= cpu * gpuHz;
             SchedSet(EV_GPU, std::max<int64_t>(1, cpu - late), OnLine);
         }
     }
