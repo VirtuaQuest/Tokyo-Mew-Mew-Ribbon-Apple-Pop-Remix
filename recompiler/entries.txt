@@ -11,3 +11,6 @@
 800D9F64
 800DC738
 800DC758
+# Where native hooks hand back to the game's own code (the instruction after each hooked function's first).
+8005BC04
+8005C3F0

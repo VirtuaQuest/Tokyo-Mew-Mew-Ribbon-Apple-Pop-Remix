@@ -40,8 +40,9 @@ namespace psx
             if (!g_breakpoints.empty() && g_breakLimit > 0 && std::find(g_breakpoints.begin(), g_breakpoints.end(), pc) != g_breakpoints.end())
             {
                 g_breakLimit--;
-                fprintf(stderr, "[break %08X] v0 %08X v1 %08X a0 %08X a1 %08X a2 %08X a3 %08X s0 %08X s1 %08X s2 %08X sp %08X ra %08X istat %03X imask %03X\n",
-                    pc, c->r[V0], c->r[V1], c->r[A0], c->r[A1], c->r[A2], c->r[A3], c->r[S0], c->r[S1], c->r[S2], c->r[SP], c->r[RA], g_iStat, g_iMask);
+                fprintf(stderr, "[break %08X] v0 %08X v1 %08X a0 %08X a1 %08X a2 %08X a3 %08X s0 %08X s1 %08X s2 %08X s3 %08X s4 %08X s5 %08X s6 %08X s7 %08X fp %08X sp %08X ra %08X\n",
+                    pc, c->r[V0], c->r[V1], c->r[A0], c->r[A1], c->r[A2], c->r[A3], c->r[S0], c->r[S1], c->r[S2], c->r[S3], c->r[S4], c->r[S5], c->r[S6], c->r[S7],
+                    c->r[FP], c->r[SP], c->r[RA]);
             }
             bool inDelay = s.branchPending;
             uint32_t branchTo = s.branchTarget;
