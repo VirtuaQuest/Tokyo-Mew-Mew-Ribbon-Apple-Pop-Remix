@@ -243,3 +243,49 @@ D_SYSTEM.BIN 452 160 scale=m | Cancel
 D_SYSTEM.BIN 452 178 scale=m | Back
 D_SYSTEM.BIN 452 221 scale=m | Attacks
 D_SYSTEM.BIN 452 222 scale=m | Skills
+
+# Battle sound effects (D_EFFECT).
+D_EFFECT.BIN 5168 0 scale=3 | Smack!
+D_EFFECT.BIN 43984 9 | Wham!
+D_EFFECT.BIN 48284 7 scale=3 | Grab!
+D_EFFECT.BIN 53120 8 scale=3 | Whap!
+D_EFFECT.BIN 60080 2 scale=3 | Thud!
+D_EFFECT.BIN 72276 0 scale=3 | Clang!
+D_EFFECT.BIN 78592 7 scale=3 | Bonk!
+D_EFFECT.BIN 88060 0 scale=3 | Ka-thud!
+D_EFFECT.BIN 98576 0 scale=3 | Eek!
+D_EFFECT.BIN 98576 1 scale=3 | Yeow!
+D_EFFECT.BIN 103416 0 scale=3 | Slash!
+D_EFFECT.BIN 103416 1 scale=3 | Boom!
+D_EFFECT.BIN 107856 0 scale=3 | Clannng!
+D_EFFECT.BIN 125188 0 scale=3 | Slash!
+D_EFFECT.BIN 130176 11 scale=3 | Slurp!
+D_EFFECT.BIN 135048 0 scale=3 | Whump!
+D_EFFECT.BIN 135048 1 scale=3 | Grab!
+D_EFFECT.BIN 142288 0 scale=3 | Slash!
+D_EFFECT.BIN 146024 0 scale=3 | Clack!
+D_EFFECT.BIN 148420 0 | Chomp!
+D_EFFECT.BIN 153792 10 scale=3 | Hiyaaah!
+D_EFFECT.BIN 153792 11 scale=3 | Crash!
+D_EFFECT.BIN 222224 0 scale=3 | Clannng!
+D_EFFECT.BIN 232200 0 scale=3 | Bam!
+D_EFFECT.BIN 232200 1 | Fwoosh!
+D_EFFECT.BIN 232200 7 scale=3 | Shnk!
+D_EFFECT.BIN 248760 9 scale=3 | Booom!
+D_EFFECT.BIN 257580 0 | Ka-krak!
+D_EFFECT.BIN 260116 3 scale=3 | Boom!
+D_EFFECT.BIN 273564 1 scale=3 | Clannng!
+D_EFFECT.BIN 296484 0 scale=3 | Thud!
+D_EFFECT.BIN 302828 5 scale=3 | Crash!
+D_EFFECT.BIN 325344 8 scale=3 | Bop!
+D_EFFECT.BIN 704076 0 scale=3 | Boom!
+D_EFFECT.BIN 1868776 2 scale=3 | Thunk!
+D_EFFECT.BIN 1592348 6 | Grooan~
+# Level up, game over, time captions.
+D_EFFECT.BIN 1411160 0 | Level Up!
+D_EFFECT.BIN 1601316 2 | Game Over
+D_EFFECT.BIN 1601316 3 | Game Over
+D_EFFECT.BIN 1601316 4 | Game Over
+D_EFFECT.BIN 1601316 5 | Game Over
+D_EFFECT.BIN 1742276 0 | 30 min. later...
+D_EFFECT.BIN 1748812 0 | Hours later...
