@@ -26,6 +26,7 @@
 #include "../hw/input.h"
 #include "../hw/spu.h"
 #include "../game/game.h"
+#include "../game/text.h"
 #include "../../common/disc.h"
 #include "../../common/ini.h"
 #include <SDL3/SDL.h>
@@ -55,7 +56,7 @@ namespace
     bool g_headless;
     uint64_t g_frame;
     uint64_t g_quitAt;
-    std::set<uint64_t> g_shotFrames;
+    std::set<uint64_t> g_shotFrames, g_dumpVramFrames;
     fs::path g_shotDir = "shots";
     bool g_fastForward;
     int g_tracePc; // Log the CPU's position every n frames.
@@ -240,6 +241,14 @@ namespace
         g_pads[0].buttons = buttons[0];
         g_pads[1].buttons = buttons[1];
         g_pads[1].connected = g_gamepads.size() > 1;
+
+        // Vibration, passed on to the controller (refreshed each frame so it stops when the game stops it).
+        for (size_t i = 0; i < g_gamepads.size() && i < 2; i++)
+        {
+            const Pad& p = g_pads[i];
+            uint16_t low = uint16_t(p.motorLarge * 257), high = p.motorSmall ? 0xC000 : 0;
+            SDL_RumbleGamepad(g_gamepads[i], low, high, (low || high) ? 100 : 0);
+        }
     }
 
     void SaveShot(const fs::path& path)
@@ -323,6 +332,18 @@ namespace
             fprintf(stderr, "[frame %llu] pc %08X ra %08X sp %08X sr %08X istat %03X imask %03X draws %u\n", (unsigned long long)g_frame, psx::g_cpu.pc,
                 psx::g_cpu.r[psx::RA], psx::g_cpu.r[psx::SP], psx::g_cpu.cop0[psx::COP0_SR], psx::g_iStat, psx::g_iMask, psx::gpu::TakeDrawCount());
         game::OnFrame(g_frame);
+        if (g_dumpVramFrames.count(g_frame))
+        {
+            // Debugging: the native VRAM as raw 16 bit words.
+            std::vector<uint16_t> vram(1024 * 512);
+            psx::gpu::ReadVramNative(0, 0, 1024, 512, vram.data());
+            std::error_code ec;
+            fs::create_directories(g_shotDir, ec);
+            std::ofstream f(g_shotDir / ("vram_" + std::to_string(g_frame) + ".bin"), std::ios::binary);
+            f.write(reinterpret_cast<const char*>(vram.data()), std::streamsize(vram.size() * 2));
+            std::ofstream r(g_shotDir / ("ram_" + std::to_string(g_frame) + ".bin"), std::ios::binary);
+            r.write(reinterpret_cast<const char*>(psx::g_ram), psx::RAM_SIZE);
+        }
         if (g_shotFrames.count(g_frame))
             SaveShot(g_shotDir / ("frame_" + std::to_string(g_frame) + ".png"));
         if (g_quitAt && g_frame >= g_quitAt)
@@ -427,6 +448,13 @@ int main(int argc, char** argv)
             while (std::getline(s, n, ','))
                 g_shotFrames.insert(std::stoull(n));
         }
+        else if (a == "--dump-vram")
+        {
+            std::stringstream s(next());
+            std::string n;
+            while (std::getline(s, n, ','))
+                g_dumpVramFrames.insert(std::stoull(n));
+        }
         else if (a == "--out")
             g_shotDir = fs::u8path(next());
         else if (a == "--script")
@@ -455,6 +483,15 @@ int main(int argc, char** argv)
             g_extractDir = fs::u8path(next());
             g_headless = true;
         }
+        else if (a == "--watch")
+        {
+            std::string range = next();
+            size_t dash = range.find('-');
+            psx::g_watchLo = uint32_t(std::stoul(range.substr(0, dash), nullptr, 16));
+            psx::g_watchHi = uint32_t(std::stoul(range.substr(dash + 1), nullptr, 16));
+        }
+        else if (a == "--dump-text")
+            game::text::SetDumpFolder(fs::u8path(next()));
         else if (a == "--trace-pc")
             g_tracePc = std::stoi(next());
         else if (a == "--log-bios")

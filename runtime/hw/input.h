@@ -18,6 +18,9 @@ namespace psx::input
         bool analog = false;
         uint16_t buttons = 0; // Pressed buttons (active high here; inverted when sent).
         uint8_t rx = 0x80, ry = 0x80, lx = 0x80, ly = 0x80;
+        // Vibration the game asks for (DualShock): small motor on/off, large motor strength.
+        bool motorSmall = false;
+        uint8_t motorLarge = 0;
     };
     extern Pad g_pads[2];
 

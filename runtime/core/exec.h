@@ -41,6 +41,7 @@ namespace psx
     void Interpret(CpuState* c);
     extern bool g_interpretOnly;
     extern std::vector<uint32_t> g_breakpoints; // Addresses the interpreter reports registers at (debugging).
+    extern uint32_t g_watchLo, g_watchHi;
     // Interprets exactly one instruction (with its delay slot if it's a branch). For tests.
     void InterpretOne(CpuState* c);
 

@@ -724,6 +724,8 @@ namespace psx::hw
                 g_xH = int((((g_cmd[2] >> 16) & 0xFFFF) - 1) & 0x1FF) + 1;
                 g_xI = 0;
                 g_xfer = Xfer::ToVram;
+                if (g_dmaLog)
+                    fprintf(stderr, "[gpu] upload %d,%d %dx%d (pc %08X)\n", g_xX, g_xY, g_xW, g_xH, g_cpu.pc);
             }
             else if (op >= 0xC0 && op < 0xE0)
             {

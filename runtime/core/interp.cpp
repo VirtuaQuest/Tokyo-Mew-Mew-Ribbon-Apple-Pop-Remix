@@ -11,6 +11,8 @@
 namespace psx
 {
     bool g_interpretOnly = false;
+    uint32_t g_watchLo = 1, g_watchHi = 0; // Logs the code that stores into [lo, hi] (interpreter only, debugging).
+    int g_watchLimit = 4000;
     extern uint32_t g_interpreterStoppedAt;
     std::vector<uint32_t> g_breakpoints;
     int g_breakLimit = 200;
@@ -251,11 +253,25 @@ namespace psx
                 load(rt, Lwr(r[rs] + simm, old));
                 break;
             }
-            case 0x28: Write8(r[rs] + simm, r[rt]); break;
-            case 0x29: Write16(r[rs] + simm, r[rt]); break;
-            case 0x2A: Swl(r[rs] + simm, r[rt]); break;
-            case 0x2B: Write32(r[rs] + simm, r[rt]); break;
-            case 0x2E: Swr(r[rs] + simm, r[rt]); break;
+            case 0x28: case 0x29: case 0x2A: case 0x2B: case 0x2E:
+                if (g_watchLo <= g_watchHi)
+                {
+                    uint32_t a = Physical(r[rs] + simm) | 0x80000000;
+                    if (a >= g_watchLo && a <= g_watchHi && g_watchLimit > 0)
+                    {
+                        g_watchLimit--;
+                        fprintf(stderr, "[watch] %08X: store %08X to %08X (ra %08X a0 %08X a1 %08X a2 %08X)\n", pc, r[rt], a, r[RA], r[A0], r[A1], r[A2]);
+                    }
+                }
+                switch (op >> 26)
+                {
+                case 0x28: Write8(r[rs] + simm, r[rt]); break;
+                case 0x29: Write16(r[rs] + simm, r[rt]); break;
+                case 0x2A: Swl(r[rs] + simm, r[rt]); break;
+                case 0x2B: Write32(r[rs] + simm, r[rt]); break;
+                case 0x2E: Swr(r[rs] + simm, r[rt]); break;
+                }
+                break;
             case 0x32: gte::WriteData(int(rt), Read32(r[rs] + simm)); break;  // LWC2
             case 0x3A: Write32(r[rs] + simm, gte::ReadData(int(rt))); break;   // SWC2
             default: return exception(EXC_RI);

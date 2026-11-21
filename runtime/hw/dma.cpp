@@ -158,7 +158,7 @@ namespace psx::hw
         {
             Channel& c = g_ch[ch];
             uint32_t mode = (c.chcr >> 9) & 3;
-            if (g_dmaLog && ch != 2)
+            if (g_dmaLog && (ch != 2 || mode == 1))
                 fprintf(stderr, "[dma] channel %d: madr %08X bcr %08X chcr %08X (pc %08X)\n", ch, c.madr, c.bcr, c.chcr, g_cpu.pc);
             if (mode == 2 && ch == 2)
             {
