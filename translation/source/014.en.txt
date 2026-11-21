@@ -44,7 +44,7 @@
 1723	"Got an item, nya ♪"
 1724	"This is Ryou and Mr. Akasaka's room, right? I'd better not snoop around too much."
 1725	"Oh? What can I do for you?"
-1726	"Um, nothing really..."|{X 24}"I'd like to exchange items."
+1726	{X 24}"Um, nothing really..."|{X 24}"I'd like to exchange items."
 1727	It's full of big bath towels and fresh sheets.
 1728	Nothing unusual.
 1729	A painting of a wide grassland. A mother and baby rhino stand side by side.

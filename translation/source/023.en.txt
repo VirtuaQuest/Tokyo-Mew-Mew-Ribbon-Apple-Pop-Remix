@@ -57,7 +57,7 @@
 2816	"That would involve a technical explanation of the communications system and R-2000. Is that all right?"
 2817	"A-anyway, so outside the cottage, I can save near those machines."
 2818	"It's easier to understand by trying than by listening. Ichigo, would you like to give it a try?"
-2819	"Sure!"|{X 24}"Maybe later."
+2819	{X 24}"Sure!"|{X 24}"Maybe later."
 2820	"Well then, try walking up to the machine."
 2821	"Press the Circle button there to open the menu."
 2822	"Besides saving, the machine can also help you travel. When you're near it, try pressing the Triangle button.

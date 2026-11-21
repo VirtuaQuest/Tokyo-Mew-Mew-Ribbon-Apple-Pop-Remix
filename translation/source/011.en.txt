@@ -80,7 +80,7 @@
 1400	Full of energy.
 1401	"Now then..."
 1402	Save your game?|(Explore Mode can only be played from data saved here.)
-1403	"Sure!"|{X 24}"Maybe later."
+1403	{X 24}"Sure!"|{X 24}"Maybe later."
 1404	"Let's all play together!"
 1405	"I don't mind, but..."
 1406	"Everyone, please try not to split up too much."

@@ -92,9 +92,9 @@
 3811	"That's the spirit."
 3812	"? Something else you want to ask?"
 3813	"I see. Well, good luck."
-3814	"Never mind."|{X 24}"Teach me how to take photos."
-3815	"Of course."|{X 24}"...One more time, please."
-3816	"Got it all."|{X 24}"Tell me more!"
+3814	{X 24}"Never mind."|{X 24}"Teach me how to take photos."
+3815	{X 24}"Of course."|{X 24}"...One more time, please."
+3816	{X 24}"Got it all."|{X 24}"Tell me more!"
 3817	"So far, we know there are western barred bandicoots in the Singing Wind Plains
 3818	and giant salamanders in the Tranquil Sea of Trees.
 3819	I don't know exactly where, but if you search every corner you should find them. Got it?"
@@ -105,8 +105,8 @@
 3824	Condition B: they show up if you have an item called the "Calling Whistle" equipped.
 3825	Condition C: go to a certain spot without defeating a single Chimera Anima.
 3826	Condition D: they show up if you use "Pure Water" in a certain spot. Those are the four conditions."
-3827	"Got it memorized."|{X 24}"One more time..."
-3828	"Never mind."|{X 24}"Teach me how to take photos."|{X 24}"Which RDA do we collect?"
+3827	{X 24}"Got it memorized."|{X 24}"One more time..."
+3828	{X 24}"Never mind."|{X 24}"Teach me how to take photos."|{X 24}"Which RDA do we collect?"
 3829	Pick costumes for everyone and you can take the photo."
 3830	"I don't know where they are, but you're collecting... aye-ayes,
 3831	Aldabra giant tortoises, giant armadillos, giant salamanders,

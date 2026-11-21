@@ -21,7 +21,7 @@
 2420	The Sun Fragment is glowing.
 2421	"Maybe it can melt this?"
 2422	The Sun Fragment is glowing.|Use it?
-2423	"Let's give it a try!"|{X 24}"Hmm, better not."
+2423	{X 24}"Let's give it a try!"|{X 24}"Hmm, better not."
 2424	The Sun Fragment shattered!
 2425	A small crack ran through the Sun Fragment.
 2426	A pillar of ice. It's freezing, but it sparkles beautifully.
@@ -43,7 +43,7 @@
 2442	You took damage!
 2443	"Lucky ♥"
 2444	"It's kind of like a slide... I guess the only way is down there~ Uuu~ It's kinda scary~"
-2445	"Here goes! Just do it!"|{X 24}"L-let's all go together..."|{X 24}"Everyone, hold hands!"
+2445	{X 24}"Here goes! Just do it!"|{X 24}"L-let's all go together..."|{X 24}"Everyone, hold hands!"
 2446	"Kyaaaaaah!"
 2448	A mysterious rock.
 2449	It feels cool to the touch.
@@ -84,7 +84,7 @@
 2484	"Fair...? I never thought I'd hear that word from you."
 2485	"I'm sure there's a catch."
 2486	"Rude as ever, you humans... Well, whatever."
-2487	"How is taking a hostage fair?!"|{X 24}"Fine. Let's settle this, Kish!"
+2487	{X 24}"How is taking a hostage fair?!"|{X 24}"Fine. Let's settle this, Kish!"
 2488	"Heh heh heh... Well then..."
 2489	"Eek! Wh-what was that...? Kish! What did you do?!"
 2490	"I told you. A fair fight. Relax. I just made it so you can't use any items."

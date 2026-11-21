@@ -92,7 +92,7 @@
 2611	"Let's stop them, all six of us together, okay?"
 2612	Double Attack (Ichigo & Ringo)|damage up!
 2613	The Kongen blocks the way. What will you do?
-2614	"We have to keep going... Here goes!"|{X 24}"Wait a sec."
+2614	{X 24}"We have to keep going... Here goes!"|{X 24}"Wait a sec."
 2615	"Heh heh heh heh... Ha-hahahaha!"
 2616	"In your world, I hear it's a gentleman's duty to wait for the ladies, but it is rather trying."
 2617	"...Why were you waiting?"

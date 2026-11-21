@@ -136,6 +136,7 @@ add_executable(MewLauncher WIN32
     launcher/main.cpp
     launcher/remap.cpp
     ui/theme.cpp
+    common/disc.cpp
     runtime/host/settings.cpp
     common/controls.cpp
     ${CMAKE_BINARY_DIR}/game_icon.rc)

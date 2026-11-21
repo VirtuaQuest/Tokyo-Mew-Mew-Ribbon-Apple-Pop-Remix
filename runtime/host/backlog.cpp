@@ -259,7 +259,11 @@ namespace host::backlog
         }
 
         // Layout of the list, in game pixels.
-        constexpr int LIST_X = 22, LIST_W = 276, LIST_TOP = 30, LIST_BOTTOM = 214;
+        constexpr int LIST_X = 22, LIST_W = 276, LIST_TOP = 30;
+        // The list ends above the button hints at the bottom, which depend on the picture's height (the game shows
+        // 234 lines in places, 240 in others).
+        int g_rows = 240;
+        int ListBottom() { return g_rows - 26; }
         constexpr int LINE_H = 13, NAME_H = 10, GAP = 7;
         constexpr int TEXT_W = LIST_W - 36; // Room for the voice note at the right.
 
@@ -293,7 +297,7 @@ namespace host::backlog
             if (g_layout.empty())
                 return;
             const Layout& l = g_layout[size_t(g_selected)];
-            int view = LIST_BOTTOM - LIST_TOP;
+            int view = ListBottom() - LIST_TOP;
             float target = g_scrollTarget;
             if (l.top - 12 < target)
                 target = float(std::max(0, l.top - 12));
@@ -355,23 +359,25 @@ namespace host::backlog
             g_background = std::move(a);
         }
 
+        // Game pixels from the picture's top left, at its scale (a picture 224 to 256 lines tall is one game screen).
         Canvas MakeCanvas(uint32_t* px, int w, int h)
         {
-            Canvas c{ px, w, h, std::max(1, std::min(w / 320, h / 240)), 0, 0 };
-            c.ox = (w - 320 * c.k) / 2;
-            c.oy = (h - 240 * c.k) / 2;
+            Canvas c{ px, w, h, std::max(1, int(std::lround(h / 240.0))), 0, 0 };
+            c.ox = std::max(0, (w - 320 * c.k) / 2);
+            c.oy = 0;
+            g_rows = h / c.k;
             return c;
         }
 
-        // The small tag at the top right while auto or skip is on.
+        // The small tag while auto or skip is on: above the message box on the right, across from the speaker's name.
         void DrawMarks(uint32_t* px, int w, int h)
         {
-            if (!dialogue::InDialogue() || (!g_auto && !g_skip))
+            if (!g_skip && !(g_auto && dialogue::InDialogue()))
                 return;
             Canvas c = MakeCanvas(px, w, h);
             std::string label = g_skip ? "Skip >>" : "Auto";
             int tw = TextWidth(label) + 16;
-            int x = 320 - tw - 6, y = 6;
+            int x = 320 - tw - 4, y = std::max(0, g_rows - 87);
             Box(c, x, y, tw, 21, 1.0f, { 64, 40, 54 }, 0.75f, false);
             // A gentle pulse, so it reads as running.
             float pulse = 0.75f + 0.25f * std::sin(float(g_tick) * 0.12f);
@@ -410,11 +416,18 @@ namespace host::backlog
                 ev.skipChanged = true;
             }
         }
-        else if (g_skip && ++g_notTalking > 90)
+        else if (g_skip)
         {
-            // The conversation is over: skip ends with it.
-            g_skip = false;
-            ev.skipChanged = true;
+            // Between lines things happen on screen (people walk, the scene changes): skip goes on through them.
+            // It ends when the player plays again (any button; Start is taken, as it turns skip off), or when no
+            // line has come for about ten seconds of the game's time (two at five times the speed).
+            if (pressed & START)
+                buttons &= uint16_t(~START);
+            if (pressed || ++g_notTalking > 600)
+            {
+                g_skip = false;
+                ev.skipChanged = true;
+            }
         }
 
         // Confirm presses for the player: held two frames, then up for three.
@@ -616,15 +629,15 @@ namespace host::backlog
 
             // The lines.
             c.clipTop = LIST_TOP - 2;
-            c.clipBottom = LIST_BOTTOM + 2;
+            c.clipBottom = ListBottom() + 2;
             if (g_entries.empty())
-                Text(c, (320 - TextWidth("Nothing said yet.")) / 2, 112, "Nothing said yet.", Scale({ 220, 200, 210 }, ui));
+                Text(c, (320 - TextWidth("Nothing said yet.")) / 2, g_rows / 2 - 6, "Nothing said yet.", Scale({ 220, 200, 210 }, ui));
             for (size_t i = 0; i < g_entries.size(); i++)
             {
                 const dialogue::Entry& e = g_entries[i];
                 const Layout& l = g_layout[i];
                 int y = LIST_TOP + l.top - int(std::lround(g_scroll)) + slide;
-                if (y > LIST_BOTTOM || y + l.height < LIST_TOP)
+                if (y > ListBottom() || y + l.height < LIST_TOP)
                     continue;
                 bool sel = int(i) == g_selected;
                 float bright = (sel ? 1.0f : 0.55f) * ui;
@@ -663,7 +676,7 @@ namespace host::backlog
             c.clipBottom = 1 << 30;
 
             // A scroll bar when there is more than fits.
-            int view = LIST_BOTTOM - LIST_TOP;
+            int view = ListBottom() - LIST_TOP;
             if (g_contentHeight > view)
             {
                 int barX = LIST_X + LIST_W + 6;
@@ -677,8 +690,8 @@ namespace host::backlog
             auto bit = [](uint16_t b) { return b == CIRCLE ? 13 : 14; };
             std::string hint = "Up/Down: Choose   " + ButtonName(bit(g_playButton), g_playButton == CIRCLE ? "Circle" : "Cross") + ": Play voice   " +
                 ButtonName(bit(g_closeButton), g_closeButton == CIRCLE ? "Circle" : "Cross") + ": Close";
-            Fill(c, 0, 220, 320, 18, { 30, 16, 26 }, 0.6f * ui);
-            Text(c, (320 - TextWidth(hint)) / 2, 223, hint, Scale({ 240, 214, 228 }, ui));
+            Fill(c, 0, g_rows - 20, 320, 20, { 30, 16, 26 }, 0.6f * ui);
+            Text(c, (320 - TextWidth(hint)) / 2, g_rows - 17, hint, Scale({ 240, 214, 228 }, ui));
         }
     }
 }

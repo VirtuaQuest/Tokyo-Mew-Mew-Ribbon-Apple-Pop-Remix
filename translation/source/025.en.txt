@@ -5,7 +5,7 @@
 3004	"Oh, right!"
 3005	"Hey, Ringo. Is the spring past the Forest of Truth?"
 3006	"I see. All riiight, let's head out!"
-3007	"Maybe I'll check the guidebook?"|{X 32}"Not right now."
+3007	{X 32}"Maybe I'll check the guidebook?"|{X 32}"Not right now."
 3008	"What?"
 3009	"That's the same as my favorite one. Please use it, if you like."
 3010	"Wow~ Thank you! I'll treasure it!"
@@ -78,7 +78,7 @@
 3077	"Well then, shall we get going?"
 3078	"What is it, Masha?"
 3079	"Oh, are you going to show me the way to the iceberg?"
-3080	"Um, okay, please do."|{X 24}"I'm fine. Thanks."
+3080	{X 24}"Um, okay, please do."|{X 24}"I'm fine. Thanks."
 3081	"Squeak."
 3082	It's looking at you like it wants to say something.
 3083	It's carrying something in its mouth.

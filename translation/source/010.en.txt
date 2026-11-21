@@ -52,7 +52,7 @@
 1251	"Ask Keiichiro that, too. That's all."
 1252	"H-hey, wait..."
 1253	"Would you like me to explain?"
-1254	"S-sure!"|{X 16}"I'd like to exchange items."|{X 16}"Um, maybe later."
+1254	{X 16}"S-sure!"|{X 16}"I'd like to exchange items."|{X 16}"Um, maybe later."
 1255	"Yes, certainly."
 1256	"To exchange items, you'll need to collect animal DNA data. When you defeat a Chimera Anima,
 1257	R-2000 collects it automatically, so you don't need to do anything special.
@@ -63,9 +63,9 @@
 1262	And... oh yes. Once you've gotten an animal's DNA data, you can look up its item points
 1263	in R-2000's Animal Encyclopedia, so please make use of it."
 1264	"Okay. Got it."
-1265	"I'd like to exchange items."|{X 16}"Thank you very much."
+1265	{X 16}"I'd like to exchange items."|{X 16}"Thank you very much."
 1266	"Yes, certainly. Well then..."
-1267	"Could you explain it after all?"|{X 16}"Thank you very much."
+1267	{X 16}"Could you explain it after all?"|{X 16}"Thank you very much."
 1268	"Well then, we're counting on you. With the Chimera Animas around,
 1269	if it ever seems like too much, come back to the cottage and rest.
 1270	Taking a little rest in your own room is important, too."

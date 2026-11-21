@@ -3,6 +3,7 @@
 #include "remap.h"
 #include "host/settings.h"
 #include "../common/ini.h"
+#include "../common/disc.h"
 #include <commctrl.h>
 #include <commdlg.h>
 #include <shellapi.h>
@@ -191,7 +192,9 @@ namespace
             Status(L"TokyoMewMew.exe isn't next to the launcher. Run Setup to build the game first.", theme::BAD);
             return;
         }
-        if (g_gamePath.empty() || !fs::exists(g_gamePath))
+        // (Through disc::LongPath: a disc image's path is easily longer than Windows' old 260 characters.)
+        std::error_code ec;
+        if (g_gamePath.empty() || !fs::exists(disc::LongPath(g_gamePath), ec))
         {
             Status(L"Choose your disc image (the .cue file) first.", theme::BAD);
             Browse();

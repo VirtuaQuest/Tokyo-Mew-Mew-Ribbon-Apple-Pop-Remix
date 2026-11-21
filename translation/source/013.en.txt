@@ -111,10 +111,10 @@
 1670	"From now on, you'll follow my lead. And you'll learn to act more smartly - and more elegantly."
 1671	"Thanks for the meal~"
 1672	"That was yummy!"
-1673	"U-um, nice weather, isn't it..."|{X 24}"Leave Ringo to us!"|{X 24}"..."
-1674	"U-um, nice weather, isn't it..."|{X 24}"..."
+1673	{X 24}"U-um, nice weather, isn't it..."|{X 24}"Leave Ringo to us!"|{X 24}"..."
+1674	{X 24}"U-um, nice weather, isn't it..."|{X 24}"..."
 1675	"Ah, yeah..."
 1676	"W-well... see you!"
-1677	"Leave Ringo to us!"|{X 24}"..."
+1677	{X 24}"Leave Ringo to us!"|{X 24}"..."
 1678	{X 12}"Cleaning? Want some help?"|{X 12}"Cleaning? Good luck with that."
 1679	The two of you cleaned up. The room is sparkling.

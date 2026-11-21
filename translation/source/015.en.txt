@@ -68,7 +68,7 @@
 1867	"...Ringo knows where that flower grows."
 1868	"Huh?!"
 1869	"I see. The Forest of Truth. That's not far. If you hurry, you'll make it."
-1870	"Where's the Forest of Truth?"|{X 24}"All right!"
+1870	{X 24}"Where's the Forest of Truth?"|{X 24}"All right!"
 1871	"Past the Strolling Woods... Beyond where you rescued Yuki, Ichigo."
 1872	"Then it's decided."
 1873	"Yeah, let's go!"

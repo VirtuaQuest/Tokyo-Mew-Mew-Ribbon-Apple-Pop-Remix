@@ -309,3 +309,47 @@ D_EFFECT.BIN 1601316 4 | Game Over
 D_EFFECT.BIN 1601316 5 | Game Over
 D_EFFECT.BIN 1742276 0 | 30 min. later...
 D_EFFECT.BIN 1748812 0 | Hours later...
+# The same battle sound words in other attacks' packs (pixel for pixel the ones above).
+D_EFFECT.BIN 139324 0 scale=3 | Grab!
+D_EFFECT.BIN 316208 9 | Wham!
+D_EFFECT.BIN 320508 7 scale=3 | Grab!
+D_EFFECT.BIN 332364 2 scale=3 | Thud!
+D_EFFECT.BIN 344560 0 scale=3 | Clang!
+D_EFFECT.BIN 350876 7 scale=3 | Bonk!
+D_EFFECT.BIN 360344 0 scale=3 | Ka-thud!
+D_EFFECT.BIN 370860 0 scale=3 | Eek!
+D_EFFECT.BIN 370860 1 scale=3 | Yeow!
+D_EFFECT.BIN 375700 0 scale=3 | Slash!
+D_EFFECT.BIN 375700 1 scale=3 | Boom!
+D_EFFECT.BIN 380140 0 scale=3 | Clannng!
+D_EFFECT.BIN 397472 0 scale=3 | Slash!
+D_EFFECT.BIN 402460 11 scale=3 | Slurp!
+D_EFFECT.BIN 407332 0 scale=3 | Whump!
+D_EFFECT.BIN 407332 1 scale=3 | Grab!
+D_EFFECT.BIN 411608 0 scale=3 | Grab!
+D_EFFECT.BIN 414572 0 scale=3 | Slash!
+D_EFFECT.BIN 418308 0 scale=3 | Clack!
+D_EFFECT.BIN 426248 0 scale=3 | Clannng!
+D_EFFECT.BIN 436224 0 scale=3 | Bam!
+D_EFFECT.BIN 436224 1 | Fwoosh!
+D_EFFECT.BIN 436224 7 scale=3 | Shnk!
+D_EFFECT.BIN 452784 9 scale=3 | Booom!
+D_EFFECT.BIN 461604 0 | Ka-krak!
+D_EFFECT.BIN 464140 3 scale=3 | Boom!
+D_EFFECT.BIN 477588 1 scale=3 | Clannng!
+D_EFFECT.BIN 500508 0 scale=3 | Thud!
+D_EFFECT.BIN 512396 0 scale=3 | Eek!
+D_EFFECT.BIN 701324 0 scale=3 | Hiyaaah!
+D_EFFECT.BIN 1614908 6 | Grooan~
+D_EFFECT.BIN 2000988 2 | Game Over
+D_EFFECT.BIN 2000988 3 | Game Over
+D_EFFECT.BIN 2000988 4 | Game Over
+D_EFFECT.BIN 2000988 5 | Game Over
+
+# More battle sound words.
+D_EFFECT.BIN 38636 0 scale=3 | Whomp!
+D_EFFECT.BIN 219244 0 scale=3 | Thwack!
+D_EFFECT.BIN 311016 0 scale=3 | Slash!
+
+# The prologue's caption.
+D_EFFECT.BIN 1797776 0 box=0,0,248,64 text=* outline=1 | It all began...|one summer day.

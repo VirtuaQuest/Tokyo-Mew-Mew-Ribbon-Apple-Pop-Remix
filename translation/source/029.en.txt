@@ -1,4 +1,4 @@
-3480	"It's the nature park, duh."|{X 24}"Ummm... what was it?"|{X 24}"Hmm... I give up."
+3480	{X 24}"It's the nature park, duh."|{X 24}"Ummm... what was it?"|{X 24}"Hmm... I give up."
 3481	"Sigh, you really don't understand. This is CNPJ.
 3482	A memorable place built specially as a paradise for animals, using an entire island.
 3483	It's in a different league from any old park."
@@ -103,7 +103,7 @@
 3582	but the temperature is stable, so you'll be fine as long as you don't stay too long."
 3583	"Ringo's in there..."
 3584	"You can reach the iceberg by taking the Mountain Path that continues from the Strolling Woods."
-3585	"The Mountain Path?"|{X 24}"Got it."
+3585	{X 24}"The Mountain Path?"|{X 24}"Got it."
 3586	"Go into the Strolling Woods and keep the trees on your right, and you should find the entrance."
 3587	"Don't go missing again."
 3588	"I won't!"

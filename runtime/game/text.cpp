@@ -723,6 +723,8 @@ namespace game::text
         // False when it can't be done exactly (a value of FF, which can't be written in; an untranslated inserted
         // message that takes values itself; nesting too deep). The result is drawn as ours (ASCII), so the game's
         // one-byte codes in "in" are turned into ASCII unless it already is.
+        uint64_t g_lastMessage; // The last message inserted with English (its key).
+
         bool Expand(const std::vector<uint8_t>& in, bool ascii, Queue& q, std::vector<uint8_t>& out, bool& english, int depth)
         {
             if (depth > 6)
@@ -760,6 +762,8 @@ namespace game::text
                     uint32_t at = yy < 12 ? MessageAddress(yy, xx) : 0x80111600 + psx::Read16(0x80111400 + (((yy & 1u) << 8) | xx));
                     if (const std::string* e = EnglishFor(at))
                     {
+                        if (depth == 0) // (Not a name inserted into it.)
+                            g_lastMessage = KeyOf(ReadString(at));
                         std::string text = *e;
                         for (size_t p; (p = text.find("{LEAD}")) != std::string::npos;)
                             text.replace(p, 6, LeadOf(ReadString(at)));
@@ -886,6 +890,40 @@ namespace game::text
             c->pc = c->r[psx::RA];
         }
 
+        // The game's characters are solid boxes (DrawChar writes whole bytes), so its text always covers what was
+        // there before; ours only sets its ink. Before English is drawn where the game's own string was, the area
+        // that string would have covered (and the English's, if wider) is cleared, so a shorter label never shows
+        // the end of a longer one drawn before it (a move's power in battle, for one).
+        void ClearUnder(uint32_t a, int x, int y, const Original& original, const std::vector<uint8_t>& english)
+        {
+            int width = original.widestLine, lines = original.lines, line = 0, pen = 0;
+            for (size_t i = 0; i < english.size(); i++)
+            {
+                uint8_t b = english[i];
+                if (b == 0xFF)
+                    break;
+                if (b == 0xFD || b == 0xFE)
+                {
+                    width = std::max(width, pen);
+                    pen = 0;
+                    line++;
+                }
+                else if (b == 0xFC)
+                {
+                    pen += 24; // An inserted value (a number, a name).
+                    i += 2;
+                }
+                else if (b != 0xFB)
+                    pen += font::Advance(char(b));
+            }
+            width = std::max(width, pen) + 1;
+            lines = std::max(lines, line + 1);
+            for (int l = 0; l < lines; l++)
+                for (int row = 0; row < 12; row++)
+                    for (int col = 0; col < width; col++)
+                        PutPixel(a, 0, x + col, y + l * 16 + row, 0, false);
+        }
+
         // A drawn string as plain text for the dialogue log, in the font's codes: our English (ASCII mode in the
         // arena) as it is, line breaks as spaces, insertions and the typing pauses left out.
         std::string PlainText(uint32_t string)
@@ -923,6 +961,8 @@ namespace game::text
             uint32_t string = psx::Read32(sp + 0x10);
             uint32_t flags = c->r[psx::A1] & 0xFF;
             bool inArena = string >= ARENA && string < ARENA_END;
+            if (inArena && g_stringLog)
+                fprintf(g_stringLog, "(arena string %08X) ra %08X cell %u flags %02X\n", string, c->r[psx::RA], c->r[psx::A0] & 0xFF, flags);
             if (!inArena && (g_english.size() || g_testMode || g_stringLog))
             {
                 std::vector<uint8_t> bytes = ReadString(string);
@@ -936,10 +976,10 @@ namespace game::text
                     // The values queued for its insertions.
                     uint32_t read = psx::Read32(0x800FFB74);
                     int queued = psx::Read16(0x800FFB78);
-                    if (queued > 0 && read >= 0x80111000 && read < 0x80111400)
+                    if (read >= 0x80111000 && read < 0x80111400)
                     {
-                        fprintf(g_stringLog, " [queue");
-                        for (int k = 0; k < std::min(queued, 12); k++)
+                        fprintf(g_stringLog, " [queue%s", queued > 0 ? "" : " (none counted; next:");
+                        for (int k = 0; k < (queued > 0 ? std::min(queued, 12) : 4); k++)
                             fprintf(g_stringLog, " %02X", psx::Read8(0x80111000 + ((read - 0x80111000 + k) & 0x3FF)));
                         fprintf(g_stringLog, "]");
                     }
@@ -950,6 +990,18 @@ namespace game::text
                 auto it = g_english.find(h);
                 if (it != g_english.end() && g_english_enabled())
                     english = it->second;
+                // The save screen, after "Saving your game and system data...": the game draws its next message
+                // from the insertion queue without putting anything in it, which leaves an empty box waiting for a
+                // button. It is the end of the save, so it says so.
+                constexpr uint64_t SAVING = 0x7c161f81644c9337ull, SAVED = 0x568785cc6735875dull;
+                if (english.empty() && g_english_enabled() && g_lastMessage == SAVING && int16_t(psx::Read16(ARGS_COUNT)) <= 0 &&
+                    bytes.size() >= 3 && bytes[0] == 0xFC && bytes[1] == 0xFF && bytes[2] == 0xFF && (bytes.size() == 3 || bytes[3] == 0xFF))
+                {
+                    auto saved = g_english.find(SAVED);
+                    if (saved != g_english.end())
+                        english = saved->second;
+                    g_lastMessage = 0;
+                }
                 else if (g_testMode)
                 {
                     char t[64];
@@ -985,6 +1037,12 @@ namespace game::text
                         string = Store(expanded);
                         psx::Write32(sp + 0x10, string);
                     }
+                }
+                if (string >= ARENA && string < ARENA_END && !(flags & 0x20))
+                {
+                    Original original = Measure(bytes);
+                    if (!original.typed)
+                        ClearUnder(c->r[psx::A0] & 0xFF, int(c->r[psx::A2] & 0xFFFF), int(c->r[psx::A3] & 0xFFFF), original, ReadString(string));
                 }
                 if (g_stringLog && string >= ARENA && string < ARENA_END)
                 {

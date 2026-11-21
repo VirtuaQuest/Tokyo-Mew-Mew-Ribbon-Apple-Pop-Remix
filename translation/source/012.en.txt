@@ -44,7 +44,7 @@
 1483	"Leave Ringo to me. Ichigo, all of you, get yourselves in shape and prepare for the final battle."
 1484	"...Okay..."
 1485	"How is it going? Have you found the RDA?"
-1486	"Not yet..."|{X 24}"Yep, all set!"
+1486	{X 24}"Not yet..."|{X 24}"Yep, all set!"
 1487	"I see. Well, please be careful."
 1488	"In that case, why not try asking Mashio?
 1489	He works as a ranger, so he might know something, don't you think?"
@@ -67,7 +67,7 @@
 1506	"Congratulations on clearing Explore Mode! Did you have fun? I hope you did."
 1507	"Well then, bye-byeee!"
 1508	"Oh, right. Want to save your data up to this point?"
-1509	Yes|{X 32}No
+1509	{X 32}Yes|{X 32}No
 1510	"Ready... set..."
 1511	"Congratulations on your 100% clear!"
 1512	"We did it! That means you've seen every ending. Congratulations, really!"
@@ -80,10 +80,10 @@
 1519	"I bet~ It was rough, but it was so much fun. I'd be happy if you feel the same way. Hee hee.
 1520	This is the end of the game, but please keep being friends with us, okay? It's a promise! Well then, bye-byeee ♪"
 1521	Read the book?|{X 32}Yes|{X 32}No
-1522	"RDA Map: Strolling Woods"|{X 32}"RDA Map: Forest of Truth"|{X 32}Read another book
-1523	"RDA Map: Tranquil Sea of Trees"|{X 32}"RDA Map: Singing Wind Plains"|{X 32}Read another book
-1524	"Akasaka's Notes: Iceberg Hideout"|{X 32}Read another book
-1525	"Akasaka's Notes: Secret Cave"|{X 32}Read another book|{X 32}Stop reading
+1522	{X 32}"RDA Map: Strolling Woods"|{X 32}"RDA Map: Forest of Truth"|{X 32}Read another book
+1523	{X 32}"RDA Map: Tranquil Sea of Trees"|{X 32}"RDA Map: Singing Wind Plains"|{X 32}Read another book
+1524	{X 32}"Akasaka's Notes: Iceberg Hideout"|{X 32}Read another book
+1525	{X 32}"Akasaka's Notes: Secret Cave"|{X 32}Read another book|{X 32}Stop reading
 1526	Mountain gorillas live here. You might meet one if you use "Pure Water."
 1527	Aye-ayes and Aldabra giant tortoises live here. If you want to meet an aye-aye, move quietly.
 1528	If you make a fuss or raise your voice, they'll run away.
@@ -98,8 +98,8 @@
 1537	If you're lucky, you can meet a western barred bandicoot. Try searching all sorts of places.
 1538	RDA found: Yellow-eyed Penguin|Seen on 3F.
 1539	RDA found: Giant Armadillo|Seen near the "rock." Should I bring the "Calling Whistle"?
-1540	"RDA Map: Forest of Truth"|{X 32}"RDA Map: Tranquil Sea of Trees"|{X 32}Read another book
-1541	"RDA Map: Singing Wind Plains"|{X 32}Read another book|{X 32}Stop reading
+1540	{X 32}"RDA Map: Forest of Truth"|{X 32}"RDA Map: Tranquil Sea of Trees"|{X 32}Read another book
+1541	{X 32}"RDA Map: Singing Wind Plains"|{X 32}Read another book|{X 32}Stop reading
 1542	You might meet an Aldabra giant tortoise if you carry a "Calling Whistle."
 1543	Chinese alligators and giant salamanders live here.
 1544	Markhors and California condors sometimes show themselves if you wait patiently instead of searching all over.

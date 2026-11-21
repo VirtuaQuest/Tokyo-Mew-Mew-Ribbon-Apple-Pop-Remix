@@ -39,7 +39,7 @@
 2198	"What on earth is that..."
 2199	"Wanna know?"
 2200	"? What is it?"
-2201	"Wanna talk for a bit?"|{X 24}"No, it's nothing."
+2201	{X 24}"Wanna talk for a bit?"|{X 24}"No, it's nothing."
 2202	You chatted with Mint.
 2203	"That's all for now, nya ♥"
 2204	Rows of specialist books.
@@ -110,8 +110,8 @@
 2269	"Really? We got all of them~ Okay, let's hurry back to the cottage!"
 2270	But nothing happened...
 2271	An old jizo statue. Make a wish?
-2272	Yes|{X 32}No
-2273	"May I stay best friends with everyone."|{X 32}"May everyone stay healthy."|{X 32}Never mind
+2272	{X 32}Yes|{X 32}No
+2273	{X 32}"May I stay best friends with everyone."|{X 32}"May everyone stay healthy."|{X 32}Never mind
 2274	You feel like you've grown closer to everyone.
 2275	Somehow, you feel more energetic.
 2276	An old jizo statue. It wears a gentle smile.

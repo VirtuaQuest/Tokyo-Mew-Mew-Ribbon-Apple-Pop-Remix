@@ -4048,7 +4048,7 @@ That's the law of survival! Anyway, that's how it is. If you want to trade for s
 "Would you like me to explain?"
 
 @7c23b024ec28fb2a
-"S-sure!"
+{X 16}"S-sure!"
 {X 16}"I'd like to exchange items."
 {X 16}"Um, maybe later."
 
@@ -4083,14 +4083,14 @@ in R-2000's Animal Encyclopedia, so please make use of it."
 "Okay. Got it."
 
 @c05a29befb7ab58b
-"I'd like to exchange items."
+{X 16}"I'd like to exchange items."
 {X 16}"Thank you very much."
 
 @eafb7b40f8fe857e
 "Yes, certainly. Well then..."
 
 @44bb5ea163fdb6f3
-"Could you explain it after all?"
+{X 16}"Could you explain it after all?"
 {X 16}"Thank you very much."
 
 @dc870aa940397bff
@@ -4500,7 +4500,7 @@ Save your game?
 (Explore Mode can only be played from data saved here.)
 
 @e991e1a08efb1f0d
-"Sure!"
+{X 24}"Sure!"
 {X 24}"Maybe later."
 
 @e7b66c0de1457f1a
@@ -4750,7 +4750,7 @@ Three. Some of you don't understand the first thing about what it means to be a 
 "How is it going? Have you found the RDA?"
 
 @0c8379090c48190b
-"Not yet..."
+{X 24}"Not yet..."
 {X 24}"Yep, all set!"
 
 @4ba83d40b88cbc49
@@ -4820,7 +4820,7 @@ the animals will defeat them instead."
 "Oh, right. Want to save your data up to this point?"
 
 @c4d375803dcf6830
-Yes
+{X 32}Yes
 {X 32}No
 
 @0a0f42d340a8db8e
@@ -4862,21 +4862,21 @@ Read the book?
 {X 32}No
 
 @5a638d459ad7978c
-"RDA Map: Strolling Woods"
+{X 32}"RDA Map: Strolling Woods"
 {X 32}"RDA Map: Forest of Truth"
 {X 32}Read another book
 
 @8f81d780e339a790
-"RDA Map: Tranquil Sea of Trees"
+{X 32}"RDA Map: Tranquil Sea of Trees"
 {X 32}"RDA Map: Singing Wind Plains"
 {X 32}Read another book
 
 @dad70763cbd95d99
-"Akasaka's Notes: Iceberg Hideout"
+{X 32}"Akasaka's Notes: Iceberg Hideout"
 {X 32}Read another book
 
 @af1deaaea8472ea8
-"Akasaka's Notes: Secret Cave"
+{X 32}"Akasaka's Notes: Secret Cave"
 {X 32}Read another book
 {X 32}Stop reading
 
@@ -4925,12 +4925,12 @@ RDA found: Giant Armadillo
 Seen near the "rock." Should I bring the "Calling Whistle"?
 
 @97c85d06ea2b7464
-"RDA Map: Forest of Truth"
+{X 32}"RDA Map: Forest of Truth"
 {X 32}"RDA Map: Tranquil Sea of Trees"
 {X 32}Read another book
 
 @f0fcee02f85c4aac
-"RDA Map: Singing Wind Plains"
+{X 32}"RDA Map: Singing Wind Plains"
 {X 32}Read another book
 {X 32}Stop reading
 
@@ -5331,12 +5331,12 @@ Then we'll have to back them up by gathering as much data as we can."
 "That was yummy!"
 
 @3ad985adeed12683
-"U-um, nice weather, isn't it..."
+{X 24}"U-um, nice weather, isn't it..."
 {X 24}"Leave Ringo to us!"
 {X 24}"..."
 
 @3035c5498cd1a08b
-"U-um, nice weather, isn't it..."
+{X 24}"U-um, nice weather, isn't it..."
 {X 24}"..."
 
 @4bc4b522099bf390
@@ -5346,7 +5346,7 @@ Then we'll have to back them up by gathering as much data as we can."
 "W-well... see you!"
 
 @ff77824c315a08cd
-"Leave Ringo to us!"
+{X 24}"Leave Ringo to us!"
 {X 24}"..."
 
 @68cde9a2d98c8a48
@@ -5506,7 +5506,7 @@ It's full of food. Nothing unusual.
 "Oh? What can I do for you?"
 
 @3f347a0e28fac4ca
-"Um, nothing really..."
+{X 24}"Um, nothing really..."
 {X 24}"I'd like to exchange items."
 
 @ab3b0c8c18d85871
@@ -5945,7 +5945,7 @@ For now, I'll be holding on to this. See ya~ ♥"
 "I see. The Forest of Truth. That's not far. If you hurry, you'll make it."
 
 @a725a3a68bb6cfc9
-"Where's the Forest of Truth?"
+{X 24}"Where's the Forest of Truth?"
 {X 24}"All right!"
 
 @82e2663067f6c0d1
@@ -6586,7 +6586,7 @@ Pick one person and go look for her together."
 Who will you talk to?
 
 @ecbf87bfed47f305
-Mint
+{X 32}Mint
 {X 32}Lettuce
 {X 32}Zakuro
 
@@ -6949,7 +6949,7 @@ This should help keep it in check a little."
 "? What is it?"
 
 @bde6b4e3ae6eebe7
-"Wanna talk for a bit?"
+{X 24}"Wanna talk for a bit?"
 {X 24}"No, it's nothing."
 
 @a19079b6505dcb41
@@ -7163,11 +7163,11 @@ But nothing happened...
 An old jizo statue. Make a wish?
 
 @0bbc5f67f86b331c
-Yes
+{X 32}Yes
 {X 32}No
 
 @8bfc3f844d02f430
-"May I stay best friends with everyone."
+{X 32}"May I stay best friends with everyone."
 {X 32}"May everyone stay healthy."
 {X 32}Never mind
 
@@ -7481,7 +7481,7 @@ It's staring right at you.
 You feel like making a wish.
 
 @6a6529efe813ffbc
-"May we always be friends..."
+{X 24}"May we always be friends..."
 {X 24}"May everyone always be healthy..."
 {X 24}"Yeah, right~"
 
@@ -7622,7 +7622,7 @@ The Sun Fragment is glowing.
 Use it?
 
 @ff016c0b7bbf03b6
-"Let's give it a try!"
+{X 24}"Let's give it a try!"
 {X 24}"Hmm, better not."
 
 @7109dcd3f55086c9
@@ -7689,7 +7689,7 @@ You took damage!
 "It's kind of like a slide... I guess the only way is down there~ Uuu~ It's kinda scary~"
 
 @d640666d4feaf7b9
-"Here goes! Just do it!"
+{X 24}"Here goes! Just do it!"
 {X 24}"L-let's all go together..."
 {X 24}"Everyone, hold hands!"
 
@@ -7816,7 +7816,7 @@ It won't open from this side.
 "Rude as ever, you humans... Well, whatever."
 
 @91384e54896440be
-"How is taking a hostage fair?!"
+{X 24}"How is taking a hostage fair?!"
 {X 24}"Fine. Let's settle this, Kish!"
 
 @d73ed7de336d2fc8
@@ -8203,7 +8203,7 @@ damage up!
 The Kongen blocks the way. What will you do?
 
 @ef03590c16876920
-"We have to keep going... Here goes!"
+{X 24}"We have to keep going... Here goes!"
 {X 24}"Wait a sec."
 
 @531e8790d14660ae
@@ -8816,7 +8816,7 @@ and communication, but if you connect R-2000, you can save somewhere other than 
 "It's easier to understand by trying than by listening. Ichigo, would you like to give it a try?"
 
 @31c1de43b96f3ea5
-"Sure!"
+{X 24}"Sure!"
 {X 24}"Maybe later."
 
 @89e68a68980b7e7b
@@ -9381,7 +9381,7 @@ You were wrapped in a warm light! Everyone's Stamina is fully restored!
 "I see. All riiight, let's head out!"
 
 @b3af89d43e068cbc
-"Maybe I'll check the guidebook?"
+{X 32}"Maybe I'll check the guidebook?"
 {X 32}"Not right now."
 
 @986c04d3914f6633
@@ -9603,7 +9603,7 @@ It seems happy.
 "Oh, are you going to show me the way to the iceberg?"
 
 @1648617cc1766849
-"Um, okay, please do."
+{X 24}"Um, okay, please do."
 {X 24}"I'm fine. Thanks."
 
 @6362180e9d593d11
@@ -10183,7 +10183,7 @@ you can do Item Exchange from here, and I wanted to let you know..."
 "Heh heh. Just set R-2000 in this machine to connect, and call me up whenever you like."
 
 @c378c2564d6b67ce
-"Got it!"
+{X 24}"Got it!"
 {X 24}"Um, can I try it now?"
 
 @ca5e08a65e371a29
@@ -10272,7 +10272,7 @@ There's no hollow on this side.
 "It's the cottage for us rangers. Never mind that, what's up?"
 
 @e6cb41aa8adaebfc
-"Good luck with your work."
+{X 24}"Good luck with your work."
 {X 24}"Um, it's nothing."
 
 @696072d553985399
@@ -10291,7 +10291,7 @@ and even if you take something, it'll be back after a day. It's worth looking ar
 "I see."
 
 @1eb6ee438cdd348e
-"Actually, Kish..."
+{X 24}"Actually, Kish..."
 {X 24}"It's nothing. See you."
 
 @9a2f430f25f8506a
@@ -10304,7 +10304,7 @@ and even if you take something, it'll be back after a day. It's worth looking ar
 "Oh, okay! Thank you. Well, I'll be going."
 
 @b9e8e66c9fc3f422
-(Should I tell him about Kish?)
+{X 24}(Should I tell him about Kish?)
 {X 24}(I'd better keep quiet.)
 
 @75865049096cb148
@@ -10395,7 +10395,7 @@ trusting each other - that's what friends are. And here I was, trying to handle 
 Go into the cave now?
 
 @572c895cb431e841
-"Of course!"
+{X 24}"Of course!"
 {X 24}"A little later..."
 
 @c8323dee96b56c85
@@ -10692,7 +10692,7 @@ Which team will you go with?
 {X 32}Lettuce & Pudding
 
 @8400839109cc20f4
-"Let's do this!"
+{X 24}"Let's do this!"
 {X 24}"Never mind."
 
 @e0269b37055f4803
@@ -10807,7 +10807,7 @@ For the sake of that brain you never use, I'll give you a quiz."
 "Here we go, then. ...Question: What's the name of this island?"
 
 @a2e4d41af7a71d4e
-"It's the nature park, duh."
+{X 24}"It's the nature park, duh."
 {X 24}"Ummm... what was it?"
 {X 24}"Hmm... I give up."
 
@@ -11124,7 +11124,7 @@ but the temperature is stable, so you'll be fine as long as you don't stay too l
 "You can reach the iceberg by taking the Mountain Path that continues from the Strolling Woods."
 
 @7c0b001c44cd0574
-"The Mountain Path?"
+{X 24}"The Mountain Path?"
 {X 24}"Got it."
 
 @b1dc7ca348b1fbd3
@@ -11823,15 +11823,15 @@ Consider yourself lucky if you find one. Got it?"
 "I see. Well, good luck."
 
 @9f3a664f95d347f8
-"Never mind."
+{X 24}"Never mind."
 {X 24}"Teach me how to take photos."
 
 @9b370c5fedc75634
-"Of course."
+{X 24}"Of course."
 {X 24}"...One more time, please."
 
 @d16c75625291f052
-"Got it all."
+{X 24}"Got it all."
 {X 24}"Tell me more!"
 
 @b330fbca4655b435
@@ -11865,11 +11865,11 @@ Condition C: go to a certain spot without defeating a single Chimera Anima.
 Condition D: they show up if you use "Pure Water" in a certain spot. Those are the four conditions."
 
 @da7aed2385dfe377
-"Got it memorized."
+{X 24}"Got it memorized."
 {X 24}"One more time..."
 
 @7c0c0a82dbd8ec98
-"Never mind."
+{X 24}"Never mind."
 {X 24}"Teach me how to take photos."
 {X 24}"Which RDA do we collect?"
 

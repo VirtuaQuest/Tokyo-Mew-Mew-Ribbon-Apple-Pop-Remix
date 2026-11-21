@@ -95,7 +95,7 @@
 2374	It's staring right at you.
 2375	"...Squeak."
 2376	You feel like making a wish.
-2377	"May we always be friends..."|{X 24}"May everyone always be healthy..."|{X 24}"Yeah, right~"
+2377	{X 24}"May we always be friends..."|{X 24}"May everyone always be healthy..."|{X 24}"Yeah, right~"
 2378	"Squeak..."
 2379	You feel like you've grown closer to everyone.
 2380	Somehow, you feel more energetic.

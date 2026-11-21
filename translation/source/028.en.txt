@@ -80,7 +80,7 @@
 3439	"Please search in two teams: Mint and Zakuro, and Lettuce and Pudding.
 3440	Ichigo, please go with whichever team you like."
 3441	Which team will you go with?|{X 32}Mint & Zakuro|{X 32}Lettuce & Pudding
-3442	"Let's do this!"|{X 24}"Never mind."
+3442	{X 24}"Let's do this!"|{X 24}"Never mind."
 3443	"Good, that's settled. Well then..."
 3444	"Pudding found something! It's an explorer outfit!"
 3445	"Ah, those are outfits we lend out to commemorate your visit to CNPJ. You can't take them home,

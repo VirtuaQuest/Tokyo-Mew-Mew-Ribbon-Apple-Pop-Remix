@@ -41,7 +41,7 @@
 2080	"Why? We can all just go."
 2081	"The searchers might end up needing to be searched for, so the fewer the better. Anyway, good luck."
 2082	Who will you talk to?
-2083	Mint|{X 32}Lettuce|{X 32}Zakuro
+2083	{X 32}Mint|{X 32}Lettuce|{X 32}Zakuro
 2084	"If you absolutely insist, I suppose I could go with you."
 2085	{X 12}"Please?"|{X 12}"I'll pass."
 2086	"Very well. Then let's go."

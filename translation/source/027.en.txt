@@ -32,7 +32,7 @@
 3272	you can do Item Exchange from here, and I wanted to let you know..."
 3273	"What?! Th-that's amazing! You can do that?"
 3274	"Heh heh. Just set R-2000 in this machine to connect, and call me up whenever you like."
-3275	"Got it!"|{X 24}"Um, can I try it now?"
+3275	{X 24}"Got it!"|{X 24}"Um, can I try it now?"
 3276	"Well then, please be careful."
 3277	"Yeah... It's this pebble Mashio gave me. It's gotten really, really cold..."
 3278	"I know you're curious, but isn't saving Ringo more important right now?"
@@ -61,17 +61,17 @@
 3301	There's no hollow on this side.
 3302	"Huh, Mashio...? Oh, could this place be..."
 3303	"It's the cottage for us rangers. Never mind that, what's up?"
-3304	"Good luck with your work."|{X 24}"Um, it's nothing."
+3304	{X 24}"Good luck with your work."|{X 24}"Um, it's nothing."
 3305	"Um, see you."
 3306	"The forest in front of this cottage has all sorts of useful things,
 3307	and even if you take something, it'll be back after a day. It's worth looking around."
 3308	"Ringo, do your best."
 3309	"I see."
-3310	"Actually, Kish..."|{X 24}"It's nothing. See you."
+3310	{X 24}"Actually, Kish..."|{X 24}"It's nothing. See you."
 3311	"...So that's why the forest animals were so restless... Sorry for the trouble..."
 3312	"It's no trouble at all. Leave it to us, okay?"
 3313	"Oh, okay! Thank you. Well, I'll be going."
-3314	(Should I tell him about Kish?)|{X 24}(I'd better keep quiet.)
+3314	{X 24}(Should I tell him about Kish?)|{X 24}(I'd better keep quiet.)
 3315	"This must be it... Okay."
 3316	"I knew you'd come alone. You really are an honest, good girl, Ichigo... Maybe I'll give you a kiss as a reward~"
 3317	"I won't let you do what you want. Never, ever!"
@@ -101,7 +101,7 @@
 3341	"Actually, I brought along all sorts of items that might come in handy..."
 3342	"Huh? Wow, that's Mr. Akasaka for you!"
 3343	Go into the cave now?
-3344	"Of course!"|{X 24}"A little later..."
+3344	{X 24}"Of course!"|{X 24}"A little later..."
 3345	"Whoa, it's so pretty~ So big! Pudding can do tricks!"
 3346	"No thank you! Can't you calm down a little?"
 3347	"She isn't listening."
