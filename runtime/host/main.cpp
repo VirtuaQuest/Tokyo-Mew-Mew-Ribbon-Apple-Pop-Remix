@@ -12,6 +12,7 @@
 //   --out <folder>        Where test screenshots go.
 //   --script <file>       Lines of "<first frame> <frames> <buttons...>" pressed automatically (tests).
 //   --log-bios            Log the BIOS calls.
+//   --speed <percent>     Start sped up (tests).
 //   --save-state-at <frame>, --load-state-at <frame>   Save or load state slot 1 at a frame (tests).
 //   --user <folder>       Where memory cards, save states and screenshots go (default: "user" next to this program).
 #include "settings.h"
@@ -671,6 +672,8 @@ int main(int argc, char** argv)
             g_tracePc = std::stoi(next());
         else if (a == "--log-bios")
             psx::bios::g_logCalls = true;
+        else if (a == "--speed")
+            g_speed = std::clamp(atoi(next().c_str()), 100, 800);
         else if (a == "--save-state-at")
             g_saveStateAt = std::stoull(next());
         else if (a == "--load-state-at")
