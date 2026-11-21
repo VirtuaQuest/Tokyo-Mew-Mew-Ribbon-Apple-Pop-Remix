@@ -96,6 +96,7 @@ D_SYSTEM.BIN 262572 16 text=inside | Movies
 D_SYSTEM.BIN 628700 0 text=inside | Movies
 
 # Explore mode.
+D_UNIT.BIN 918244 10 text=inside | Explore Mode
 D_SYSTEM.BIN 720944 0 | Explore
 D_SYSTEM.BIN 720944 1 | Clear
 D_SYSTEM.BIN 720944 30 | Day
