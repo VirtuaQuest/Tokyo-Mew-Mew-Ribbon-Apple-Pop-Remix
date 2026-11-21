@@ -11999,3 +11999,41 @@ It seems to be saying "thank you."
 @76d37010bb30fac3
 "Thank you for everything."
 
+@4104864c5314ded3
+{FC FFFF}
+
+@c20cf5c5f2bd246d
+Money{FC 0580}{FC FFFF}
+{FC FFFF}
+{FC FFFF}
+
+@aeda5ad6000dd872
+x{FC FFFF}={FC FFFF}
+
+@d0fbf997d3cdbb15
+Rank G
+
+@d0fff997d3d1a3ec
+Rank F
+
+@d103f997d3d58cc3
+Rank E
+
+@d107f997d3d9759a
+Rank D
+
+@d109f997d3d9f871
+Rank C
+
+@d10df997d3dde148
+Rank B
+
+@d111f997d3e1ca1f
+Rank A
+
+@d0d3f997d3ac6901
+Rank S
+
+@29978c5f508a4a43
+RDA
+
