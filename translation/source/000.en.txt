@@ -94,26 +94,26 @@
 93	Please come again.
 95	{PAD 24}Slot 1|{PAD 24}Slot 2|{PAD 24}Cancel
 96	Choose a memory card slot.
-97	|Checking the memory card...|Please don't remove or insert|any memory cards.
+97	{LEAD}:|Checking the memory card...|Please don't remove or insert|any memory cards.
 98	Checking the memory card...|Please don't remove or insert|any memory cards.
 99	Choose the data to load.
 100	Choose where to save.
 101	Overwriting will erase the data|you saved before.|Overwrite it?|{FC 0420}{X 34}Yes{X 128}No{FC 0020}
-102	|Loading from the memory card...|Please don't remove or insert|any memory cards.
+102	{LEAD}:|Loading from the memory card...|Please don't remove or insert|any memory cards.
 103	Loading complete.
-104	|Saving your game and system data|to the memory card...|Please don't remove or insert|any memory cards.
+104	{LEAD}:|Saving your game and system data|to the memory card...|Please don't remove or insert|any memory cards.
 105	Saving complete.
 106	Start the game without loading|system data?|System data is also loaded when|you load your save data.|{FC 0420}{X 34}Yes{X 128}No{FC 0020}
-107	|Load system data from|the memory card?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
-108	|Loading system data from|the memory card...|Please don't remove or insert|any memory cards.
-109	|System data has been loaded|from the memory card.
+107	{LEAD}:|Load system data from|the memory card?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+108	{LEAD}:|Loading system data from|the memory card...|Please don't remove or insert|any memory cards.
+109	{LEAD}:|System data has been loaded|from the memory card.
 110	System data was not loaded.
-111	|Save system data to|the memory card?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
-112	|Saving system data to|the memory card...|Please don't remove or insert|any memory cards.
-113	|System data has been saved|to the memory card.
+111	{LEAD}:|Save system data to|the memory card?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+112	{LEAD}:|Saving system data to|the memory card...|Please don't remove or insert|any memory cards.
+113	{LEAD}:|System data has been saved|to the memory card.
 114	System data was not saved.
-115	|Create system data on the|memory card?|{FC 0420}{X 34}Yes{X 128}No{FC 0020}
-116	|Creating system data on|the memory card...|Please don't remove or insert|any memory cards.
-117	|System data has been created|on the memory card.|{FC 0420}System data holds your|Animal Encyclopedia, Photo|Shoot and other records.{FC 0020}
-118	|Format the memory card?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
-119	|Formatting the memory card...|Please don't remove or insert|any memory cards.
+115	{LEAD}:|Create system data on the|memory card?|{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+116	{LEAD}:|Creating system data on|the memory card...|Please don't remove or insert|any memory cards.
+117	{LEAD}:|System data has been created|on the memory card.|{FC 0420}System data holds your|Animal Encyclopedia, Photo|Shoot and other records.{FC 0020}
+118	{LEAD}:|Format the memory card?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+119	{LEAD}:|Formatting the memory card...|Please don't remove or insert|any memory cards.

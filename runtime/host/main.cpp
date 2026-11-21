@@ -12,6 +12,7 @@
 //   --out <folder>        Where test screenshots go.
 //   --script <file>       Lines of "<first frame> <frames> <buttons...>" pressed automatically (tests).
 //   --log-bios            Log the BIOS calls.
+//   --user <folder>       Where memory cards, save states and screenshots go (default: "user" next to this program).
 #include "settings.h"
 #include "video.h"
 #include "png.h"
@@ -559,6 +560,8 @@ int main(int argc, char** argv)
             g_tracePc = std::stoi(next());
         else if (a == "--log-bios")
             psx::bios::g_logCalls = true;
+        else if (a == "--user")
+            g_userDir = fs::u8path(next());
     }
 
     g_settings.Load(settingsPath);
@@ -573,7 +576,8 @@ int main(int argc, char** argv)
         g_settings.english = false;
         g_settings.volume = 0;
     }
-    g_userDir = g_exeDir / "user";
+    if (g_userDir.empty())
+        g_userDir = g_exeDir / "user";
     std::error_code ec;
     fs::create_directories(g_userDir, ec);
     if (gamePath.empty())

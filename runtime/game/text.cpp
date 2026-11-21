@@ -750,12 +750,18 @@ namespace game::text
                     xx = q.Take();
                 if (yy == 0xFF)
                     yy = q.Take();
-                if (yy < 12)
+                // yy below 12: message xx of group yy. 12-17: a string the game put together in the buffer at
+                // 0x80111600 (the memory card screens' messages, among others), found through the offsets at
+                // 0x80111400 (xx a byte offset, yy's low bit the second half).
+                if (yy < 18)
                 {
-                    uint32_t at = MessageAddress(yy, xx);
+                    uint32_t at = yy < 12 ? MessageAddress(yy, xx) : 0x80111600 + psx::Read16(0x80111400 + (((yy & 1u) << 8) | xx));
                     if (const std::string* e = EnglishFor(at))
                     {
-                        std::vector<uint8_t> inner = Encode(*e, true, 100000, Original{});
+                        std::string text = *e;
+                        for (size_t p; (p = text.find("{LEAD}")) != std::string::npos;)
+                            text.replace(p, 6, LeadOf(ReadString(at)));
+                        std::vector<uint8_t> inner = Encode(text, true, 100000, Original{});
                         if (!Expand(inner, true, q, out, english, depth + 1))
                             return false;
                         english = true;
@@ -894,6 +900,16 @@ namespace game::text
                         c->r[psx::A2] & 0xFFFF, c->r[psx::A3] & 0xFFFF, flags, RowWidth(c->r[psx::A0] & 0xFF, 0, int(c->r[psx::A2] & 0xFFFF)));
                     for (uint8_t b : bytes)
                         fprintf(g_stringLog, " %02X", b);
+                    // The values queued for its insertions.
+                    uint32_t read = psx::Read32(0x800FFB74);
+                    int queued = psx::Read16(0x800FFB78);
+                    if (queued > 0 && read >= 0x80111000 && read < 0x80111400)
+                    {
+                        fprintf(g_stringLog, " [queue");
+                        for (int k = 0; k < std::min(queued, 12); k++)
+                            fprintf(g_stringLog, " %02X", psx::Read8(0x80111000 + ((read - 0x80111000 + k) & 0x3FF)));
+                        fprintf(g_stringLog, "]");
+                    }
                     fprintf(g_stringLog, "\n");
                     fflush(g_stringLog);
                 }

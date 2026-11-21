@@ -303,7 +303,7 @@ Please come again.
 Choose a memory card slot.
 
 @6af500486d4761f8
-
+{LEAD}:
 Checking the memory card...
 Please don't remove or insert
 any memory cards.
@@ -326,7 +326,7 @@ Overwrite it?
 {FC 0420}{X 34}Yes{X 128}No{FC 0020}
 
 @63dc675e5bac0cbc
-
+{LEAD}:
 Loading from the memory card...
 Please don't remove or insert
 any memory cards.
@@ -335,7 +335,7 @@ any memory cards.
 Loading complete.
 
 @7c161f81644c9337
-
+{LEAD}:
 Saving your game and system data
 to the memory card...
 Please don't remove or insert
@@ -352,21 +352,21 @@ you load your save data.
 {FC 0420}{X 34}Yes{X 128}No{FC 0020}
 
 @16209ccf4a444d21
-
+{LEAD}:
 Load system data from
 the memory card?
 
 {FC 0420}{X 34}Yes{X 128}No{FC 0020}
 
 @d007c7fd76c1dbb1
-
+{LEAD}:
 Loading system data from
 the memory card...
 Please don't remove or insert
 any memory cards.
 
 @799dadbd51a1edaf
-
+{LEAD}:
 System data has been loaded
 from the memory card.
 
@@ -374,21 +374,21 @@ from the memory card.
 System data was not loaded.
 
 @98571269ab057643
-
+{LEAD}:
 Save system data to
 the memory card?
 
 {FC 0420}{X 34}Yes{X 128}No{FC 0020}
 
 @6b00a3d2444572bb
-
+{LEAD}:
 Saving system data to
 the memory card...
 Please don't remove or insert
 any memory cards.
 
 @34f72bee13481d99
-
+{LEAD}:
 System data has been saved
 to the memory card.
 
@@ -396,20 +396,20 @@ to the memory card.
 System data was not saved.
 
 @e923c711d70c8900
-
+{LEAD}:
 Create system data on the
 memory card?
 {FC 0420}{X 34}Yes{X 128}No{FC 0020}
 
 @ea49605d36be3411
-
+{LEAD}:
 Creating system data on
 the memory card...
 Please don't remove or insert
 any memory cards.
 
 @d02fb7d5c291d655
-
+{LEAD}:
 System data has been created
 on the memory card.
 {FC 0420}System data holds your
@@ -417,19 +417,19 @@ Animal Encyclopedia, Photo
 Shoot and other records.{FC 0020}
 
 @5604d863608c9d88
-
+{LEAD}:
 Format the memory card?
 
 {FC 0420}{X 34}Yes{X 128}No{FC 0020}
 
 @af02be32dfe41456
-
+{LEAD}:
 Formatting the memory card...
 Please don't remove or insert
 any memory cards.
 
 @41c2a5b8706e91a0
-
+{LEAD}:
 The memory card has been
 formatted.
 
@@ -445,7 +445,7 @@ creating system data?
 {FC 0420}{X 34}Yes{X 128}No{FC 0020}
 
 @25695acd30960550
-
+{LEAD}:
 The Photo Shoot pictures saved on
 this memory card will be erased.
 Overwrite the system data?

@@ -421,7 +421,14 @@ namespace psx::bios
                 card.Save();
             Log("%s fd %u %u bytes at %08X: %u", write ? "write" : "read", fd, length, addr, done);
             if (f.mode & 0x8000)
-                QueueCardEvent(CLASS_SWCARD, SPEC_IOE);
+            {
+                // Asynchronous: the call only starts the transfer and returns 0 ("accepted"); the result comes with
+                // the event. The game's card library repeats read()/write() until it returns 0, so returning the byte
+                // count made it carry on through the rest of the file: a 256 byte read got the file's last 256 bytes
+                // (blank, so "damaged"), and a 256 byte write copied the slot over every slot after it.
+                QueueCardEvent(CLASS_SWCARD, done ? SPEC_IOE : SPEC_ERROR);
+                return 0;
+            }
             return done;
         }
 
