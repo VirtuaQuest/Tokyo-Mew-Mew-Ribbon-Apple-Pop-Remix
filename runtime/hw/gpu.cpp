@@ -1205,6 +1205,8 @@ namespace psx::hw
                 IrqRaise(IRQ_VBLANK);
                 if ((g_dispMode >> 5) & 1)
                     g_field = !g_field;
+                if (g_dmaLog)
+                    fprintf(stderr, "[gpu] vblank\n");
                 if (g_frameCallback)
                     g_frameCallback();
             }
@@ -1330,7 +1332,12 @@ namespace psx::hw
         case 0x02: g_irq = false; break;
         case 0x03: g_dispDisabled = v & 1; break;
         case 0x04: g_dmaDir = v & 3; break;
-        case 0x05: g_dispX = int(v & 0x3FE); g_dispY = int((v >> 10) & 0x1FF); break;
+        case 0x05:
+            g_dispX = int(v & 0x3FE);
+            g_dispY = int((v >> 10) & 0x1FF);
+            if (g_dmaLog)
+                fprintf(stderr, "[gpu] display at %d,%d\n", g_dispX, g_dispY);
+            break;
         case 0x06: g_hx1 = int(v & 0xFFF); g_hx2 = int((v >> 12) & 0xFFF); break;
         case 0x07: g_vy1 = int(v & 0x3FF); g_vy2 = int((v >> 10) & 0x3FF); break;
         case 0x08: g_dispMode = (v & 0x3F) | ((v >> 6) & 1) << 6; break;

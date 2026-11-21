@@ -3,6 +3,8 @@
 #include "hw.h"
 #include "../core/mem.h"
 #include "../core/sched.h"
+#include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include <vector>
 
@@ -43,21 +45,39 @@ namespace psx::hw
             UpdateMasterFlag();
         }
 
+        int64_t g_due[7]; // When each pending channel finishes (CPU cycles).
+
+        void ScheduleNext();
+
         void OnDoneEvent(int64_t)
         {
             uint32_t pending = g_pendingDone;
-            g_pendingDone = 0;
             for (int ch = 0; ch < 7; ch++)
-                if (pending & (1u << ch))
+                if ((pending & (1u << ch)) && g_due[ch] <= g_cpu.cycle)
+                {
+                    g_pendingDone &= ~(1u << ch);
                     Done(ch);
+                }
+            ScheduleNext();
+        }
+
+        // Each channel finishes at its own time: one shared deadline let a quick transfer finish a slow one early
+        // (or the other way round), which put the movie player's decode and upload of picture slices out of order.
+        void ScheduleNext()
+        {
+            int64_t next = INT64_MAX;
+            for (int ch = 0; ch < 7; ch++)
+                if (g_pendingDone & (1u << ch))
+                    next = std::min(next, g_due[ch]);
+            if (next != INT64_MAX)
+                SchedSet(EV_DMA, next - g_cpu.cycle, OnDoneEvent);
         }
 
         void FinishLater(int ch, int64_t cycles)
         {
             g_pendingDone |= 1u << ch;
-            int64_t remaining = SchedRemaining(EV_DMA);
-            if (!SchedActive(EV_DMA) || remaining > cycles)
-                SchedSet(EV_DMA, cycles, OnDoneEvent);
+            g_due[ch] = g_cpu.cycle + cycles;
+            ScheduleNext();
         }
 
         void BlockTransfer(int ch, uint32_t words)
@@ -195,7 +215,13 @@ namespace psx::hw
             }
             BlockTransfer(ch, words);
             // The MDEC and CD-ROM transfers take their time on the real console; the libraries poll for the end.
-            FinishLater(ch, 16 + words);
+            // The MDEC's output comes as fast as it decodes: about 2700 cycles for a 16x16 macroblock (192 words at
+            // 24 bit, 128 at 15 bit). Movie players decode a slice into one buffer while the previous slice goes to
+            // VRAM from the other, and count on the upload being the quicker of the two.
+            int64_t cycles = 16 + words;
+            if (ch == 1)
+                cycles = 16 + int64_t(words) * 16;
+            FinishLater(ch, cycles);
         }
 
         bool Enabled(int ch) { return (g_dpcr >> (ch * 4 + 3)) & 1; }
