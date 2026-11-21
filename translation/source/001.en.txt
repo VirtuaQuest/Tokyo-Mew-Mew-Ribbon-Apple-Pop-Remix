@@ -1,0 +1,120 @@
+120	|The memory card has been|formatted.
+121	Continue the game?|(Press {FC 0820}x{FC 0020} to go back|to the save screen.)|{FC 0420}{X 8}Keep Playing{X 92}Back to Title{FC 0020}
+122	Start the game without|creating system data?|{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+123	|The Photo Shoot pictures saved on|this memory card will be erased.|Overwrite the system data?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+124	Choose the data to explore with.
+125	No memory card!|{FC 0020}{FC FFFF}:|No memory card is inserted.|Please check {FC FFFF}.
+126	Check failed!|{FC 0020}{FC FFFF}:|The memory card couldn't be|checked, so its data can't|be read.
+127	Communication failed!|{FC 0020}{FC FFFF}:|Couldn't communicate with the|memory card, so its data|can't be read.
+128	Not formatted!|{FC 0020}{FC FFFF}:|This memory card isn't formatted.|An unformatted memory card|can't be used as it is.
+129	Not enough free blocks!|{FC 0020}The memory card in {FC FFFF}|doesn't have enough free blocks.|Saving Tokyo Mew Mew needs|a memory card with at least|2 free blocks.
+130	Writing failed!|{FC 0020}{FC FFFF}:|The data couldn't be saved|to the memory card correctly.
+131	The save data is damaged!|{FC 0020}Save data {FC 0C20}{FC FFFF}{FC FFFF}{FC 0020}|can't be loaded.
+132	No data found!|{FC 0020}The memory card in {FC FFFF}|doesn't have Tokyo Mew Mew|data {FC FFFF}{FC FFFF}.
+133	No save data found!|{FC 0020}{FC FFFF}:|This memory card has no|Tokyo Mew Mew save data.
+134	No system data found!|{FC 0020}{FC FFFF}:|This memory card has no|Tokyo Mew Mew system data.
+135	Can't create system data!|{FC 0020}{FC FFFF}:|New system data couldn't be|created on this memory card.
+136	Creating the system data|failed.
+137	System data already exists!|{FC 0020}{FC FFFF}:|This memory card already has|Tokyo Mew Mew system data.
+138	Already formatted!|{FC 0020}{FC FFFF}:|This memory card is|already formatted.
+139	No memory card!|{FC 0020}There's no memory card in|the memory card slot.|Saving Tokyo Mew Mew needs|a memory card with at least|2 free blocks.
+140	Not enough free blocks!|{FC 0020}The memory card doesn't have|enough free blocks.|Saving Tokyo Mew Mew needs|a memory card with at least|2 free blocks.
+141	Loading the system data|failed.
+142	The memory card was changed!|{FC 0020}The memory card in {FC FFFF}|has been swapped.|Please check {FC FFFF}.
+143	The system data doesn't match!|{FC 0020}The memory card in {FC FFFF}|may have been swapped.|Please check {FC FFFF}.
+144	The system data is damaged!|{FC 0020}The system data saved on the|memory card in {FC FFFF}|can't be used.|{FC 0820}It will be created fresh the|next time you save.{FC 0020}
+145	Saving the data failed.
+146	Loading the data failed.
+147	Formatting failed.
+148	Not enough free blocks!|{FC 0020}The memory card in {FC FFFF}|doesn't have enough free blocks.|Saving Tokyo Mew Mew needs|a memory card with at least|1 free block.
+149	Not enough free blocks!|{FC 0020}The memory card doesn't have|enough free blocks.|Saving Tokyo Mew Mew needs|a memory card with at least|1 free block.
+150	"Conservation of|Nature Park Japan"
+151	According to the guidebook, field mice, turtle doves, striped skunks, praying mantises, raccoons and wild boars live here.
+152	According to the guidebook, gray squirrels, striped skunks, field mice, turtle doves, flying squirrels, wild boars, small-clawed otters and raccoons live here.
+153	According to the guidebook, wild boars, striped skunks, field mice, turtle doves, raccoon dogs, longhorn beetles, flying squirrels, small-clawed otters and raccoons live here.
+154	According to the guidebook, small-clawed otters, Nile crocodiles, hippos, wild boars, raccoons, bullfrogs, flying squirrels, striped skunks, field mice, turtle doves and moose live here.
+155	According to the guidebook, hares, jungle crows, praying mantises, prairie dogs, grass lizards, rat snakes, field mice, turtle doves, Nile crocodiles and raccoons live here.
+156	According to the guidebook, hares, impalas, jungle crows, rat snakes, grass lizards, red foxes, small-clawed otters, raccoons, hippos and bullfrogs live here.
+157	According to the guidebook, hares, praying mantises, grass lizards, red foxes, rat snakes and raccoons live here.
+158	According to the guidebook, hares, impalas, jungle crows, praying mantises, red foxes, rat snakes, wild boars and raccoons live here.
+159	According to the guidebook, rat snakes, grass lizards, hares, red foxes, wild boars, field mice, turtle doves, flying squirrels and praying mantises live here.
+160	According to the guidebook, mountain gorillas live here.
+161	According to the guidebook, western barred bandicoots and brown kiwis live here.
+162	According to the guidebook, aye-ayes and Aldabra giant tortoises live here.
+163	According to the guidebook, Chinese alligators and giant salamanders live here.
+164	According to the guidebook, markhors and California condors live here.
+165	Something is written here in neat handwriting.|--|"Deep in the Tranquil Sea of Trees is a place where even we rangers get lost. Beyond it, I discovered a cave."|--|"I'll call it the Mystery Cave."|--|"Looking inside, I found giant armadillos. I left quietly, so as not to disturb their home."
+166	By quantity|By type
+167	Sword to forge
+168	{PAD 24}Lv{FC FFFF}|Next Lv in{FC FFFF}
+169	Memory Card Slot 1{PAD 48}Memory Card Slot 2
+170	{PAD 84}(Mew Ichigo)
+171	{PAD 84}(Mew Mint)
+172	{PAD 84}(Mew Lettuce)
+173	{PAD 84}(Mew Pudding)
+174	{PAD 84}(Mew Zakuro)
+175	{PAD 84}(Mew Ringo)
+176	{PAD 84}(Shirogane)
+177	{PAD 84}(Blue Knight)
+178	Iriomote Wildcat
+179	Blue Lorikeet
+180	Finless Porpoise
+181	Golden Lion Tamarin
+182	Gray Wolf
+183	Humboldt Penguin
+184	(Shirogane)
+185	(Blue Knight)
+186	 years old
+187	Amazing!
+188	Pretty good
+189	Okay
+190	Not great
+191	Hopeless
+192	????
+193	Parapara (Rank G)
+194	Parapara (Rank F)
+195	Parapara (Rank E)
+196	Parapara (Rank D)
+197	Parapara (Rank C)
+198	Parapara (Rank B)
+199	Parapara (Rank A)
+200	Parapara (Rank S)
+201	's level rose to {FC 0420}{FC FFFF}{FC 0020}!
+202	x{FC FFFF}={FC FFFF} pts
+203	x{FC FFFF}={FC FFFF} pts|{FC FFFF}x{FC FFFF}={FC FFFF} pts
+204	x{FC FFFF}={FC FFFF} pts|{FC FFFF}x{FC FFFF}={FC FFFF} pts|{FC FFFF}x{FC FFFF}={FC FFFF} pts
+205	x{FC FFFF}={FC FFFF} pts|{FC FFFF}x{FC FFFF}={FC FFFF} pts|{FC FFFF}x{FC FFFF}={FC FFFF} pts|{FC FFFF}x{FC FFFF}={FC FFFF} pts
+206	Keep playing! (From your last save)|I'm done! (Back to the title screen)
+207	Raising your Friendship makes you stronger, and close friends may give you items. All sorts of good things happen, so try to get along with everyone!
+208	Enemies have Spirit too, and once it builds up they may unleash a powerful attack. Be careful!
+209	Thank you for playing all the way to the end!
+210	The full game comes out in December! There's a limited edition packed with extras, too. Look forward to it~ ♪
+211	This software is still in development and differs from the final product.
+212	You've built up 1 Spirit. Spirit grows when you attack or take damage.
+213	Once your Spirit builds up, your attacks do a little more damage than usual.
+214	And once Mew Ichigo has built up 2, she can use Special Moves. There are all kinds, so try them out!
+215	The Photo Shoot is now available! Talk to Masha while you're at the cottage. You can't take photos at night, though.
+216	Each character has enemies they're strong against, and deals extra damage to them. Experiment and see!
+217	Each character has enemies they're weak against, and takes extra damage from them. Be careful!
+218	RDA whose data you've collected get a "Got it!" mark on their picture in the Animal Encyclopedia. Try to collect them all!
+219	2000 item points get!
+220	1000 item points get!
+221	 - use it?
+222	You don't have any|usable items!
+223	You don't have any|skills equipped!
+224	There's no one|to switch in!
+225	Got away!
+226	Try again|Save|Quit game
+227	{PAD 48}{FC FFFF} -> {FC 0420}{FC FFFF}
+228	 {FC FFFF} {FC FFFF}{FC 0020}|Use on whom?
+229	 taught you {FC 0420}{FC FFFF}{FC 0020}!
+230	 learned|{FC 0420}{FC FFFF}{FC 0020}!
+231	Ichigo Momomiya|Mint Aizawa|Lettuce Midorikawa|Pudding Fong|Zakuro Fujiwara|Ringo Akai
+232	You've been cut off!
+233	Couldn't get away!
+234	Ichigo Momomiya|Mint Aizawa|Lettuce Midorikawa|Pudding Fong|Zakuro Fujiwara
+235	Pick who's changing, then pick the outfit you want them to wear.
+236	Choose "OK" to take a photo.
+237	Evasion|Defense
+238	Everyone's Stamina was restored!
+239	Ichigo Momomiya

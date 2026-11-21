@@ -98,6 +98,7 @@ add_executable(MewMew WIN32
     runtime/game/game.cpp
     runtime/game/font.cpp
     runtime/game/text.cpp
+    runtime/game/images.cpp
     ${CMAKE_BINARY_DIR}/game_icon.rc)
 target_link_libraries(MewMew PRIVATE mewcore ${MEW_RECOMP_LIB} SDL3::SDL3-static d3d11 dxgi d3dcompiler winmm)
 target_include_directories(MewMew PRIVATE runtime common)
@@ -115,7 +116,8 @@ add_executable(MewMewCli
     runtime/host/video.cpp
     runtime/game/game.cpp
     runtime/game/font.cpp
-    runtime/game/text.cpp)
+    runtime/game/text.cpp
+    runtime/game/images.cpp)
 target_link_libraries(MewMewCli PRIVATE mewcore ${MEW_RECOMP_LIB} SDL3::SDL3-static d3d11 dxgi d3dcompiler winmm)
 target_include_directories(MewMewCli PRIVATE runtime common)
 set_target_properties(MewMewCli PROPERTIES OUTPUT_NAME "TokyoMewMewCli")

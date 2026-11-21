@@ -1,0 +1,120 @@
+840	Zakuro, Transform!
+841	Ringo, Transform!
+842	Ichigo, Transform! (B)
+843	Ribbon Trinity Prelude
+844	Ribbon Trinity Sonata
+845	Ribbon Trinity Concerto
+846	Ribbon Trinity Serenade
+847	Ribbon Trinity March
+848	Ribbon Trinity Rondo
+849	Ribbon Trinity Requiem
+850	Ribbon Trinity Symphony
+851	Ribbon Trinity Rhapsody
+852	Ribbon Trinity Nocturne
+853	Ribbon Strawberry Excellent (B)
+854	Ribbon Strawberry Check Healing (B)
+855	-Girl Transformation!
+856	-Girl Transformation! (B)
+857	Epilogue
+858	The opening movie.
+859	The transformation into Mew Ichigo.
+860	The transformation into Mew Mint.
+861	The transformation into Mew Lettuce.
+862	The transformation into Mew Pudding.
+863	The transformation into Mew Zakuro.
+864	The transformation into Mew Ringo.
+865	The transformation into Mew Ichigo, Version Up.
+866	Mew Ichigo, Mew Mint and Mew Ringo attack together!
+867	Mew Ichigo, Mew Mint and Mew Lettuce attack together!
+868	Mew Ichigo, Mew Lettuce and Mew Pudding attack together!
+869	Mew Ichigo, Mew Lettuce and Mew Zakuro attack together!
+870	Mew Ichigo, Mew Mint and Mew Pudding attack together!
+871	Mew Ichigo, Mew Pudding and Mew Zakuro attack together!
+872	Mew Ichigo, Mew Zakuro and Mew Ringo attack together!
+873	Mew Ichigo, Mew Mint and Mew Zakuro attack together!
+874	Mew Ichigo, Mew Pudding and Mew Ringo attack together!
+875	Mew Ichigo, Mew Lettuce and Mew Ringo attack together!
+876	Mew Ichigo, Mew Mint, Mew Lettuce, Mew Pudding and Mew Zakuro attack together!
+877	Mew Ichigo attacks together with Mew Mint, Mew Lettuce, Mew Pudding and Mew Zakuro!
+878	-girl all-out attack!!
+879	The transformation of all five: Ichigo, Mint, Lettuce, Pudding and Zakuro.
+880	The transformation of all six: Ichigo, Mint, Lettuce, Pudding, Zakuro and Ringo.
+881	The epilogue movie.
+882	??????????????????????|??????????????????????
+883	Haru Glory|Second Rave Master,|heir to Shiba's will
+884	Elie|Description
+885	Musica|Description
+886	Plue|Description
+887	Griff|Description
+888	Let|Description
+889	Let (Human)|Description
+890	Ruby|Description
+891	Madeus|Description
+892	Kiriko|Description
+893	Reina|Description
+894	Sieghart|Description
+895	Shuda|Description
+896	Poosha|Description
+897	Lugas 70|Description
+898	Lance|Description
+899	Remi|Description
+900	Solasido|Description
+901	Gale|Description
+902	King|Description
+903	Pudding|Description
+904	Celia|Description
+905	Accord|Description
+906	Zabas|Description
+907	Schneider|Description
+908	Big Bro|Description
+909	Henchman A|Description
+910	Henchman B|Description
+911	Luciangle|Description
+912	Lakas|Description
+913	Lionet|Description
+914	Ron Glasse|Description
+915	Jegan|Description
+916	Belial|Description
+917	Haja|Description
+918	Julius|Description
+919	Shiba|Description
+920	Cattleya|Description
+921	Tsuyoshi|Description
+922	Soleil|Description
+923	Tsubu|Description
+924	Drew|Description
+925	Ogre|Description
+926	Lucia|Description
+927	Alice|Description
+928	Nakajima|Description
+929	Scorpion|Description
+930	Bat|Description
+931	Golem|Description
+932	Snake|Description
+933	Slime|Description
+934	Spear Robot|Description
+935	Mushroom|Description
+936	Lizard|Description
+937	Demi-human|Description
+938	Dog|Description
+939	Guns|Description
+940	Zamasu|Description
+941	Funga|Description
+942	Dummy|Description
+943	Dodge
+944	Aim
+945	Charge
+946	Guard
+947	Flee
+948	Glare
+949	Pray
+950	Positive
+951	Step
+952	Focus
+953	Fong Family Secret...
+954	Lucky Star
+955	Acrobatics
+956	Kindness
+957	Use in battle to make attacks easier to dodge. Use it again and again to dodge even more. Lasts for the rest of the battle.
+958	Use in battle to make your attacks land more easily. Use it again and again for even better aim. Lasts for the rest of the battle.
+959	Use in battle to raise your Spirit quite a bit.

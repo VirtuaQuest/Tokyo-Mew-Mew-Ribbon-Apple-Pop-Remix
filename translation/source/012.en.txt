@@ -1,0 +1,120 @@
+1440	"This is our chance. They've been one step ahead of us the whole time, but now we make the first move."
+1441	"The first move? Do you even know where in the Singing Wind Plains it is?"
+1442	"Finding that is your job, isn't it?"
+1443	"Sigh~"
+1444	"The plants and water around it should be affected somehow. Could you use that as a clue to find it?"
+1445	"Oh, okay. Got it."
+1446	"It may be dangerous, but you've solved every problem so far, and I believe you'll keep doing so.
+1447	Above all, we have our friends. And now that Ringo has joined us, we're stronger than ever."
+1448	"Ehehe."
+1449	"...Ichigo. Please look after my sister."
+1450	"Thanks to this stone, I've made it this far without any serious injuries... But right now, you need it more than I do."
+1451	"Huh? But..."
+1452	"Ringo's dear friends are my dear friends too. ...Please, take it."
+1453	"Okay! Thanks... Oh, I'm sorry. Thank you very much."
+1454	"He may look like your boyfriend, but Mashio is not your beloved Aoyama, you know."
+1455	"I already apologized, didn't I?!"
+1456	"I don't mind. Do I really look that much like him?"
+1457	"Like a wild version of him!"
+1458	"I see. I'm a little jealous of this Aoyama. He's got such a cute girlfriend."
+1459	"Huh?! G-geez! Stop it~"
+1460	"Heh heh. I'm counting on you, then. Ringo, do your best."
+1461	"Okay!"
+1462	"There's only so much we can do.
+1463	But let's not stop. Let's take it one sure step at a time. Everyone, we're counting on you."
+1464	"H-how's Ringo?!"
+1465	"Don't worry. All the poison left in her body is gone. As long as she rests, she'll be fine."
+1466	"Thank goodness~"
+1467	"That's a relief."
+1468	"Yeah... But if I'd been more on top of things, Ringo wouldn't have..."
+1469	"You should all rest while you can, too."
+1470	"There's no time for that. The aliens' plan is still in motion. We have to stop it quickly."
+1471	"That's true. And we still don't know where they are..."
+1472	"I know where. The cave at the far end of the Mountain Path, where the iceberg was."
+1473	"Huh...?"
+1474	"...What's your reason for stopping us?"
+1475	"One. That Gateau guy is sitting still without destroying the "rock." He's probably waiting for you.
+1476	Two. Just because he's waiting doesn't mean we have to play along. Let him wait.
+1477	Three. Some of you don't understand the first thing about what it means to be a team. Like that, the fight's lost before it starts. That's all."
+1478	"Excuse me? What's that supposed to mean?!"
+1479	"It means being a team isn't only about being considerate of each other."
+1480	"I know that! That's exactly why we are who we are now."
+1481	"Then fine. Anyway, stay put for now. Got it?"
+1482	"I've left millefeuille and tea in the kitchen, so please help yourselves."
+1483	"Leave Ringo to me. Ichigo, all of you, get yourselves in shape and prepare for the final battle."
+1484	"...Okay..."
+1485	"How is it going? Have you found the RDA?"
+1486	"Not yet..."|{X 24}"Yep, all set!"
+1487	"I see. Well, please be careful."
+1488	"In that case, why not try asking Mashio?
+1489	He works as a ranger, so he might know something, don't you think?"
+1490	"Oh, right!"
+1491	"If you keep calm and keep going, a way forward is sure to open up."
+1492	"Thanks, Mr. Akasaka!"
+1493	"You're welcome. Well then, do your best."
+1494	"Good work, everyone."
+1495	"Phew~ We managed somehow. So everything's all right now?"
+1496	"Yes. The vaccine is done; now we just have to wait for it to spread."
+1497	"How long will it take to spread?"
+1498	"Let's see... two or three hours should do it. After that, even if the Parapara try to take over the animals,
+1499	the animals will defeat them instead."
+1500	"Kind of like our powers?"
+1501	"Yes. It'll take a little longer to collect all the Parapara completely, but you can relax."
+1502	"Thank goodness~"
+1503	"It was quite a lot of work, though."
+1504	"Pudding is pooped~"
+1505	"Hee hee. Everyone, let's keep it up and work even harder, nya ♪"
+1506	"Congratulations on clearing Explore Mode! Did you have fun? I hope you did."
+1507	"Well then, bye-byeee!"
+1508	"Oh, right. Want to save your data up to this point?"
+1509	Yes|{X 32}No
+1510	"Ready... set..."
+1511	"Congratulations on your 100% clear!"
+1512	"We did it! That means you've seen every ending. Congratulations, really!"
+1513	"Impressive. It was fun being with you. Thank you."
+1514	"This island will be just fine now."
+1515	"You're right. Now we can go home with peace of mind."
+1516	"So many animals~"
+1517	"Amazing!"
+1518	"They must have come to say thank you."
+1519	"I bet~ It was rough, but it was so much fun. I'd be happy if you feel the same way. Hee hee.
+1520	This is the end of the game, but please keep being friends with us, okay? It's a promise! Well then, bye-byeee ♪"
+1521	Read the book?|{X 32}Yes|{X 32}No
+1522	"RDA Map: Strolling Woods"|{X 32}"RDA Map: Forest of Truth"|{X 32}Read another book
+1523	"RDA Map: Tranquil Sea of Trees"|{X 32}"RDA Map: Singing Wind Plains"|{X 32}Read another book
+1524	"Akasaka's Notes: Iceberg Hideout"|{X 32}Read another book
+1525	"Akasaka's Notes: Secret Cave"|{X 32}Read another book|{X 32}Stop reading
+1526	Mountain gorillas live here. You might meet one if you use "Pure Water."
+1527	Aye-ayes and Aldabra giant tortoises live here. If you want to meet an aye-aye, move quietly.
+1528	If you make a fuss or raise your voice, they'll run away.
+1529	You might meet an Aldabra giant tortoise if you carry a "Calling Whistle."
+1530	Chinese alligators, giant salamanders and brown kiwis live here.
+1531	Chinese alligators are hard to spot. They've been seen near the river.
+1532	If you're lucky, you can meet a giant salamander.
+1533	If you search hard, you can meet a brown kiwi. Don't give up.
+1534	Markhors, California condors and western barred bandicoots live here.
+1535	If you search hard, you can meet a markhor.
+1536	California condors sometimes show themselves if you wait patiently instead of searching all over.
+1537	If you're lucky, you can meet a western barred bandicoot. Try searching all sorts of places.
+1538	RDA found: Yellow-eyed Penguin|Seen on 3F.
+1539	RDA found: Giant Armadillo|Seen near the "rock." Should I bring the "Calling Whistle"?
+1540	"RDA Map: Forest of Truth"|{X 32}"RDA Map: Tranquil Sea of Trees"|{X 32}Read another book
+1541	"RDA Map: Singing Wind Plains"|{X 32}Read another book|{X 32}Stop reading
+1542	You might meet an Aldabra giant tortoise if you carry a "Calling Whistle."
+1543	Chinese alligators and giant salamanders live here.
+1544	Markhors and California condors sometimes show themselves if you wait patiently instead of searching all over.
+1545	"RDA Map: Forest of Truth"
+1546	Read it?|{X 32}Yes|{X 32}No
+1547	Rows of specialist books.
+1548	A plant with healthy leaves. It's full of life.
+1549	"Eek!"
+1550	"Ichigo!"
+1551	"Hyaah!"
+1552	"Bully! Time for your punishment!"
+1553	"This is the dining room. Mr. Akasaka made us a cherry pie a little while ago and we all ate it. It was soooo good, nya~
+1554	Ahh, just thinking about it... ♥"
+1555	'Lettuce? What's she doing?'
+1556	"Oh, Ichigo."
+1557	"What are you doing?"
+1558	"Um, cleaning up after the tea we had earlier..."
+1559	"Oh, I see. Then I'll help too."

@@ -6,7 +6,7 @@ here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
 repo = sys.argv[1]
 src = open(os.path.join(repo, 'runtime', 'game', 'font.cpp'), encoding='utf-8').read()
 W = {}
-for m in re.finditer(r"\{ '(\?.)', \d+, \{ \"([.#]+)\"", src):
+for m in re.finditer(r"\{ '(\\?.)', \d+, \{ \"([.#]+)\"", src):
     ch = m.group(1)[-1]; W[ch] = len(m.group(2))
 W[' '] = 2
 def adv(c):

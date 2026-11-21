@@ -1,0 +1,100 @@
+1080	Oriental Turtle Dove
+1081	Body length about 30-35 cm. Lives all across Asia. It isn't the pigeon you see flocking at shrines and parks (that's the rock dove). It's a stylish bird with a grape-colored body, a scaly-patterned back and what looks like a scarf around its neck. In Japan it's usually called the mountain dove.
+1082	House Centipede
+1083	Body length 2-3 cm. Lives from Honshu southward, in stone walls and lumber near houses and under fallen leaves in the woods. It's a "good guy" that eats household pests, but people hate it because it looks "gross."
+1084	Emperor Penguin
+1085	Body length 120 cm, weight 25-45 kg. Lives in Antarctica. The biggest of the penguins, and famous from a chewing gum commercial. It doesn't build a nest; the male keeps the egg warm on top of his feet. If the egg is exposed to the cold for even a moment it dies, so even in a storm he can only stand and endure. The male eats nothing while warming the egg, and by the time it hatches he's lost 45% of his weight.
+1086	Asian Small-clawed Otter
+1087	Lives along rivers and coasts in Southeast Asia, India and southern China. Its tiny round claws are adorable, and that's where the name comes from. On land it bounces around with its rear end up high, but in the water it uses its tail to swim with real style. Its thick fur repels water and dries in no time.
+1088	Striped Skunk
+1089	About 40 cm from head to tail, about the size of a cat, with fluffy fur. Lives from Canada to central California. The male is black all over, with two beautiful thick white stripes running from the back of the head down both sides of the back. The female is a bit smaller and brownish. Its weapon is a "yellow liquid with an incredible smell" sprayed from its rear - not a fart. They say it smells hundreds of times worse than eggs, meat and fish mixed together and left to rot for days. Even bathing every day, it takes a week to wash off, and once it gets on your clothes, no amount of washing will help - you just have to throw them out. Best not to bother one.
+1090	Raccoon Dog
+1091	Body length about 70 cm. In Japan it lives in low mountains all over the country. It's found only in East Asia, and the black fur on its back forms a cross, so it's also called the "cross mujina." It lives in rock dens, eats anything, and often climbs trees. Its fur is used for warm clothing and its hair makes fine brushes, but it doesn't taste very good. It's easily confused with the badger, but the raccoon dog is a member of the dog family, while the badger belongs to the weasel family.
+1092	Eastern Gray Squirrel
+1093	Body length 43-50 cm, tail 21-24 cm, weight about 400-710 g. Lives in the eastern half of the United States. You'll often see it in the morning and evening, flicking its tail and chattering "chik-chik!" It strips the bark off sycamores, beeches, oaks and other trees and leaves them in tatters, so it's become something of a problem.
+1094	Nile Crocodile
+1095	About 6 m from head to tail. Lives in Africa. It slips into the water as soon as you get close, but it has a fierce temper and is a dangerous crocodile that sometimes attacks people. There's a bird called the Egyptian plover that's said to clean its teeth, but as nature is destroyed their numbers are falling, and you'll almost never see that sight now.
+1096	Japanese Hare
+1097	Body length about 45-60 cm. Lives on Honshu, Shikoku and Kyushu. In winter it turns white except for the black tips of its ears.
+1098	Jungle Crow
+1099	Body length about 55-60 cm. Lives widely from Japan through East and South Asia. Its feathers are black with a blue-green sheen, and its wings gleam purple. It has a thick beak and eats anything.
+1100	Prairie Dog
+1101	Body length 29-32 cm, tail 6-7 cm, weight 900-1,300 g. Lives in families in burrows under the grasslands of North America. A lookout stands up in front of the burrow, and when danger approaches it warns the others with a dog-like bark. True to its name, it lives on the prairie, but it's not a dog - it's a member of the squirrel family. Wild prairie dogs live about 2-4 years, pets about 7-8, and in zoos about 6-12.
+1102	Moose
+1103	Body length 2.4-2.9 m, 1.5-1.9 m from toe to shoulder, weight about 500-800 kg. Lives in cold northern places such as Scandinavia, Russia and North America. Called the elk in Europe and the moose in America, it's bigger than an ordinary horse and the largest of the deer family. Males have magnificent flat antlers shaped like open palms.
+1104	Arctic Fox
+1105	Body length 46-68 cm, tail 26-43 cm, weight about 2.5-9 kg. Lives on tundra and coasts from northern Eurasia and northeastern North America to Greenland. Its ears are small and round. There are two types: the blue fox, with bluish dark-brown fur all year, and the white fox, which is pure white in winter and grayish brown in summer.
+1106	Polar Bear
+1107	A huge bear whose body can reach 2.2 m long. Lives around the Arctic. Its neck is longer than other bears', and apart from its black nose and claws it's creamy white all over. It lives alone, is a great swimmer, and eats seals and fish, and seaweed too.
+1108	Japanese Red Fox
+1109	Body length 62-73.5 cm, tail 34-39 cm, weight about 3-7 kg. Lives on Honshu, Shikoku, Kyushu and nearby. It's the red fox outside Hokkaido, and it sometimes raids chickens. The one in Hokkaido is the Ezo red fox.
+1110	Japanese Dwarf Flying Squirrel
+1111	Body length about 15-20 cm. Lives in mountain forests from Siberia to Japan, gliding from tree to tree (about 8 m at a time) and eating insects and nuts. People used to lump it together with the giant flying squirrel, but it's smaller, and its tail is long and flattened.
+1112	Eurasian Wild Boar
+1113	Lives in the mountains of North Africa and of Honshu, Shikoku and Kyushu in Japan. The ancestor of the pig. It has a fierce temper, and when angry its back bristles stand on end. The young have stripes down their bodies and are called "uribo." It's tasty, has long been called "mountain whale," and is eaten in dishes like boar hot pot.
+1134	"Yaaay! We made it to the nature park~!"
+1135	"Hee hee. So this is where we'll spend six days."
+1136	"It's the great outdoors!"
+1137	"Hey. Have fun all you want, but don't do anything reckless, civilian."
+1138	"Hmph."
+1139	"Now, now. We've been lucky enough to try the park before it even opens. Let's enjoy ourselves. Right, Ichigo?"
+1140	"Oh, yes. You're right."
+1141	"Hee hee. Well then, shall we head over to the cottage?"
+1142	"Let's. Shall we go, Onee-sama?"
+1143	"...Sure."
+1144	"Pudding's gonna get there first! The early bird wins!"
+1145	"...Pudding, do you think she knows where the cottage is?"
+1146	"I don't think she does..."
+1147	"Honestly."
+1148	"You can still catch her."
+1149	"Geez. Fine, fine."
+1150	"Well then, shall we?"
+1151	"Let's run, Lettuce!"
+1152	"Oh - okay!"
+1153	"I'm Ichigo Momomiya! Just your ordinary, super-energetic junior high student!"
+1154	"...Or I was, anyway."
+1155	"Out of nowhere, I got fused with the genes of an Iriomote wildcat, and now I have to fight monsters called Chimera Animas.
+1156	So now I'm sleepy no matter how much I sleep, I catch myself carrying fish around in my mouth, and when my heart races I turn into a cat..."
+1157	"And it's all Ryou's fault! He calls me a bio-weapon, he tells a girl she's heavier than she looks,
+1158	he works me to the bone at the cafe... Honestly, that Ryou..."
+1159	"But this time, I guess I owe him one."
+1160	"This island was made to protect wild animals and let people get close to them, and we get to try it before it opens to the public!"
+1161	"Apparently there are tons of Red Data Animals - RDA for short - on this island, too."
+1162	"It's not like a normal zoo. The animals live in conditions close to the wild, and you can watch them,
+1163	and even play with animals that aren't RDA. Doesn't that sound like fun?"
+1164	"Ryou put money into the plan to build this island, so he brought us along as a special treat."
+1165	"Everyone from Cafe Mew Mew who came along can transform just like me, but, how do I put it...
+1166	everyone's kind of... "unique," so I'm a little worried about what'll happen this time.
+1167	But being with everyone is so much fun. I'm sure we'll make great memories!"
+1168	"...And that's how our vacation got started."
+1169	"It's a shame Aoyama couldn't come, but since we're here, I'm gonna have as much fun as I can!"
+1170	"Heh heh heh... Fancy meeting you in a place like this."
+1171	"I knew it. We're meant to be, kitten ♥ This is gonna be fun... heh heh."
+1172	See the Mew Mew member introductions?|{X 16}"Sure!"|{X 16}"Not now."
+1173	"This is the terrace. It's so nice and warm~"
+1174	"Okay, that's enough looking around. Maybe I'll go chat with everyone."
+1175	"I could go outside from here... but I'm supposed to stay in the cottage until Ryou and the others get back."
+1176	"Oh, Big Sis Ichigo! Perfect timing! Come explore with Pudding!"
+1177	"Explore? We're supposed to be watching the place, you know. If we don't, they might take away our dinner."
+1178	"Uuu~ Okay. What a shame. Big Sis Ichigo saved Pudding's life. Thank you!"
+1179	"You're exaggerating~ But no going outside, okay?"
+1180	"Roger that!"
+1181	"Pudding's fine. Pudding will hang in there. Thanks for worrying!"
+1182	"Heh heh heh..."
+1183	"Now then, what shall I do with you... Heh heh heh heh..."
+1184	Save your game?|{X 24}"Sure!"|{X 24}"Maybe later."
+1185	You slept soundly. Everyone's Stamina is fully restored!
+1186	A Chimera Anima showed up, Pudding went missing, and Ichigo met a girl named Ringo
+1187	and her friend, Yuki the penguin...
+1188	After an eventful first day of the trip, Ichigo greeted a refreshing morning, determined that today she'd "have all the fun she wants!"
+1189	But alas...
+1190	"Yaaawn..."
+1191	"Hm?"
+1192	(Huh? They look so serious... What are they talking about?)
+1193	"...Right. It was in R-2000's records, too?"
+1194	"Yes. It's too early to say for sure, but the penguin Ichigo met last night may be the RDA we're after."
+1195	(After? What on earth are they talking about...?)
+1196	(No, no, Ichigo. Eavesdropping is wrong...)
+1197	"Yeah. It's still a chick, but it's definitely a Humboldt penguin. Now we just have to figure out how to get those girls to do it."
+1198	"Why not just ask them normally?"
+1199	"Where's the fun in that?"

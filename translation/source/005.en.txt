@@ -1,0 +1,120 @@
+600	Feels refreshed and can move again!
+601	Poisoned it!
+602	Zapped and can't move!
+603	It doesn't seem to have any effect...
+604	Your usual clothes.
+605	Explorer outfits. Everyone matches!
+606	A yukata. Perfect for a Japanese summer.
+607	Retro clothes.
+608	A princess dress. Ichigo only.
+609	A cat cosplay. Ichigo only.
+610	Outfits for the Photo Shoot. Made of sturdy fabric. A set for all six.
+611	Outfits for the Photo Shoot. Perfect for a Japanese summer. A set for all six.
+612	Cat Punch
+613	Cat-Cat Punch!
+614	Cat Kick
+615	Cat-Cat Kick!
+616	Birdie Step
+617	Birdie Dance
+618	Porpoise Attack
+619	Porpoise Attack EX
+620	Ookie Scratch!
+621	Ookie Claw!
+622	ZaCross Cutter
+623	ZaCross Blade
+624	Bonk Bonk Bonk
+625	Bonk Bonk BONK!!
+626	Ribbon Strawberry Check
+627	Ribbon Mint Echo
+628	Ribbon Lettuce Rush
+629	Ribbon Pudding Ring Inferno
+630	Ribbon ZaCross Pure
+631	Ribbon Apple Pop
+632	Ribbon Apple Power
+633	Double Attack (Ichigo & Mint)
+634	Double Attack (Ichigo & Lettuce)
+635	Double Attack (Ichigo & Pudding)
+636	Double Attack (Ichigo & Zakuro)
+637	Double Attack (Ichigo & Ringo)
+638	Double Attack (Mint & Zakuro)
+639	Double Attack (Mint & Ringo)
+640	Double Attack (Lettuce & Pudding)
+641	Double Attack (Lettuce & Ringo)
+642	Double Attack (Pudding & Mint)
+643	Double Attack (Pudding & Zakuro)
+644	Double Attack (Zakuro & Ringo)
+645	Double Attack (Zakuro & Lettuce)
+646	Double Attack (Mint & Lettuce)
+647	Double Attack (Pudding & Ringo)
+648	Ribbon Trinity Prelude
+649	Ribbon Trinity Sonata
+650	Ribbon Trinity Concerto
+651	Ribbon Trinity Serenade
+652	Ribbon Trinity March
+653	Ribbon Trinity Rondo
+654	Ribbon Trinity Requiem
+655	Ribbon Trinity Symphony
+656	Ribbon Trinity Rhapsody
+657	Ribbon Trinity Nocturne
+658	Ribbon Strawberry Excellent
+659	Ribbon Strawberry Check Healing
+660	Ribbon Imperial Prayer
+661	Cat Uppercut!
+662	Super Cat Uppercut!
+663	Service Attack!
+664	Super Service Attack!
+665	Rolling Spike
+666	Hyper Rolling Spike!
+667	Lettuce Special
+668	Lettuce Special EX
+669	Pudding Moon Kick!
+670	Super-Duper Pudding Moon Kick!
+671	Illusion Sonic
+672	Illusion Sonic II
+673	Ringo's Do-Re-Mi ♪
+674	Ringo's So-La-Ti-Do ♪
+675	Ribbon Strawberry Surprise!
+676	Dummy
+677	Ryou Shirogane
+678	Ryou Shirogane|The one who turned Ichigo and the others into Mew Mews in the first place, and the owner of Cafe Mew Mew. He calls himself "just a rich high schooler," yet he owns a luxury cruise ship and walks right into TOKIO Dome without a ticket. He's still a man of many mysteries.
+679	Keiichiro Akasaka
+680	Keiichiro Akasaka|A gentle, easygoing young man. Most days he runs the kitchen at Cafe Mew Mew, but he's actually a leading researcher of cryptids (UMA). Pretty amazing!
+681	His real name is R-2000. Ichigo named him Masha after Aoyama's first name, Masaya. He used to be Ryou's pet robot, until Ryou gave him to Ichigo himself. His main functions are "alien collection" and "Mew Aqua detection." He's waterproof and has all sorts of other handy features, too.
+682	Mashio Akai
+683	Mashio Akai|An original character for this game. Ringo's big brother, and one of the rangers who guide visitors around the island and rescue people in emergencies. He looks so much like Aoyama that Ichigo mixed them up, but they aren't related at all. He's quiet and seemed a little scary at first, but he's really a kind young man who cares deeply for his little sister.
+684	Gateau du Roi
+685	An original character for this game - the so-called "final boss." A handsome middle-aged gentleman with the air of some aristocrat. He always strove to act with elegance, chose to face Ichigo and her friends head-on, and lost.
+686	One of the aliens trying to take the Earth for themselves. He made his debut by suddenly kissing Ichigo, and has popped up in front of her at every chance since. One moment he's calling her "my honey" and wearing his heart on his sleeve; the next he's saying "I'm bored of you now. Mind dying already?" or "You're getting in the way of my loyalty." What he really feels is complicated.
+687	A gorgeous young man with golden hair, blue clothes and blue eyes. Ridiculously strong, he appears whenever Ichigo is in trouble. A total mystery. And who he really is...
+688	Aoyama
+689	A boy from the manga and the anime. Brilliant, good-looking, great at every sport and with a wonderful smile, he's the most popular boy in school. A nice guy who loves nature so much he cleans up the river on his own, and who's a little bit of an airhead. After a lot of ups and downs, he and Ichigo confessed their feelings and are now officially boyfriend and girlfriend.
+690	Afternoon Tea
+691	Mint's daily ritual. Apparently she "hasn't missed a single day since early childhood." That goes for work, too - she always does things at her own pace, with perfect grace.
+692	Ani-Ani-Animal!!
+693	The TV show being filmed at the station Ichigo and the others snuck into to save Zakuro from Kish. It's an animal variety show that airs at 8 PM on Bunkyo TV, and one of its selling points is casting idols who are popular with young people. Ichigo and friends got mistaken for guest stars and ended up on the show - and by sheer convenie... er, fate, Zakuro was the guest that day, making this the memorable place where she came to join the team. The animals they thought were props were real. Nacchan the cheetah was in a bad mood and frightening the stars, but that was a sign she was about to become a Chimera Anima; she's really a sweet, gentle girl. Afterward, Ichigo and the others transformed and drove Kish off, all on live TV nationwide, making a grand major debut.
+694	Annin
+695	Pudding's monkey friend. It seems he just tagged along from the monkey mountain where Pudding reappeared in Volume 1, but the truth is shrouded in mystery.
+696	Mia Ikumi
+697	The comic artist who serves as art director for Tokyo Mew Mew and handles the item and character designs. She loves caramel popcorn and shares her homemade nikujaga with the neighbors. An active, warm-hearted person.
+698	Ichigo's Charm
+699	A kitty charm Ichigo made for Aoyama's kendo tournament. She thought her secret had been found out and kept putting off giving it to him, but she managed to hand it over before the final match. We don't know how the final turned out, but he surely won.
+700	Ichigo's Choker
+701	The choker Ichigo wore on her date with Aoyama at the zoo. She lost it fighting Kish when he suddenly appeared, but Aoyama gave her a new one with a bell on it.
+702	Genes
+703	Genes|The factors that decide inherited traits - the reason children look like their moms and dads. By the way, Ichigo and her friends have these genes in them:|Ichigo: Iriomote Wildcat|Mint: Blue Lorikeet|Lettuce: Finless Porpoise|Pudding: Golden Lion Tamarin|Zakuro: Gray Wolf
+704	Inohara Park
+705	Inohara Park|A strange park where the cherry trees are in full bloom in the middle of summer. It was Kish's doing: he turned the cherry pollen toxic to pollute the air. It's also the memorable place where Ribbon Strawberry Check Healing was used in battle for the very first time.
+706	Healing Grove|They say just walking through this forest calms your heart. Birdsong and the rustle of leaves in the wind sound like a single piece of music. It connects to the Singing Wind Plains.
+707	Irie Productions
+708	Irie Productions|The talent agency Zakuro Fujiwara belongs to. Ichigo and the others came here to audition so they could find out whether Zakuro was one of them. Since a foreign agent was sitting in, the audition seems to have been a pretty big project with its eyes on the world. By the way, the agent's name was Mr. McGregor.
+709	A wildcat that lives on Iriomote Island. It's said to be one of the most primitive (least changed) members of the cat family. The Iriomote wildcat is the animal whose genes were put into our heroine, Ichigo Momomiya.
+710	Singing Wind Plains|The plains got their name because the happy voices of the animals ride the wind and sound like singing. They connect to the Tranquil Sea of Trees, the Mystic Spring, the Healing Grove and the Lovely Flower Field.
+711	Lovely Flower Field|A field full of beautiful flowers. All the different scents help you relax. It connects to the Singing Wind Plains.
+712	Aliens
+713	An ancient branch of humanity - though apparently not our ancestors. They faced extinction after a great cataclysm struck the Earth 300 million years ago, and had no choice but to flee to another planet. When they came back and found humans polluting the Earth, they decided to make us pay by polluting the environment and wiping us out, and then, it seems, to take the Earth back for themselves.
+714	Okumura Univ. Junior High
+715	Okumura University Junior High|The school Lettuce Midorikawa attends. Even Mint remembered it, so it must be quite the prestigious girls' school. Maybe the education is a little too rigid - the girls who hung around Lettuce were rough, irritable and clearly very stressed. Let's hope they don't let a moment's feelings get the better of them and drop out.
+716	Rice Balls
+717	The one dish Ichigo is good at (?). They must taste great, since they got Ryou to say "Hey, these are good." They're beautifully shaped, and the salt is probably just right. The little octopus sausages on the side seem to count as one of her specialties, too. Maybe the greasy side dish is a trick to keep the simple flavor from getting boring? The idea that rice balls go with pickled radish might already be out of date...
+718	Ohineri
+719	Money wrapped and twisted up in paper. It was originally an offering to gods and Buddhas, but it came to be used as a token of thanks for the performances of entertainers and actors too. Ohineri for Pudding seems to be a fixed 1,000 yen.

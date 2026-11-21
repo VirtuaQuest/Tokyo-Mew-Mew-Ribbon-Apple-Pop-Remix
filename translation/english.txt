@@ -139,7 +139,7 @@ Ribbon Lettuce Rush!
 Ribbon Pudding Ring Inferno!
 
 @0c51f5808d37aff9
-Ribbon Zakuro Pure!
+Ribbon ZaCross Pure!
 
 @cc4b0bbfee2ceabf
 Ribbon Apple Pop!
@@ -874,7 +874,7 @@ learned
 
 @3c148373d804c56e
 Ichigo Momomiya
-Minto Aizawa
+Mint Aizawa
 Lettuce Midorikawa
 Pudding Fong
 Zakuro Fujiwara
@@ -888,7 +888,7 @@ Couldn't get away!
 
 @2da41af465603e59
 Ichigo Momomiya
-Minto Aizawa
+Mint Aizawa
 Lettuce Midorikawa
 Pudding Fong
 Zakuro Fujiwara
@@ -910,7 +910,7 @@ Everyone's Stamina was restored!
 Ichigo Momomiya
 
 @c35082648700a34e
-Minto Aizawa
+Mint Aizawa
 
 @4c9e0db005cee81a
 Lettuce Midorikawa
@@ -1259,7 +1259,7 @@ A mysterious cave that Mashio found.
 Mountain Path. The road leading up the mountain.
 
 @dc4d95ded88cbc09
-View the profiles of Ichigo, Minto, Lettuce, Pudding, Zakuro and Ringo.
+View the profiles of Ichigo, Mint, Lettuce, Pudding, Zakuro and Ringo.
 
 @29aa51465c527480
 Read about the characters in the game other than Ichigo and friends.
@@ -1343,7 +1343,7 @@ Courage That Never Gives Up
 Gateau's Theme
 
 @33569becf585b471
-Kisshu's Trap
+Kish's Trap
 
 @99521a7bab183972
 Battle
@@ -1355,7 +1355,7 @@ A Strong Foe Appears
 The Angry Apostle
 
 @658e88c380c68f0d
-Battle with Kisshu
+Battle with Kish
 
 @7edeb75cd6afa9b3
 Last Battle
@@ -1522,7 +1522,7 @@ In development
 Ichigo
 
 @94dd4f7ae63dd7b3
-Minto
+Mint
 
 @705bfe4c9b5a60a8
 Lettuce
@@ -1552,7 +1552,7 @@ Mashio
 Gateau
 
 @bc8134923ec412ee
-Kisshu
+Kish
 
 @4012b08ed43b4d59
 Blue Knight
@@ -1582,10 +1582,10 @@ Yuki
 ???
 
 @9365f96855684ab6
-Ichigo, Minto, Ringo
+Ichigo, Mint, Ringo
 
 @6442ef69f3f50b92
-Ichigo, Minto, Lettuce
+Ichigo, Mint, Lettuce
 
 @595bec52e7673677
 Ichigo, Lettuce, Pudding
@@ -1594,7 +1594,7 @@ Ichigo, Lettuce, Pudding
 Ichigo, Lettuce, Zakuro
 
 @76dc9c9f36d38728
-Ichigo, Pudding, Minto
+Ichigo, Pudding, Mint
 
 @0811b26333ba38d5
 Ichigo, Pudding, Zakuro
@@ -1603,7 +1603,7 @@ Ichigo, Pudding, Zakuro
 Ichigo, Zakuro, Ringo
 
 @669f7bde95bf9d5c
-Ichigo, Zakuro, Minto
+Ichigo, Zakuro, Mint
 
 @0965dda5d19f7f2b
 Ichigo, Ringo, Pudding
@@ -1612,7 +1612,7 @@ Ichigo, Ringo, Pudding
 Ichigo, Ringo, Lettuce
 
 @40ed6b792e916dc7
-Ichigo, Minto
+Ichigo, Mint
 
 @dcfe70c21f1e697c
 Ichigo, Lettuce
@@ -1627,10 +1627,10 @@ Ichigo, Zakuro
 Ichigo, Ringo
 
 @d96291c19f019560
-Minto, Zakuro
+Mint, Zakuro
 
 @50bd34bdd20c3a32
-Minto, Ringo
+Mint, Ringo
 
 @9117e74bc79d8bd3
 Lettuce, Pudding
@@ -1639,7 +1639,7 @@ Lettuce, Pudding
 Lettuce, Ringo
 
 @85e896d5f28c6ba4
-Pudding, Minto
+Pudding, Mint
 
 @45a9265a320f5b91
 Pudding, Zakuro
@@ -1651,7 +1651,7 @@ Zakuro, Ringo
 Zakuro, Lettuce
 
 @181dd9eb05040a6e
-Minto, Lettuce
+Mint, Lettuce
 
 @85eba5704888c91b
 Pudding, Ringo
@@ -2102,10 +2102,10 @@ Ookie Scratch!
 Ookie Claw!
 
 @dd39eb78192ad7d4
-Zakuross Cutter
+ZaCross Cutter
 
 @205a1451f82b5858
-Zakuross Blade
+ZaCross Blade
 
 @a6464d427f094278
 Bonk Bonk Bonk
@@ -2126,7 +2126,7 @@ Ribbon Lettuce Rush
 Ribbon Pudding Ring Inferno
 
 @27d5310f018bfc56
-Ribbon Zakuross Pure
+Ribbon ZaCross Pure
 
 @79876e59aa991264
 Ribbon Apple Pop
@@ -2312,13 +2312,13 @@ A boy from the manga and the anime. Brilliant, good-looking, great at every spor
 Afternoon Tea
 
 @134fd97e547982bb
-Minto's daily ritual. Apparently she "hasn't missed a single day since early childhood." That goes for work, too - she always does things at her own pace, with perfect grace.
+Mint's daily ritual. Apparently she "hasn't missed a single day since early childhood." That goes for work, too - she always does things at her own pace, with perfect grace.
 
 @31e262e2a4ce4a62
 Ani-Ani-Animal!!
 
 @a5dc9a8cf77d84da
-The TV show being filmed at the station Ichigo and the others snuck into to save Zakuro from Kisshu. It's an animal variety show that airs at 8 PM on Bunkyo TV, and one of its selling points is casting idols who are popular with young people. Ichigo and friends got mistaken for guest stars and ended up on the show - and by sheer convenie... er, fate, Zakuro was the guest that day, making this the memorable place where she came to join the team. The animals they thought were props were real. Nacchan the cheetah was in a bad mood and frightening the stars, but that was a sign she was about to become a Chimera Anima; she's really a sweet, gentle girl. Afterward, Ichigo and the others transformed and drove Kisshu off, all on live TV nationwide, making a grand major debut.
+The TV show being filmed at the station Ichigo and the others snuck into to save Zakuro from Kish. It's an animal variety show that airs at 8 PM on Bunkyo TV, and one of its selling points is casting idols who are popular with young people. Ichigo and friends got mistaken for guest stars and ended up on the show - and by sheer convenie... er, fate, Zakuro was the guest that day, making this the memorable place where she came to join the team. The animals they thought were props were real. Nacchan the cheetah was in a bad mood and frightening the stars, but that was a sign she was about to become a Chimera Anima; she's really a sweet, gentle girl. Afterward, Ichigo and the others transformed and drove Kish off, all on live TV nationwide, making a grand major debut.
 
 @b7e089d38cf460b8
 Annin
@@ -2342,7 +2342,7 @@ A kitty charm Ichigo made for Aoyama's kendo tournament. She thought her secret 
 Ichigo's Choker
 
 @8e355889e6efd6be
-The choker Ichigo wore on her date with Aoyama at the zoo. She lost it fighting Kisshu when he suddenly appeared, but Aoyama gave her a new one with a bell on it.
+The choker Ichigo wore on her date with Aoyama at the zoo. She lost it fighting Kish when he suddenly appeared, but Aoyama gave her a new one with a bell on it.
 
 @dd43be93a7b9334a
 Genes
@@ -2351,7 +2351,7 @@ Genes
 Genes
 The factors that decide inherited traits - the reason children look like their moms and dads. By the way, Ichigo and her friends have these genes in them:
 Ichigo: Iriomote Wildcat
-Minto: Blue Lorikeet
+Mint: Blue Lorikeet
 Lettuce: Finless Porpoise
 Pudding: Golden Lion Tamarin
 Zakuro: Gray Wolf
@@ -2361,7 +2361,7 @@ Inohara Park
 
 @ec7873ac7293f251
 Inohara Park
-A strange park where the cherry trees are in full bloom in the middle of summer. It was Kisshu's doing: he turned the cherry pollen toxic to pollute the air. It's also the memorable place where Ribbon Strawberry Check Healing was used in battle for the very first time.
+A strange park where the cherry trees are in full bloom in the middle of summer. It was Kish's doing: he turned the cherry pollen toxic to pollute the air. It's also the memorable place where Ribbon Strawberry Check Healing was used in battle for the very first time.
 
 @5d32ebd96f44e9f9
 Healing Grove
@@ -2396,7 +2396,7 @@ Okumura Univ. Junior High
 
 @12d371a88e8bc2a0
 Okumura University Junior High
-The school Lettuce Midorikawa attends. Even Minto remembered it, so it must be quite the prestigious girls' school. Maybe the education is a little too rigid - the girls who hung around Lettuce were rough, irritable and clearly very stressed. Let's hope they don't let a moment's feelings get the better of them and drop out.
+The school Lettuce Midorikawa attends. Even Mint remembered it, so it must be quite the prestigious girls' school. Maybe the education is a little too rigid - the girls who hung around Lettuce were rough, irritable and clearly very stressed. Let's hope they don't let a moment's feelings get the better of them and drop out.
 
 @7816dc8026665b55
 Rice Balls
@@ -2420,7 +2420,7 @@ A cafe straight out of a fairy tale, standing in the courtyard of a museum and p
 The Rich Kids' Network
 
 @b12cd4f159021691
-Ryou used it to get tickets to Minto's ballet recital. Since there was no other way to get them, her recital must have been quite the hot ticket.
+Ryou used it to get tickets to Mint's ballet recital. Since there was no other way to get them, her recital must have been quite the hot ticket.
 
 @5da3941b1ba3daf5
 Short for "Conservation of Nature Park Japan," the place where the game is set. It's the Japanese branch of a nature conservation park built as an international project. It was created to breed, study and protect endangered animals, and lets many of them live in conditions close to the wild. It's also a theme park where ordinary visitors can see the animals. More are planned around the world, and this is the very first one. Ryou took part as one of its investors.
@@ -2438,13 +2438,13 @@ Cast
 The characters in this game and the voice actors who brought them to life.
 
 Ichigo Momomiya (Saki Nakajima)
-Minto Aizawa (Yumi Kakazu)
+Mint Aizawa (Yumi Kakazu)
 Lettuce Midorikawa (Kumi Sakuma)
 Pudding Fong (Hisayo Mochizuki)
 Zakuro Fujiwara (Junko Noda)
 Ryou Shirogane (Kouichi Toochika)
 Keiichiro Akasaka (Hikaru Midorikawa)
-Kisshu (Daisuke Sakaguchi)
+Kish (Daisuke Sakaguchi)
 Blue Knight (Megumi Ogata)
 Masha (Junko Noda)
 Ringo Akai (Taeko Kawata)
@@ -2459,7 +2459,7 @@ Short for Chemical Oxygen Demand, a standard measure of how dirty river water is
 Koudan Newspaper
 
 @cdb894880984b76d
-Probably the number one newspaper (the most widely read) in the world of Tokyo Mew Mew. It even printed a close-up of Ichigo's face as Mew Ichigo, and a picture of Kisshu.
+Probably the number one newspaper (the most widely read) in the world of Tokyo Mew Mew. It even printed a close-up of Ichigo's face as Mew Ichigo, and a picture of Kish.
 
 @8e27d1c36dd56825
 A monkey that lives only in Rio de Janeiro state in Brazil. It's also called a symbol of rainforest conservation. The golden lion tamarin is the animal whose genes were put into Pudding Fong.
@@ -2475,7 +2475,7 @@ Kongen
 An original enemy for this game, created by Gateau. Everyone thought it was a monster that spawns Parapara, but it's actually a nasty thing that sucks the nutrients out of the clean water and plants around it, fouling the soil, water and trees. By the way, its name means "the root of it all."
 
 @a693ab034e0156cc
-Zakuross Whip
+ZaCross Whip
 
 @105e6e657cc133b9
 The weapon Zakuro Fujiwara uses as Mew Zakuro. Something like light turns into a whip that can tangle up enemies. Looks like it would really hurt if it hit you.
@@ -2485,7 +2485,7 @@ SunSun Aquarium
 
 @e705d272268346ce
 SunSun Aquarium
-The aquarium Ichigo and Aoyama came to on a date once they were finally a couple. Aoyama wanted to bring Ichigo to one of his favorite places - so lovey-dovey. Kisshu ruined the date, but they confirmed how they felt about each other, and it ended up making their bond even stronger. It's also where the Blue Knight first appeared.
+The aquarium Ichigo and Aoyama came to on a date once they were finally a couple. Aoyama wanted to bring Ichigo to one of his favorite places - so lovey-dovey. Kish ruined the date, but they confirmed how they felt about each other, and it ended up making their bond even stronger. It's also where the Blue Knight first appeared.
 
 @3765b8007e6b681c
 Mountain Path
@@ -2496,7 +2496,7 @@ Shinobazu Zoo
 
 @afb7cbbd2af93f85
 Shinobazu Zoo
-Where Ichigo asked Aoyama out on a date, and where Kisshu first appeared in front of Ichigo and the others. It's also where Pudding joined the team, and where Aoyama switched from calling her "Momomiya" to "Ichigo." A spot where lots of important things happened in the story.
+Where Ichigo asked Aoyama out on a date, and where Kish first appeared in front of Ichigo and the others. It's also where Pudding joined the team, and where Aoyama switched from calling her "Momomiya" to "Ichigo." A spot where lots of important things happened in the story.
 
 @a32c3db04dbef0e5
 Ryou's Seasickness Medicine
@@ -2516,7 +2516,7 @@ A spring that wells up with cold, delicious water. It's also a hidden gem where 
 Super LIVE
 
 @2aecca2926942d69
-A concert by e-Jump, Ichigo's favorite band. Aoyama got tickets and invited Ichigo, but she was held up fighting Kisshu and the others, missed their meeting and couldn't go. But! Aoyama confessed to her, Ichigo told him how she felt too, and that's how they happily became boyfriend and girlfriend. The tickets were for row 7 on the ground floor - pretty good seats - but Ichigo got a far more precious present instead.
+A concert by e-Jump, Ichigo's favorite band. Aoyama got tickets and invited Ichigo, but she was held up fighting Kish and the others, missed their meeting and couldn't go. But! Aoyama confessed to her, Ichigo told him how she felt too, and that's how they happily became boyfriend and girlfriend. The tickets were for row 7 on the ground floor - pretty good seats - but Ichigo got a far more precious present instead.
 
 @c399ec871bac4c06
 Strawberry Bell
@@ -2553,19 +2553,19 @@ Who's-Best Contest
 The "Which Mew Mew Is Best?" Contest. A feature in Nakayoshi magazine where readers vote on a theme. The memorable first round was "Who would you most like to go shopping with?" and the results were:
 1st: Zakuro
 2nd: Pudding
-3rd: Minto
+3rd: Mint
 
 @ae684944e78350c0
 Deep Blue
 
 @8d888885cb340d95
-The boss of Kisshu and the other aliens. A being wrapped in mystery; what powers he has and what he's thinking are unknown.
+The boss of Kish and the other aliens. A being wrapped in mystery; what powers he has and what he's thinking are unknown.
 
 @eb70d82efd771e83
 Tokyo Gondwana Renaissance
 
 @703136a70df50464
-The plan Kisshu started to take the Earth back for his people. It seems they want to make the environment humans have damaged even worse, reset everything, and bring back an Earth like the ancient one. By the way, Gondwana is the gigantic supercontinent thought to have existed in the Southern Hemisphere back in the age of dinosaurs, made of what's now India, Africa, South America, Antarctica, Australia and more.
+The plan Kish started to take the Earth back for his people. It seems they want to make the environment humans have damaged even worse, reset everything, and bring back an Earth like the ancient one. By the way, Gondwana is the gigantic supercontinent thought to have existed in the Southern Hemisphere back in the age of dinosaurs, made of what's now India, Africa, South America, Antarctica, Australia and more.
 
 @fcbb4344fa743316
 Tokyo Mew Mew
@@ -2586,7 +2586,7 @@ Going Cat
 When your heart is under strain from nerves or anger, your wild instincts wake up and you turn into an animal. For Ichigo it was just ears and a tail at first, but as she grew through her battles, she started turning into a real cat. They say if you stay an animal too long, you can't change back. For some reason, a kiss (from a boy or a girl) turns you back.
 
 @1a65076c6b037eee
-A member of the familiar parrot family. As the Japanese name says, its white throat is its trademark. The blue lorikeet is the animal whose genes were put into Minto Aizawa.
+A member of the familiar parrot family. As the Japanese name says, its white throat is its trademark. The blue lorikeet is the animal whose genes were put into Mint Aizawa.
 
 @48a0658550be7039
 Version Up
@@ -2598,7 +2598,7 @@ In the manga, it's when Ichigo's Strawberry Bell resonates with the other four g
 Hybrid Anima
 
 @7de0f094870a29a8
-Animas that Kisshu and the others created through repeated genetic engineering. They include the Dust Wyvern, born from the "cocoon" made on top of Tokyo Tower as the first stage of the TOKYO Gondwana Renaissance plan.
+Animas that Kish and the others created through repeated genetic engineering. They include the Dust Wyvern, born from the "cocoon" made on top of Tokyo Tower as the first stage of the TOKYO Gondwana Renaissance plan.
 
 @c2b4b590af08114b
 The largest meat-eater of the dog family, a master hunter that can take down prey bigger than itself. It was killed for its fur, and its numbers kept dropping. The gray wolf is the animal whose genes were put into Zakuro Fujiwara.
@@ -2616,13 +2616,13 @@ Parapara
 The things that turn animals into Chimera Animas. They look harmless, and on their own all they seem to do is fly around really fast. After Ichigo and her friends defeat a Chimera Anima, Masha gets rid of the Parapara that comes out of the animal by eating (collecting) it.
 
 @6cbda6fe0c4c8f7e
-The final stage of the game. It's the place Kisshu and Gateau were searching for, and inside is the "rock" with the power to clean the island's water and soil. It connects to the Mountain Path.
+The final stage of the game. It's the place Kish and Gateau were searching for, and inside is the "rock" with the power to clean the island's water and soil. It connects to the Mountain Path.
 
 @8ea2ede16e52398c
 The Rock in the Secret Cave
 
 @877678f2db18524f
-The thing Gateau and Kisshu were trying to destroy. It has the power to clean the island's soil and water.
+The thing Gateau and Kish were trying to destroy. It has the power to clean the island's soil and water.
 
 @9bdda04622fd92f3
 Iceberg Hideout
@@ -2653,13 +2653,13 @@ The weapon Pudding uses as Mew Pudding. Like Ichigo's, it isn't a practical weap
 Pudding's Siblings
 
 @7798bb43089587cf
-Pudding's pride and joy: her little brothers and sisters, Chincha, Hanacha, Lucha, Honcha and Heicha. Ketchup on grilled fish sounds questionable, but apparently it's surprisingly good. And so the modern palate enters a new era...
+Pudding's pride and joy: her little brothers and sisters, Qingcha, Huacha, Lucha, Hongcha and Heicha. Ketchup on grilled fish sounds questionable, but apparently it's surprisingly good. And so the modern palate enters a new era...
 
 @cb0071595fdc5132
 The True Warrior
 
 @f24defe6796e0b2f
-What Minto said while passionately explaining how wonderful Zakuro is: "Behold! That glossy BLACK HAIR, shining like a BLACK OPAL, with every CUTICLE cared for right to the tips! Those eyes like BLUE SAPPHIRES, overflowing with MYSTERIOUS yet INTELLIGENT calm, with PASSION hidden deep within! And furthermore! Those LEGS, like WHITE PLATINUM, so SLENDER and LONG, so very graceful - one look and you know they come from daily EXERCISE! This lady, without a doubt, is the ULTIMATE COMRADE we've been searching for! The TRUE WARRIOR who will save the Earth!" ...Or so she says.
+What Mint said while passionately explaining how wonderful Zakuro is: "Behold! That glossy BLACK HAIR, shining like a BLACK OPAL, with every CUTICLE cared for right to the tips! Those eyes like BLUE SAPPHIRES, overflowing with MYSTERIOUS yet INTELLIGENT calm, with PASSION hidden deep within! And furthermore! Those LEGS, like WHITE PLATINUM, so SLENDER and LONG, so very graceful - one look and you know they come from daily EXERCISE! This lady, without a doubt, is the ULTIMATE COMRADE we've been searching for! The TRUE WARRIOR who will save the Earth!" ...Or so she says.
 
 @479bea59dfa980c2
 Cryptids
@@ -2704,28 +2704,28 @@ Mew Berry Rod
 A power-up item. The Mew Berry Rod and the Strawberry Bell combine into the "Mew Strawberry Bell," which lets Ichigo use a new move: Ribbon Strawberry Surprise!
 
 @bcc79256d5bb466e
-Mintone Arrow
+Mint Tone Arrow
 
 @7cbd74a4db44c7d0
-The weapon Minto uses as Mew Mint. It fires arrows of light.
+The weapon Mint uses as Mew Mint. It fires arrows of light.
 
 @c6976364d0b1b8dd
-Minto's House
+Mint's House
 
 @ba56f4e7a6a99cd1
 The super-gorgeous Aizawa mansion. Besides private cooks and maids, they even have a French patissier (a pastry chef).
 
 @c2880dc9e6a3f3ad
-Minto's Cushion
+Mint's Cushion
 
 @99de22e3561a3cc4
-The cushion that fell victim to the pillow fight the Mew Mews started when they got together to cheer Minto up after Zakuro called her "annoying." It was apparently her mother's favorite cushion.
+The cushion that fell victim to the pillow fight the Mew Mews started when they got together to cheer Mint up after Zakuro called her "annoying." It was apparently her mother's favorite cushion.
 
 @82b21889be600ffa
-Minto's Handkerchief
+Mint's Handkerchief
 
 @199df9bd7b39c8d5
-The handkerchief Minto held out in the scene where Ichigo and Minto first meet in the manga. Apparently it's sold at the eco shop on the main street.
+The handkerchief Mint held out in the scene where Ichigo and Mint first meet in the manga. Apparently it's sold at the eco shop on the main street.
 
 @38e8948ab8e44432
 Tranquil Sea of Trees
@@ -2790,7 +2790,7 @@ Opening
 Ichigo, Transform!
 
 @4637fe15378a26ce
-Minto, Transform!
+Mint, Transform!
 
 @22e14ee2564fb425
 Lettuce, Transform!
@@ -2916,10 +2916,10 @@ Mew Ichigo attacks together with Mew Mint, Mew Lettuce, Mew Pudding and Mew Zaku
 -girl all-out attack!!
 
 @e1d2b828418e5869
-The transformation of all five: Ichigo, Minto, Lettuce, Pudding and Zakuro.
+The transformation of all five: Ichigo, Mint, Lettuce, Pudding and Zakuro.
 
 @1ac119b6aa54e95e
-The transformation of all six: Ichigo, Minto, Lettuce, Pudding, Zakuro and Ringo.
+The transformation of all six: Ichigo, Mint, Lettuce, Pudding, Zakuro and Ringo.
 
 @2fe32713312c08b8
 The epilogue movie.
@@ -3275,7 +3275,7 @@ A powered-up Porpoise Attack! Uses 1 Spirit. Lowers the enemy's Speed a little.
 A powered-up Ookie Scratch! Uses 1 Spirit. Lowers the enemy's Speed a little.
 
 @2e94f911f555d35a
-A powered-up Zakuross Cutter! Uses 1 Spirit. Raises your Speed a little.
+A powered-up ZaCross Cutter! Uses 1 Spirit. Raises your Speed a little.
 
 @610b645340457d8d
 A not-very-strong attack. Sometimes lowers the enemy's Speed a little.
@@ -3416,7 +3416,7 @@ Mew Pudding's new move. Hits harder than Ookie Scratch.
 A powered-up Pudding Moon Kick! Uses 1 Spirit. Raises her Speed a little.
 
 @6183fb896d943941
-Mew Zakuro's new move. Hits harder than Zakuross Cutter.
+Mew Zakuro's new move. Hits harder than ZaCross Cutter.
 
 @e66ff30a38158550
 A powered-up Illusion Sonic! Uses 1 Spirit, and lowers the enemy's Speed a little.
@@ -3891,7 +3891,7 @@ But alas...
 "Now that's something I can't let slide."
 
 @a9809b49dd798a9a
-"Whoa! M-Minto... When did you get here?!"
+"Whoa! M-Mint... When did you get here?!"
 
 @1dac0ea5653cdffb
 "Everyone's here!"
@@ -3999,7 +3999,7 @@ but I figure you'll find her faster if you look yourselves."
 "Me too."
 
 @f70395d0cb63ed27
-'Minto, would you mind keeping an eye on Ichigo so she doesn't get lost again?'
+'Mint, would you mind keeping an eye on Ichigo so she doesn't get lost again?'
 
 @4c0f3d1b1a9e844f
 "Ahem, ahem."
@@ -4177,7 +4177,7 @@ Taking a little rest in your own room is important, too."
 "Oh, it was nothing."
 
 @236d61247ffea345
-"Oh, Minto..."
+"Oh, Mint..."
 
 @2ae8f871f3bbdafd
 "We could say the same. We're the ones who should be thanking you."
@@ -4342,7 +4342,7 @@ The day after the battle in the Secret Cave
 "Onee-sama?"
 
 @fa7f352a142d946d
-"K-Kisshu?!"
+"K-Kish?!"
 
 @f6ca50eff26ab778
 "Hey, Ichigo. You're still on this island?"
@@ -5186,7 +5186,7 @@ You helped with the cooking.
 "Having a hard time, are we?"
 
 @9d282b34665b0a04
-"Minto!"
+"Mint!"
 
 @bf76c0edd56ba4c7
 "It seems you really can't manage without me."
@@ -5372,21 +5372,21 @@ The two of you cleaned up. The room is sparkling.
 {X 12}"Never mind."
 
 @4645e30dae2bfba3
-{X 12}"What do you think Kisshu is after?"
+{X 12}"What do you think Kish is after?"
 {X 12}"That pendant... is it Mew Aqua?"
 {X 12}"Never mind."
 
 @0cd933f82b7fdbd8
-{X 12}"What do you think Kisshu is after?"
+{X 12}"What do you think Kish is after?"
 {X 12}"Never mind."
 
 @f4653c8294729c1e
-{X 12}"What do you think Kisshu is after?"
+{X 12}"What do you think Kish is after?"
 {X 12}"Wonder what today's snack is?"
 {X 12}"Never mind."
 
 @fef933971fb746c6
-{X 12}"What do you think Kisshu is after?"
+{X 12}"What do you think Kish is after?"
 {X 12}"Wonder what today's snack is?"
 {X 12}"That pendant... is it Mew Aqua?"
 
@@ -5926,7 +5926,7 @@ For now, I'll be holding on to this. See ya~ ♥"
 "This flower was on the ground!"
 
 @18323f365ff37512
-"Do you think Kisshu dropped it?"
+"Do you think Kish dropped it?"
 
 @7f72540505ce1c4c
 "Must be! It's a clue!"
@@ -5960,7 +5960,7 @@ For now, I'll be holding on to this. See ya~ ♥"
 "Don't worry, leave it to us! Please look after Ringo!"
 
 @b6be48c591978a74
-"Got it. You're up against Kisshu. Go with all five of you this time, and show him what you've got!"
+"Got it. You're up against Kish. Go with all five of you this time, and show him what you've got!"
 
 @9c6afc5c0a2fa79c
 "Okay! Let's go, everyone!"
@@ -6014,7 +6014,7 @@ For now, I'll be holding on to this. See ya~ ♥"
 "Looks like it's finally waking up~"
 
 @9c498bf6a4a5a707
-"Kisshu! What did you do to Yuki?!"
+"Kish! What did you do to Yuki?!"
 
 @daa1e7a28846398b
 "What did I do? I just put a new kind of Parapara in that critter. Aww, you didn't notice?
@@ -6059,7 +6059,7 @@ All right. For your sake, Ichigo, I'll make that kid disappear. Heh heh... Bye-b
 "That's enough!"
 
 @795768bd078d5b7f
-"Minto... Everyone!"
+"Mint... Everyone!"
 
 @6fe3263468b894a7
 "Are you all right?!"
@@ -6455,7 +6455,7 @@ I'd do the same if any of you got caught."
 "That was an illusion he made."
 
 @4889222032921adc
-"Huh...? K-Kisshu, it was you?!"
+"Huh...? K-Kish, it was you?!"
 
 @0f49d018ba979aeb
 "Aww, busted. Oh well. But it's true that I've got her.
@@ -6524,7 +6524,7 @@ That's exactly why we need to calm down and work out a plan before we go."
 So leave the investigating to us and rest up. I'll make some tea right now."
 
 @50440bffc94815ed
-"Let's do that. Right, Ichigo, Minto?"
+"Let's do that. Right, Ichigo, Mint?"
 
 @ed4c681024add43a
 "...Okay. Fine..."
@@ -6585,7 +6585,7 @@ Pick one person and go look for her together."
 Who will you talk to?
 
 @ecbf87bfed47f305
-Minto
+Mint
 {X 32}Lettuce
 {X 32}Zakuro
 
@@ -6773,7 +6773,7 @@ We'd better not all go."
 Choose your members.
 
 @bb9a4f5cd4ec0ff7
-{X 12}"Minto, come with me."
+{X 12}"Mint, come with me."
 {X 12}"Never mind."
 
 @82f757cd20ae4075
@@ -6952,7 +6952,7 @@ This should help keep it in check a little."
 {X 24}"No, it's nothing."
 
 @a19079b6505dcb41
-You chatted with Minto.
+You chatted with Mint.
 
 @26d1009004f35030
 "That's all for now, nya ♥"
@@ -7078,7 +7078,7 @@ so I think we should wait a little longer before giving her back, don't you?"
 "What do you mean?"
 
 @0a12f0ca68652a9b
-"Remember? Last time we played like this, you called me your "precious friend," Minto. So!"
+"Remember? Last time we played like this, you called me your "precious friend," Mint. So!"
 
 @dcc83ef699727cff
 "Th-that was..."
@@ -7776,7 +7776,7 @@ It won't open from this side.
 "Welcome to the final showdown."
 
 @59d2ea8eff6d1547
-"Kisshu! You're not getting away this time!"
+"Kish! You're not getting away this time!"
 
 @17e34d15e3c0779c
 "What's wrong?"
@@ -7794,7 +7794,7 @@ It won't open from this side.
 "Uh-uh, that's far enough."
 
 @86315e45037a335f
-"Kisshu! Give Ringo back, right now!"
+"Kish! Give Ringo back, right now!"
 
 @ed18955da0e43858
 "Sure. If you can beat me."
@@ -7816,13 +7816,13 @@ It won't open from this side.
 
 @91384e54896440be
 "How is taking a hostage fair?!"
-{X 24}"Fine. Let's settle this, Kisshu!"
+{X 24}"Fine. Let's settle this, Kish!"
 
 @d73ed7de336d2fc8
 "Heh heh heh... Well then..."
 
 @e1cc51057cb923ec
-"Eek! Wh-what was that...? Kisshu! What did you do?!"
+"Eek! Wh-what was that...? Kish! What did you do?!"
 
 @f583376b84ba5729
 "I told you. A fair fight. Relax. I just made it so you can't use any items."
@@ -7843,7 +7843,7 @@ It won't open from this side.
 Fine. A special bonus, just for you. ...There!"
 
 @f27655b0c001a662
-Kisshu used 2 Angel Colognes! Everyone recovered 200 Stamina!
+Kish used 2 Angel Colognes! Everyone recovered 200 Stamina!
 
 @361f7dc2a695e900
 "Happy now? Well then..."
@@ -7894,7 +7894,7 @@ Everyone's Spirit fell!
 "Wh-what do you..."
 
 @7229cd1d402bf812
-"Kisshu! What did you do?!"
+"Kish! What did you do?!"
 
 @1f9c726146bbed42
 "Just a liiittle medicine. Don't worry. It'll wear off as soon as she transforms. ...If she can, that is."
@@ -7942,7 +7942,7 @@ Everyone's Spirit fell!
 "You've gotten stronger, Ichigo... See you."
 
 @c549a47bf21e9ee6
-"Kisshu! This is the end for you!"
+"Kish! This is the end for you!"
 
 @f3fa110bc589afa6
 "What are you laughing about?!"
@@ -8032,7 +8032,7 @@ It's sealed tight and won't open!
 Ichigo, you'd better steel yourself too."
 
 @2e5040a8dabfe818
-"I know, I know. What about you, Minto?"
+"I know, I know. What about you, Mint?"
 
 @2cae9d44d4eac6f9
 "I'm always perfect. There's no problem at all."
@@ -8056,7 +8056,7 @@ So, um... nothing reckless. We're here too, you know."
 "Hey, Ichigo?! Are you listening?!"
 
 @815fb8b545162bb3
-"...Thanks for worrying, Minto. Let's stop them for sure!"
+"...Thanks for worrying, Mint. Let's stop them for sure!"
 
 @27b46d44207d6670
 "Naturally. We'll show them what we can do."
@@ -8239,7 +8239,7 @@ Ending such a delightful game too quickly would be boring, wouldn't it? Though i
 If you're so amazing, why turn this island into a Chimera Anima factory at all?"
 
 @a973ed9ebd9b7ea0
-"...Kisshu, was it. It seems I'll need to have a word with him later.
+"...Kish, was it. It seems I'll need to have a word with him later.
 
 @68feb59c640957c8
 But first, I must settle our game."
@@ -9158,7 +9158,7 @@ Mr. Akasaka gave it to me before we left, but under the circumstances, it can't 
 "Took you longer than I thought~"
 
 @f6a674519d7b99a8
-"Kisshu! Give Yuki back!"
+"Kish! Give Yuki back!"
 
 @c5afcba41954e8ea
 "Yuki? Oh, don't worry, I'll give it back.
@@ -9480,7 +9480,7 @@ It seems happy.
 "I can't go back yet."
 
 @d412c6a729f9497b
-"Let's keep going like this! We won't lose to Big Sis Minto and the others! Go, go, go!"
+"Let's keep going like this! We won't lose to Big Sis Mint and the others! Go, go, go!"
 
 @2c5c75eb7454f096
 "Ah, it's dangerous to run like th..."
@@ -9534,7 +9534,7 @@ It seems happy.
 '...Is this okay?'
 
 @7534b3b9c658ce6e
-{X 12}"Hey, Minto?!"
+{X 12}"Hey, Mint?!"
 {X 12}'Zakuro, could you say something?'
 {X 12}"Let's take a little break."
 
@@ -9708,7 +9708,7 @@ It seems to be saying "here, for you."
 "I am Gateau du Roi. A pleasure to make your acquaintance."
 
 @662292707dd0084b
-"Are you... one of Kisshu's friends?"
+"Are you... one of Kish's friends?"
 
 @5b46bd9b9f177739
 "Friends? Heh heh... Hardly. He is merely my subordinate now."
@@ -9720,7 +9720,7 @@ It seems to be saying "here, for you."
 "So the main event shows up out of nowhere."
 
 @52427ba89ee60eb7
-"Kisshu and now you - what on earth are you after?!"
+"Kish and now you - what on earth are you after?!"
 
 @77c40da6504b661c
 "Hm. I have no need to answer, but it would hardly be fair for you not to know your enemy's goal.
@@ -9750,7 +9750,7 @@ A place truly worth defiling. Wouldn't you agree?"
 "Heh heh. Very well. Then prove it. ...Hmph!"
 
 @fd89be65092e7828
-"Huh...? Minto?"
+"Huh...? Mint?"
 
 @349942b6ffa3ff7b
 "Huff, huff... Ichigo, you can still fight, can't you?"
@@ -9759,13 +9759,13 @@ A place truly worth defiling. Wouldn't you agree?"
 "I only did what was natural. Now, let's go!"
 
 @945f781de7c300da
-"Minto... Yeah!"
+"Mint... Yeah!"
 
 @50ad24bff7474fca
 Ichigo's Spirit is full!
 
 @867a9c349cc4b6a8
-Minto's Spirit is full!
+Mint's Spirit is full!
 
 @8d84880ffefad79b
 "Huh...? Lettuce?"
@@ -10086,7 +10086,7 @@ It looks busy.
 "Let's keep it up for the next one!"
 
 @7859c150c5f9addd
-"Kisshu!"
+"Kish!"
 
 @aaf592bb692be84c
 "Looks like you're doing well~ So I'm sending you a little something, Ichigo ♪"
@@ -10290,7 +10290,7 @@ and even if you take something, it'll be back after a day. It's worth looking ar
 "I see."
 
 @1eb6ee438cdd348e
-"Actually, Kisshu..."
+"Actually, Kish..."
 {X 24}"It's nothing. See you."
 
 @9a2f430f25f8506a
@@ -10303,7 +10303,7 @@ and even if you take something, it'll be back after a day. It's worth looking ar
 "Oh, okay! Thank you. Well, I'll be going."
 
 @b9e8e66c9fc3f422
-(Should I tell him about Kisshu?)
+(Should I tell him about Kish?)
 {X 24}(I'd better keep quiet.)
 
 @75865049096cb148
@@ -10419,7 +10419,7 @@ Go into the cave now?
 "I'd like a private room."
 
 @6338d92d5fc9bcf0
-"Hey, Minto?!"
+"Hey, Mint?!"
 
 @d8b218eae751e17f
 "Even close friends should respect each other's privacy."
@@ -10680,14 +10680,14 @@ Ryou and I will investigate, so please try not to split up too much."
 "Keiichiro."
 
 @92e09f92c42d4dca
-"Please search in two teams: Minto and Zakuro, and Lettuce and Pudding.
+"Please search in two teams: Mint and Zakuro, and Lettuce and Pudding.
 
 @f67871a9aaad665e
 Ichigo, please go with whichever team you like."
 
 @cd47a4ff9f7eae27
 Which team will you go with?
-{X 32}Minto & Zakuro
+{X 32}Mint & Zakuro
 {X 32}Lettuce & Pudding
 
 @8400839109cc20f4
@@ -10764,7 +10764,7 @@ but the idea is that you wear them, take photos, and make memories of your trip.
 "That's my line."
 
 @32be566947173db1
-"Pudding won't lose to Big Sis Minto or Big Sis Zakuro!"
+"Pudding won't lose to Big Sis Mint or Big Sis Zakuro!"
 
 @46d88af27029d263
 "Finding the penguin is more important than winning or losing."
@@ -10773,7 +10773,7 @@ but the idea is that you wear them, take photos, and make memories of your trip.
 You chatted with everyone, then went to sleep.
 
 @29c78732e095220d
-You chatted with Minto, then went to sleep.
+You chatted with Mint, then went to sleep.
 
 @ffff4864d50f9076
 You chatted with Lettuce, then went to sleep.
@@ -11284,7 +11284,7 @@ If you keep calm and keep going, a way forward is sure to open up."
 "Hee hee. Well, Mr. Akasaka's sweets are special."
 
 @d096e776ef6da128
-"See, if that's true, then Kisshu's goal..."
+"See, if that's true, then Kish's goal..."
 
 @6f8a9f9f61a35e2b
 "It certainly is a mysterious pendant, but if that were it, Masha would have noticed, wouldn't he?

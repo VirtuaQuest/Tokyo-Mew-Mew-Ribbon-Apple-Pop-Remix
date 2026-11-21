@@ -1,0 +1,120 @@
+240	Mint Aizawa
+241	Lettuce Midorikawa
+242	Pudding Fong
+243	Zakuro Fujiwara
+244	Ringo Akai
+245	????????????????????
+246	Attacks are easier to dodge!
+247	But it had no further effect.
+248	Too bad! It can't go any higher.
+249	Damage is reduced a little.
+250	Gave a fierce glare!
+251	Got scared and slowed down!
+252	A mysterious light pours down.
+253	Restored 50 Stamina!
+254	Stamina fully restored!
+255	Braces for an attack.
+256	Speed fell a little!
+257	Speed fell sharply!
+258	Speed rose a little!
+259	Speed rose sharply!
+260	Recovered 50 Stamina!
+261	Everyone recovered 50 Stamina!
+262	Accuracy fell a little!
+263	Accuracy fell sharply!
+264	Accuracy fell drastically!
+265	Everyone's Spirit rose by 1!
+266	Stamina was restored.
+267	Poison deals {FC 0820}{FC FFFF}{FC 0020} damage!
+268	Poisoned!
+269	Still dreaming...
+270	Woke up!
+271	Suddenly got sleepy!
+272	Paralyzed and can't move!
+273	Can't move a muscle!
+274	Getting sleepier and sleepier!
+275	Can move again!
+276	The Pretty Mirror shines! Its mysterious power restores Stamina!
+277	But the Pretty Mirror shattered...
+278	Restored {FC FFFF} Stamina!
+279	The Special Card{FC 0020} shines!
+280	The Fairy Brooch{FC 0020} shines!
+281	The Sun Fragment{FC 0020} gives off a warm light!
+282	Attack{FC FFFF}
+283	If it works, you take no damage. Higher Speed makes it more likely to succeed.
+284	Reduces the damage you take. It always works.
+285	 - use it on them?
+286	Attacks land more easily!
+287	Too bad! It can't go any higher!
+288	Counter{FC 0020} activated!
+289	Memory Card Slot 1
+290	Memory Card Slot 2
+291	Memory Card Slot 1|Memory Card Slot 2
+292	Empty
+293	This data is damaged
+294	Save
+295	Item Exchange
+296	Animal Encyclopedia
+297	Sound Mode
+298	Mew Mew Dictionary
+299	Memory Album
+300	Photo Shoot
+301	 owned
+302	points
+303	 points needed
+304	Sound|Story Voices|Battle Voices|Vibration|Text Advance|Back
+305	Stereo{FC 0020}/{FC FFFF}Mono|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off
+306	Sound|Voice|Vibration|Back
+307	Stereo{FC 0020}/{FC FFFF}Mono|{FC FFFF} On {FC 0020}/{FC FFFF} Off|{FC FFFF} On {FC 0020}/{FC FFFF} Off
+308	: info get!
+309	x{FC FFFF}|Got it!
+310	Yes|No
+311	{PAD 84}x{FC FFFF}
+312	Total Points {FC FFFF}P
+313	Are you ready?
+314	Got {FC FFFF} item points!
+315	Is this okay?
+316	There's no one in your active party!|Please choose at least one person.
+317	Item Points {FC FFFF}
+318	You can't start Explore Mode|from this data.
+319	Snapshot {FC FFFF}|Delete it?|--|{PAD 36}Yes  /  No
+320	Snapshot {FC FFFF}|Overwrite it?|--|{PAD 48}Yes  /  No
+321	: End of the Day
+322	Equip and use items.
+323	Set Ichigo's Skills.
+324	Choose the members who fight in battle.
+325	View character info.
+326	Change the game settings.
+327	Travel easily without walking. You can only travel to places you've been from the Forest by the Cottage.
+328	A normal attack.
+329	Use an item instead of attacking.
+330	Use one of the character's own Skills instead of attacking.
+331	Switch places with a standby member.
+332	Spend Spirit instead of attacking to use a powerful move. Some moves are team efforts.
+333	Do nothing. In exchange, your Spirit rises a little.
+334	Run away. It can fail, but if you're about to lose, don't push it - just run!
+335	The forest in front of the cottage where everyone's staying. You can go all sorts of places from here.
+336	Strolling Woods. A forest just right for a walk.
+337	Forest of Truth. A slightly deeper forest.
+338	Tranquil Sea of Trees. A pretty big forest. Be careful not to get lost.
+339	Singing Wind Plains. A really wide-open grassland.
+340	Iceberg Hideout. A cave made entirely of ice. Aim for the top floor!
+341	Secret Cave. It's a secret, so it isn't even in the CNPJ pamphlet.
+342	Mystic Spring. A hidden gem where all kinds of animals come to drink.
+343	Lovely Flower Field. A field covered in pretty flowers. Perfect for a picnic lunch!
+344	Healing Grove. They say just walking through this forest calms your heart.
+345	Ranger's Forest. The forest in front of the rangers' cottage. Rare plants grow here.
+346	A mysterious cave that Mashio found.
+347	Mountain Path. The road leading up the mountain.
+348	View the profiles of Ichigo, Mint, Lettuce, Pudding, Zakuro and Ringo.
+349	Read about the characters in the game other than Ichigo and friends.
+350	Read about all sorts of words from the game and the manga.
+351	Choose an item to use or equip. Press L1 or R1 to switch characters.
+352	Ope~ning
+353	Purification
+354	Goodbye, Everyone
+355	A Promise with Ringo
+356	Tea~ Time~
+357	Victory
+358	Defeat
+359	World Map ~Day~

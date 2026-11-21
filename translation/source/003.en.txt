@@ -1,0 +1,120 @@
+360	World Map ~Night~
+361	Enemy Hideout
+362	Strolling Woods
+363	Forest of Truth
+364	Tranquil Sea of Trees
+365	Singing Wind Plains
+366	Iceberg Dungeon
+367	Secret Cave
+368	Happy Chatter
+369	Vacation
+370	A Ba~d Feeling
+371	Sorrow
+372	Here Comes a Chimera Anima
+373	Strategy Time
+374	Courage That Never Gives Up
+375	Gateau's Theme
+376	Kish's Trap
+377	Battle
+378	A Strong Foe Appears
+379	The Angry Apostle
+380	Battle with Kish
+381	Last Battle
+382	Ringo and Mashio
+383	Sound test track names
+384	Animals by Area|About the RDA|Mashio's Notes
+385	Forest by the Cottage|Strolling Woods/Mountain Path|Forest of Truth|Tranquil Sea of Trees|Singing Wind Plains|Mystic Spring|Lovely Flower Field|Healing Grove|Ranger's Forest
+386	Forest by the Cottage|Strolling Woods|Forest of Truth|Tranquil Sea of Trees|Singing Wind Plains
+387	Forest by the Cottage
+388	Strolling Woods - Entrance
+389	Strolling Woods - Depths
+390	Forest of Truth - Entrance
+391	Forest of Truth - Depths
+392	Sea of Trees - By the Spring
+393	Sea of Trees - Depths
+394	Singing Wind Plains - Entrance
+395	Singing Wind Plains - Far Side
+396	Iceberg Hideout 1F Entrance
+397	Iceberg Hideout 1F -A-
+398	Iceberg Hideout 1F -B-
+399	Iceberg Hideout 2F -A-
+400	Iceberg Hideout 2F -B-
+401	Iceberg Hideout 3F
+402	Iceberg Hideout 4F
+403	World map place names
+404	But nothing happened.
+405	Choose who will use it.
+406	Cottage
+407	Terrace
+408	Living Room
+409	Dining Room
+410	-Person Room
+411	Iceberg Hideout 1F
+412	Iceberg Hideout 2F
+413	Secret Cave
+414	Mystic Spring
+415	Lovely Flower Field
+416	Healing Grove
+417	Ranger Cottage
+418	Mystery Cave
+419	Mountain Path
+420	Ranger's Forest
+421	Iceberg Hideout 5F
+422	x{FC FFFF}{FC 0082}Got an item!
+423	x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}Got items!
+424	x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}{FC 0420}{FC FFFF}{FC 0D84}{FC 0020}x{FC FFFF}{FC 0086}Got items!
+425	x{FC FFFF}{FC 0082}{FC 0420}{FC FFFF}{FC 0D82}{FC 0020}x{FC FFFF}{FC 0084}{FC 0420}{FC FFFF}{FC 0D84}{FC 0020}x{FC FFFF}{FC 0086}{FC 0420}{FC FFFF}{FC 0D86}{FC 0020}x{FC FFFF}{FC 0088}Got items!
+426	Gateau's Spirit is full!
+427	Mew Ichigo powered up! With Mew Ringo in the party, Mew Ichigo's moves change and get stronger. Special team-up moves with her friends keep their names, but get stronger too!
+428	Map
+429	In development
+430	Ichigo
+431	Mint
+432	Lettuce
+433	Pudding
+434	Zakuro
+435	Ringo
+436	Ryou
+437	Keiichiro
+438	Masha
+439	Mashio
+440	Gateau
+441	Kish
+442	Blue Knight
+443	Mew Ichigo
+444	Mew Mint
+445	Mew Lettuce
+446	Mew Pudding
+447	Mew Zakuro
+448	Mew Ringo
+449	Yuki
+450	???
+451	Ichigo, Mint, Ringo
+452	Ichigo, Mint, Lettuce
+453	Ichigo, Lettuce, Pudding
+454	Ichigo, Lettuce, Zakuro
+455	Ichigo, Pudding, Mint
+456	Ichigo, Pudding, Zakuro
+457	Ichigo, Zakuro, Ringo
+458	Ichigo, Zakuro, Mint
+459	Ichigo, Ringo, Pudding
+460	Ichigo, Ringo, Lettuce
+461	Ichigo, Mint
+462	Ichigo, Lettuce
+463	Ichigo, Pudding
+464	Ichigo, Zakuro
+465	Ichigo, Ringo
+466	Mint, Zakuro
+467	Mint, Ringo
+468	Lettuce, Pudding
+469	Lettuce, Ringo
+470	Pudding, Mint
+471	Pudding, Zakuro
+472	Zakuro, Ringo
+473	Zakuro, Lettuce
+474	Mint, Lettuce
+475	Pudding, Ringo
+476	Fancy Bracelet
+477	Designer Bracelet
+478	Handmade Bracelet
+479	Topaz Charm

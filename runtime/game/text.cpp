@@ -11,7 +11,9 @@
 // in kernel RAM (unused by the HLE BIOS) as ASCII-mode text, and DrawString draws that instead. DrawChar draws ASCII
 // mode characters with this project's proportional font and advances by their width.
 #include "text.h"
+#include "../hw/cdrom.h"
 #include "font.h"
+#include "images.h"
 #include "game.h"
 #include "../core/exec.h"
 #include "../core/mem.h"
@@ -35,6 +37,7 @@ namespace game::text
         constexpr uint32_t DECOMPRESS = 0x8003FB0C;
         constexpr uint32_t DRAW_STRING = 0x8005BC00; // First instruction: addiu sp, sp, -0x78
         constexpr uint32_t DRAW_CHAR = 0x8005C3EC;   // First instruction: addiu sp, sp, -0x38
+        constexpr uint32_t MEASURE_MESSAGE = 0x8005A76C; // Width in pixels of a message, for sizing its box
         constexpr uint32_t CELLS = 0x801012C0;       // 60 bytes per row of 5 cells; the row's buffer at +0x3C
         constexpr uint32_t ARENA = 0x8000A000, ARENA_END = 0x80010000;
 
@@ -50,7 +53,13 @@ namespace game::text
 
         // ---- The LZSS unpacker ----
 
-        uint32_t Unpack(uint32_t dst, uint32_t src, uint32_t& srcEnd)
+        // What the game's routine leaves in its registers when it returns (callers may use them).
+        struct UnpackRegs
+        {
+            uint32_t v0, v1, a3, t0;
+        };
+
+        uint32_t Unpack(uint32_t dst, uint32_t src, uint32_t& srcEnd, UnpackRegs* regs = nullptr)
         {
             uint32_t mask = 0x80, ctrl = 0;
             auto bit = [&]() -> uint32_t {
@@ -84,7 +93,18 @@ namespace game::text
                     {
                         n = psx::Read8(src++);
                         if (n == 0)
+                        {
+                            if (regs)
+                            {
+                                // The end marker is a long match of length 0: v0 is still its offset, v1 where
+                                // it would have copied from.
+                                regs->v0 = uint32_t(offset);
+                                regs->v1 = dst + uint32_t(offset);
+                                regs->a3 = ctrl;
+                                regs->t0 = mask;
+                            }
                             break;
+                        }
                         n += 1;
                     }
                 }
@@ -132,7 +152,13 @@ namespace game::text
                 for (uint32_t i = 0; i < g_packedCopy.size(); i++)
                     g_packedCopy[i] = uint8_t(psx::Read8(src + i));
             }
-            uint32_t end = Unpack(dst, src, srcEnd);
+            UnpackRegs regs{};
+            bool reading = psx::cdrom::IsReading();
+            uint32_t end = Unpack(dst, src, srcEnd, &regs);
+            static const bool log = getenv("MEW_LZSS_LOG") != nullptr;
+            if (log)
+                fprintf(stderr, "[lzss] dst %08X src %08X packed %u size %u ra %08X%s\n", dst, src, srcEnd - src, end - dst,
+                    c->r[psx::RA], reading ? " (CD reading)" : "");
             if (!g_dumpFolder.empty())
             {
                 std::vector<uint8_t> out(end - dst);
@@ -140,7 +166,18 @@ namespace game::text
                     out[i] = uint8_t(psx::Read8(dst + i));
                 Dump(dst, end, src, srcEnd, Hash(out.data(), out.size()));
             }
-            c->r[psx::V0] = end;
+            // English in the pictures this pack holds (if it is one with Japanese drawn in).
+            if (g_english_enabled())
+                images::OnUnpacked(dst, end);
+            // The registers as the game's routine leaves them: a0 past the output, a1 past the input, v0 the end
+            // marker's offset (not a pointer).
+            c->r[psx::A0] = end;
+            c->r[psx::A1] = srcEnd;
+            c->r[psx::A2] = 0;
+            c->r[psx::A3] = regs.a3;
+            c->r[psx::V0] = regs.v0;
+            c->r[psx::V1] = regs.v1;
+            c->r[psx::T0] = regs.t0;
             c->cycle += int64_t(end - dst) * 4;
             c->pc = c->r[psx::RA];
         }
@@ -524,6 +561,129 @@ namespace game::text
             return at;
         }
 
+        // The translation's key for a string as the game has it in memory. It ignores the typing pauses the game adds
+        // to dialogue when it shows it (FC 00 3E): with them removed, the bytes are the message as stored on the disc.
+        // Whatever comes before the first two-byte character (one-byte codes, insertions, the pause the game puts
+        // before the first letter) is left out too, so the key starts where the extractor finds the string.
+        uint64_t KeyOf(const std::vector<uint8_t>& bytes)
+        {
+            std::vector<uint8_t> key;
+            size_t first = 0;
+            while (first < bytes.size() && !(bytes[first] >= 0xF0 && bytes[first] <= 0xFA))
+            {
+                if (bytes[first] == 0xFF)
+                    return Hash(nullptr, 0);
+                first += bytes[first] == 0xFC ? 3 : 1;
+            }
+            for (size_t i = first; i < bytes.size(); i++)
+            {
+                if (bytes[i] == 0xFC && i + 2 < bytes.size() && bytes[i + 1] == 0x00 && bytes[i + 2] == 0x3E)
+                {
+                    i += 2;
+                    continue;
+                }
+                key.push_back(bytes[i]);
+                if (bytes[i] >= 0xF0 && bytes[i] <= 0xFC && i + 1 < bytes.size())
+                {
+                    key.push_back(bytes[++i]);
+                    if (bytes[i - 1] == 0xFC && i + 1 < bytes.size())
+                        key.push_back(bytes[++i]);
+                }
+            }
+            return Hash(key.data(), key.size());
+        }
+
+        // The English for a string, if there is one (and English is on).
+        const std::string* EnglishFor(uint32_t string)
+        {
+            if (g_english.empty() || !g_english_enabled())
+                return nullptr;
+            auto it = g_english.find(KeyOf(ReadString(string)));
+            return it == g_english.end() ? nullptr : &it->second;
+        }
+
+        // Width in pixels of the widest line of some English, as it will be drawn.
+        int EnglishWidth(const std::string& english)
+        {
+            int widest = 0;
+            std::istringstream in(english);
+            std::string line;
+            while (std::getline(in, line))
+            {
+                if (line == "--")
+                    continue;
+                std::string plain;
+                for (size_t p = 0; p < line.size(); p++)
+                {
+                    if (line[p] == '{')
+                    {
+                        size_t close = line.find('}', p);
+                        if (close != std::string::npos)
+                        {
+                            p = close;
+                            continue;
+                        }
+                    }
+                    plain += line[p];
+                }
+                std::vector<uint8_t> bytes = EncodeLine(plain);
+                widest = std::max(widest, Width(bytes));
+            }
+            return widest;
+        }
+
+        // 0x8005A76C: the pixel width of a message (a0: its number), which the game uses to size the box around
+        // it (the speaker's name tab, some windows). The original counts 12 pixels for every Japanese character;
+        // with English in place, the box is sized to the English.
+        void MeasureMessageHook(psx::CpuState* c)
+        {
+            uint32_t id = c->r[psx::A0] & 0xFFFF;
+            uint32_t group = (id >> 6) & 0x3C, index = (id & 0xFF) * 4;
+            uint32_t table = psx::Read32(0x8001E770);
+            uint32_t base = table + psx::Read32(table + group) + group;
+            uint32_t entry = base + index;
+            uint32_t offset = uint32_t(psx::Read8(entry)) | uint32_t(psx::Read8(entry + 1)) << 8 |
+                uint32_t(psx::Read8(entry + 2)) << 16 | uint32_t(psx::Read8(entry + 3)) << 24;
+            uint32_t string = base + offset + index;
+            if (const std::string* english = EnglishFor(string))
+            {
+                c->r[psx::V0] = uint32_t(std::min(EnglishWidth(*english), 0x140));
+                c->pc = c->r[psx::RA];
+                return;
+            }
+            // Not translated: what the original routine works out. 8 pixels a one-byte code, 12 a character,
+            // FC xx yy skipped (two more bytes when yy is 3C), other control codes skipped, to the end (FF). A
+            // message 320 pixels wide or more gives 0.
+            uint32_t width = 0, p = string;
+            for (;;)
+            {
+                if (width >= 0x140)
+                {
+                    width = 0;
+                    break;
+                }
+                uint8_t b = psx::Read8(p);
+                if (b < 0xF0)
+                {
+                    width += 8;
+                    p += 1;
+                }
+                else if (b < 0xFA)
+                {
+                    width += 12;
+                    p += 2;
+                }
+                else if (b == 0xFF)
+                    break;
+                else if (b == 0xFC)
+                    p += psx::Read8(p + 2) == 0x3C ? 5 : 3;
+                else
+                    p += 1;
+            }
+            c->r[psx::V0] = width;
+            c->pc = c->r[psx::RA];
+        }
+
         void DrawStringHook(psx::CpuState* c)
         {
             uint32_t sp = c->r[psx::SP];
@@ -533,29 +693,7 @@ namespace game::text
             if (!inArena && (g_english.size() || g_testMode || g_stringLog))
             {
                 std::vector<uint8_t> bytes = ReadString(string);
-                // The key ignores the typing pauses the game adds to dialogue when it shows it (FC 00 3E): with them
-                // removed, the bytes are the message as stored on the disc.
-                // Leading one-byte codes are left out too, so the key starts where an extractor finds the string.
-                std::vector<uint8_t> key;
-                size_t first = 0;
-                while (first < bytes.size() && bytes[first] < 0xF0)
-                    first++;
-                for (size_t i = first; i < bytes.size(); i++)
-                {
-                    if (bytes[i] == 0xFC && i + 2 < bytes.size() && bytes[i + 1] == 0x00 && bytes[i + 2] == 0x3E)
-                    {
-                        i += 2;
-                        continue;
-                    }
-                    key.push_back(bytes[i]);
-                    if (bytes[i] >= 0xF0 && bytes[i] <= 0xFC && i + 1 < bytes.size())
-                    {
-                        key.push_back(bytes[++i]);
-                        if (bytes[i - 1] == 0xFC && i + 1 < bytes.size())
-                            key.push_back(bytes[++i]);
-                    }
-                }
-                uint64_t h = Hash(key.data(), key.size());
+                uint64_t h = KeyOf(bytes);
                 if (g_stringLog)
                 {
                     fprintf(g_stringLog, "%016llx ra %08X cell %u x %u y %u flags %02X chain %d |", (unsigned long long)h, c->r[psx::RA], c->r[psx::A0] & 0xFF,
@@ -658,8 +796,11 @@ namespace game::text
 
     void Install()
     {
-        psx::ExecSetNative(DECOMPRESS, DecompressHook);
+        // MEW_GAME_LZSS: leave the game's own decompressor in place (to compare).
+        if (!getenv("MEW_GAME_LZSS"))
+            psx::ExecSetNative(DECOMPRESS, DecompressHook);
         psx::ExecSetNative(DRAW_STRING, DrawStringHook);
+        psx::ExecSetNative(MEASURE_MESSAGE, MeasureMessageHook);
         psx::ExecSetNative(DRAW_CHAR, DrawCharHook);
         g_testMode = getenv("MEW_TEXT_TEST") != nullptr;
         if (const char* log = getenv("MEW_TEXT_LOG"))

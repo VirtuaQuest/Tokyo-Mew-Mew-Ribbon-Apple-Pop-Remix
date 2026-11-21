@@ -1,0 +1,120 @@
+960	Use in battle to reduce the damage you take a little. Use it again and again to reduce it even more. Lasts for the rest of the battle.
+961	Use in battle to run away. If you're about to lose, don't push it - use this. It does fail sometimes, though...
+962	Use in battle to scare an enemy with a glare. Lowers that enemy's Speed.
+963	Use in battle to restore 50 Stamina to one person.
+964	Works while it's set. While in the active party, your Spirit gets a bonus whenever it rises (your friends' too).
+965	Works while it's set. Fancy footwork raises your Speed.
+966	Works while it's set. Your Spirit gets a bonus whenever it rises (just you).
+967	Works while it's set. Items like Stamina restoratives work better than usual.
+968	Works while it's set. Your attacks land a little more easily, and attacks against you are easier to dodge.
+969	Works while it's set. Quick moves make enemy attacks a little easier to dodge.
+970	Works while it's set. You earn a little more Friendship in battle. (Weak enemies may not give any.)
+971	A not-very-strong attack.
+972	A powered-up Cat Punch! Uses 1 Spirit. Lowers the enemy's Accuracy a little.
+973	Mew Ichigo's new move. Hits harder than Cat Punch.
+974	A powered-up Cat Kick! Uses 1 Spirit.
+975	A powered-up Birdie Step! Uses 1 Spirit. Lowers the enemy's Accuracy a little.
+976	A powered-up Porpoise Attack! Uses 1 Spirit. Lowers the enemy's Speed a little.
+977	A powered-up Ookie Scratch! Uses 1 Spirit. Lowers the enemy's Speed a little.
+978	A powered-up ZaCross Cutter! Uses 1 Spirit. Raises your Speed a little.
+979	A not-very-strong attack. Sometimes lowers the enemy's Speed a little.
+980	A powered-up Bonk Bonk Bonk! Uses 1 Spirit. Lowers the enemy's Speed a little.
+981	Mew Ichigo's powerful Special Move. Uses 2 Spirit, and raises her Speed a little.
+982	Mew Mint's powerful Special Move. Uses 2 Spirit, ignores defense, and lowers the enemy's Accuracy too.
+983	Mew Lettuce's powerful Special Move. Uses 2 Spirit, damages all enemies, and lowers their Speed quite a bit.
+984	Mew Pudding's powerful Special Move. Uses 2 Spirit, and damages all enemies, ignoring defense.
+985	Mew Zakuro's powerful Special Move. Uses 2 Spirit, damages all enemies, and lowers their Speed a little.
+986	Mew Ringo's Special Move. Uses 1 Spirit, and restores 50 Stamina to the active party.
+987	Mew Ringo's Special Move. Uses 1 Spirit, and powers up (transforms) Mew Ichigo.
+988	Damages all enemies! Uses 1 Spirit each.
+989	Damages all enemies! Uses 2 Spirit each. Lowers the enemies' Speed quite a bit.
+990	Damages one enemy! Uses 2 Spirit each. Ignores defense.
+991	Damages one enemy! Uses 2 Spirit each. Raises both girls' Speed a little.
+992	Damages one enemy! Uses 1 Spirit each. Restores 50 Stamina to the active party.
+993	Damages one enemy! Uses 2 Spirit each. Lowers the enemy's Speed a little.
+994	Damages one enemy! Uses 1 Spirit each. Lowers the enemy's Accuracy quite a bit.
+995	Damages all enemies! Uses 2 Spirit each. Ignores defense.
+996	Damages all enemies! Uses 2 Spirit each. Restores 50 Stamina to the active party.
+997	Damages one enemy! Uses 2 Spirit each. Lowers the enemy's Accuracy quite a bit and ignores defense.
+998	Damages one enemy! Uses 1 Spirit each. Ignores defense.
+999	Damages all enemies! Uses 1 Spirit each. Lowers the enemies' Speed a little.
+1000	Damages one enemy! Uses 2 Spirit each. Lowers the enemy's Accuracy and Speed quite a bit.
+1001	Damages all enemies! Uses 1 Spirit each. Restores 50 Stamina to all your friends.
+1002	Mew Ichigo, Mew Mint and Mew Ringo hit all enemies. Uses 2 Spirit each. Restores 50 Stamina to the active party.
+1003	Mew Ichigo, Mew Mint and Mew Lettuce hit all enemies. Uses 2 Spirit each. Drastically lowers all enemies' Accuracy.
+1004	Mew Ichigo, Mew Lettuce and Mew Pudding hit all enemies. Uses 2 Spirit each. Ignores defense.
+1005	Mew Ichigo, Mew Lettuce and Mew Zakuro hit all enemies. Uses 3 Spirit each. Lowers all enemies' Speed quite a bit.
+1006	Mew Ichigo, Mew Mint and Mew Pudding hit all enemies. Uses 2 Spirit each. Raises all three girls' Speed quite a bit.
+1007	Mew Ichigo, Mew Pudding and Mew Zakuro hit all enemies. Uses 2 Spirit each. Ignores defense.
+1008	Mew Ichigo, Mew Zakuro and Mew Ringo hit all enemies. Uses 2 Spirit each. Lowers all enemies' Speed a little.
+1009	Mew Ichigo, Mew Mint and Mew Zakuro hit all enemies. Uses 3 Spirit each. Raises all three girls' Speed a little.
+1010	Mew Ichigo, Mew Pudding and Mew Ringo hit all enemies. Uses 2 Spirit each. Restores 50 Stamina to the active party.
+1011	Mew Ichigo, Mew Lettuce and Mew Ringo hit all enemies. Uses 2 Spirit each. Restores 50 Stamina to all your friends.
+1012	All five girls except Mew Ringo hit all enemies together! Uses 2 Spirit each. Ignores defense.
+1013	All five girls except Mew Ringo hit all enemies together! Uses 2 Spirit each. Restores 50 Stamina to all your friends.
+1014	-girl all-out attack!! The strongest attack there is. Uses 2 Spirit each. Ignores defense.
+1015	An attack by the powered-up Mew Ichigo!
+1016	A powered-up Cat Uppercut! Uses 1 Spirit. Lowers the enemy's Accuracy a little.
+1017	The powered-up Mew Ichigo's new move. Hits harder than Cat Uppercut.
+1018	A powered-up Service Attack! Uses 1 Spirit.
+1019	Mew Mint's new move. Hits harder than Birdie Step.
+1020	A powered-up Rolling Spike! Uses 1 Spirit, and lowers the enemy's Accuracy a little.
+1021	Mew Lettuce's new move. Hits harder than Porpoise Attack.
+1022	A powered-up Lettuce Special! Uses 1 Spirit. Lowers both Mew Lettuce's and the enemy's Speed a little.
+1023	Mew Pudding's new move. Hits harder than Ookie Scratch.
+1024	A powered-up Pudding Moon Kick! Uses 1 Spirit. Raises her Speed a little.
+1025	Mew Zakuro's new move. Hits harder than ZaCross Cutter.
+1026	A powered-up Illusion Sonic! Uses 1 Spirit, and lowers the enemy's Speed a little.
+1027	Mew Ringo's new move. Damages all enemies.
+1028	A powered-up Ringo's Do-Re-Mi! Uses 1 Spirit, and damages all enemies, ignoring defense.
+1029	Mew Ichigo's new Special Move. Uses 3 Spirit, and damages all enemies.
+1030	????????
+1031	Aye-aye
+1032	Body length 36-44 cm, tail 50-60 cm, weight about 2-3 kg. Lives in northeastern Madagascar. Discovered in the late 18th century, it sparked a long debate over what kind of animal it was, until it was shown to be a primate in the mid-19th century. It finds food with its big ears, rootless front teeth (they keep growing its whole life) and long, thin middle finger. Its famous trick is "tapping": it puts its ear to a tree, knocks on the bark with its middle finger, and finds the grubs hiding inside. Baby aye-ayes are also unusually clingy for the animal kingdom.
+1033	Aldabra Giant Tortoise
+1034	A land tortoise that lives on the Aldabra Atoll in the Indian Ocean. Its shell can be over 120 cm long, and the biggest weigh nearly 300 kg - along with the Galapagos tortoise, one of the largest land tortoises in the world. One is on record as living 152 years, and some say they can live to 200. Sailors caught them for food, and by the early 20th century they were on the brink of extinction, but thanks to strict protection they've recovered to 100,000.
+1035	Giant Armadillo
+1036	Body length 75-110 cm, tail 45-55 cm, weight about 45-60 kg. Lives east of the Andes, from central Venezuela to northern Argentina. The biggest of the armadillos, covered in hard armor. When danger is near it digs a hole to escape, and when cornered it rolls up into a ball to protect itself. Development and roads like the Trans-Amazonian Highway have cut up its habitat, and now cars are its worst enemy. It's also hunted for food, and its numbers keep falling. It mostly eats termites. By the way, "armadillo" is Spanish for "little armored one."
+1037	Japanese Giant Salamander
+1038	About 60 cm from head to tail, though some reach over 120 cm. The world's largest amphibian, found only in a few places (Honshu west of Gifu, and parts of Shikoku and Kyushu). Called a "living fossil," it's a Special National Natural Monument. It has lived for about 30 million years with almost no evolution, and they say it can live over 100 years.
+1039	California Condor
+1040	Body length about 130 cm. With wings spread it's 3 m across - the biggest bird in North America. As the name says, it lives in the hills and mountains of central California. Unlike eagles and hawks its feet are weak, so it's bad at grabbing prey and flying off. It doesn't hunt much; it eats the meat of dead deer, cattle and sheep. Since it eats carcasses before they rot, you could call it "nature's cleanup crew." It declined because people hated it as a carrion eater and hunted it, and because it ate animals killed by poison bait put out for coyotes and ground squirrels. Since 1988, every California condor has been caught and raised by people.
+1041	Yellow-eyed Penguin
+1042	Body length 66-76 cm, weight about 4.5-6 kg. Lives in southwestern South Island of New Zealand, the Auckland Islands, Stewart Island, Campbell Island and nearby. True to its name, its eyes are yellow, and a yellow stripe runs from behind its eyes around its head. Unusually for a penguin, it raises its chicks in forests near the coast. Couples have strong bonds and make happy families. It's the rarest of all penguins; its numbers are falling as forests turn into farmland and as birds get caught in fishing nets.
+1043	Brown Kiwi
+1044	Big ones reach 80 cm, small ones 50 cm, and they weigh 2-3 kg (females are a little heavier). A flightless bird found only in New Zealand. It got its name from its whistling "kee-wee!" call. Kiwis are thought to be relatives of the extinct giant moa that evolved to be small, and for their size they lay huge eggs - 12-13 cm across and 500 g. (Six times a chicken egg, a quarter of an ostrich egg.)
+1045	Western Barred Bandicoot
+1046	A tiny bandicoot that weighs less than 250 g and lives only in Western Australia. It has stripes on its hips.
+1047	Body length about 70 cm. It lives along the Pacific coast of South America, following the Humboldt Current it's named after. It handles heat better than most penguins, and there are quite a lot of them in zoos, but in the wild their numbers are falling because of what people do.
+1048	Markhor
+1049	Body length 140-165 cm, 65-100 cm from toe to shoulder; males weigh about 80-110 kg and females 32-40 kg. Lives in northern and central Afghanistan and Pakistan, southern Uzbekistan, Tajikistan, Kashmir and nearby. "Markhor" is said to mean "king of the wild goats." It lives in herds in the mountains and runs nimbly over rocky ground. Males are known for a long, thick "goatee" and flat, twisted horns up to 140 cm long.
+1050	Mountain Gorilla
+1051	Height about 173 cm, weight about 155 kg. Lives in the highlands of central Africa. Its size and face made people think it was a savage, cruel beast, but research has shown it's strong yet gentle. Grown males are called silverbacks because the fur on their backs turns silver. They usually live in close-knit groups of 5 to 10.
+1052	Chinese Alligator
+1053	About 2 m from head to tail. True to its Japanese name, it lives along the lower Yangtze River in China. It's nocturnal and eats fish, frogs and so on. It's extremely rare - some say fewer than 100 are left. People destroyed the places it lives and caught it, and its numbers fell.
+1054	Japanese Rat Snake
+1055	Reaching 1.5-2 m, it's the biggest snake in Japan, and it's not venomous. It lives only in Japan. It's gentle by nature and eats bird eggs, mice and so on.
+1056	Large Japanese Field Mouse
+1057	About 10 cm from head to tail. Lives in mountains, fields, woods and farmland in Hokkaido, Honshu, Shikoku and Kyushu. Its body is reddish brown, its feet and belly are white, and it eats nuts and seeds.
+1058	Azuma Mole
+1059	Body length about 13 cm. Found only in Japan, mainly in the east. Its big hands work like shovels, with five large claws, and it lives digging tunnels underground. Bugs often wander into these tunnels, so they say the mole patrols them and eats whatever it finds.
+1060	Badger
+1061	Body length about 40-100 cm. Lives in forests across Eurasia, and in Japan on Honshu, Shikoku and Kyushu. Some places lump it together with the raccoon dog as "mujina," but that's a mix-up: the raccoon dog's fur looks like a badger's, so people confuse them.
+1062	Raccoon
+1063	Body length about 60 cm. Lives in North America. It looks like a raccoon dog, but its tail has black rings. It lives near water in forests and has a habit of washing small animals and fruit before eating them. It was always popular for its cute looks, and in Japan it became a star overnight after headlining an anime long ago.
+1064	Impala
+1065	Body length 125-160 cm, 70-100 cm from toe to shoulder, weight about 53-76 kg. Lives on African savannas where acacias grow. Only males have horns, about 45-92 cm long. It can leap 2-3 m high and 10 m far, and run about 90 km/h.
+1066	American Bullfrog
+1067	A big frog that grows up to about 20 cm. Native to North America, it was brought to Japan in the Taisho era and spread. It eats crayfish and insects, and sometimes other frogs and small fish. It got its name because its call sounds like a cow. They say it's actually pretty tasty.
+1068	Japanese Grass Lizard
+1069	Grows to about 20 cm and lives all over Japan. Its Japanese name has "snake" in it, but it's a lizard, with a tail much longer than an ordinary lizard's. It's quick and eats spiders and such.
+1070	Crabeater Seal
+1071	Grows to about 235 cm long and 220 kg. Lives around the drifting ice of Antarctica. Its whole body is light gray. Despite the name "crabeater," it mainly eats krill.
+1072	Hippopotamus
+1073	Body length about 4 m, weight 2-3 tons. Lives near rivers and lakes in Africa south of the Sahara. It has a round body, a big head and short legs, but it's a great swimmer, and it eats plants. It usually grazes on land at night.
+1074	Praying Mantis
+1075	Body length about 7-8 cm. Lives from Honshu southward. It's known for its sickle-like front legs, which it uses to catch other insects. People often say the female eats the male after mating, but that rarely happens in nature. The female sees anything that moves as food, so more often an unlucky male just gets spotted and eaten.
+1076	Longhorn Beetle
+1077	There are many kinds - over 400 in Japan alone - and the biggest reach 15 cm. Its Japanese name, kamikiri, means "hair cutter," not "paper cutter": its sharp jaws can snip hair cleanly.
+1078	Greater Horseshoe Bat
+1079	Body length about 7 cm. Lives in North Africa, Eurasia, Japan and elsewhere. The biggest of Japan's insect-eating bats, it lives in caves. Now and then one moves into a house, and in Europe people worry it may go extinct.

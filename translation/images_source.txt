@@ -1,0 +1,161 @@
+# The game's pictures with Japanese writing and their English (input to tools/translation/images.py, which writes
+# images.txt). FILE OFFSET INDEX [options] | English. OFFSET is where the pack's LZSS stream starts in the file.
+
+# Profile labels (the Mew Mew Members screen).
+D_SYSTEM.BIN 1190160 0 text=1,2,3,4,5 | Height
+D_SYSTEM.BIN 1190160 1 text=1,2,3,4,5 | Weight
+D_SYSTEM.BIN 1190160 2 text=1,2,3,4,5 | Favorite Food
+D_SYSTEM.BIN 1190160 3 text=1,2,3,4,5 | Least Favorite
+D_SYSTEM.BIN 1190160 4 text=1,2,3,4,5 | Hobbies
+D_SYSTEM.BIN 1190160 5 text=1,2,3,4,5 | Skills
+D_SYSTEM.BIN 1190160 6 text=1,2,3,4,5 | Fused RDA
+D_SYSTEM.BIN 1190160 7 text=1,2,3,4,5 | Special
+
+# The in-game menus and status screens.
+D_SYSTEM.BIN 452 54 text=inside | Map
+D_SYSTEM.BIN 452 58 | Free Pocket
+D_SYSTEM.BIN 452 59 | Photo Shoot
+D_SYSTEM.BIN 452 64 | Friendship
+D_SYSTEM.BIN 452 65 | Spirit
+D_SYSTEM.BIN 452 69 | Affinity
+D_SYSTEM.BIN 452 70 | Speed
+D_SYSTEM.BIN 452 71 | Stamina
+D_SYSTEM.BIN 452 78 | Friendship
+D_SYSTEM.BIN 452 103 | Active Party
+D_SYSTEM.BIN 452 104 | Standby
+D_SYSTEM.BIN 452 105 | Swap Members
+D_SYSTEM.BIN 452 106 | Character Profiles
+D_SYSTEM.BIN 452 107 | Name
+D_SYSTEM.BIN 452 109 | Mew Mew Dictionary
+D_SYSTEM.BIN 452 110 | Stamina
+D_SYSTEM.BIN 452 111 | Friendship
+D_SYSTEM.BIN 452 112 | Spirit
+D_SYSTEM.BIN 452 114 | Status
+D_SYSTEM.BIN 452 115 | Ichigo Momomiya
+D_SYSTEM.BIN 452 116 | Mint Aizawa
+D_SYSTEM.BIN 452 117 | Lettuce M.
+D_SYSTEM.BIN 452 118 | Pudding Fong
+D_SYSTEM.BIN 452 119 | Zakuro F.
+D_SYSTEM.BIN 452 120 | Ringo Akai
+D_SYSTEM.BIN 452 121 | Mew Mew Members
+D_SYSTEM.BIN 452 124 | Save
+D_SYSTEM.BIN 452 125 | Load
+D_SYSTEM.BIN 452 126 | Endurance
+D_SYSTEM.BIN 452 127 | Defense
+D_SYSTEM.BIN 452 168 | Mew Mew Memo
+D_SYSTEM.BIN 452 169 | Animal Encyclopedia
+D_SYSTEM.BIN 452 170 | Memory Album
+D_SYSTEM.BIN 452 206 | Item Points
+D_SYSTEM.BIN 452 214 | Strength
+
+# Battle commands.
+D_SYSTEM.BIN 452 132 text=inside | Wait
+D_SYSTEM.BIN 452 145 text=inside | Attack
+D_SYSTEM.BIN 452 146 text=inside | Items
+D_SYSTEM.BIN 452 147 text=inside | Skills
+D_SYSTEM.BIN 452 148 text=inside | Switch
+D_SYSTEM.BIN 452 149 text=inside | Special
+D_SYSTEM.BIN 452 150 text=inside | Status
+D_SYSTEM.BIN 452 151 text=inside | Settings
+D_SYSTEM.BIN 452 213 text=inside | Run
+
+# The Mew Mew Dictionary's roster.
+D_SYSTEM.BIN 40420 1 | Ichigo
+D_SYSTEM.BIN 40420 3 | Mint
+D_SYSTEM.BIN 40420 5 | Lettuce
+D_SYSTEM.BIN 40420 7 | Pudding
+D_SYSTEM.BIN 40420 9 | Zakuro
+D_SYSTEM.BIN 40420 11 | Ringo
+D_SYSTEM.BIN 40420 13 | Kish
+D_SYSTEM.BIN 40420 15 | Gateau
+D_SYSTEM.BIN 40420 17 | Kongen
+D_SYSTEM.BIN 40420 19 | Chimera Anima
+D_SYSTEM.BIN 40420 21 | Parasite Anima
+D_SYSTEM.BIN 40420 23 | RDA Chimera
+
+# Title screen and extras.
+D_SYSTEM.BIN 262572 0 | Press any button
+D_SYSTEM.BIN 262572 4 text=inside | New Game
+D_SYSTEM.BIN 262572 5 text=inside | Continue
+D_SYSTEM.BIN 262572 6 text=inside | Explore
+D_SYSTEM.BIN 262572 7 text=inside | Options
+D_SYSTEM.BIN 262572 11 text=inside | Encyclopedia
+D_SYSTEM.BIN 262572 12 text=inside | Album
+D_SYSTEM.BIN 262572 13 text=inside | Dictionary
+D_SYSTEM.BIN 262572 14 text=inside | Sound Mode
+D_SYSTEM.BIN 262572 15 text=inside | Settings
+D_SYSTEM.BIN 262572 16 text=inside | Movies
+D_SYSTEM.BIN 628700 0 text=inside | Movies
+
+# Explore mode.
+D_SYSTEM.BIN 720944 0 | Explore
+D_SYSTEM.BIN 720944 1 | Clear
+D_SYSTEM.BIN 720944 30 | Day
+D_SYSTEM.BIN 720944 31 | Night
+
+# Choosing rooms.
+D_SYSTEM.BIN 856952 26 | Room for 2
+D_SYSTEM.BIN 856952 27 | Room for 4
+D_SYSTEM.BIN 856952 28 | Is this OK?
+D_SYSTEM.BIN 856952 29 | Which one?
+D_SYSTEM.BIN 856952 30 | Rooms
+D_SYSTEM.BIN 856952 36 | Yes!
+D_SYSTEM.BIN 856952 37 | No!
+
+# Place names (a pack, and the same banners on their own).
+D_SYSTEM.BIN 876952 0 | Strolling Woods
+D_SYSTEM.BIN 876952 1 | Forest by the Cottage
+D_SYSTEM.BIN 876952 2 | Forest of Truth
+D_SYSTEM.BIN 876952 3 | Tranquil Sea of Trees
+D_SYSTEM.BIN 876952 4 | Singing Wind Plains
+D_SYSTEM.BIN 876952 5 | Iceberg Hideout
+D_SYSTEM.BIN 876952 6 | Secret Cave
+D_SYSTEM.BIN 876952 7 | Mountain Path
+D_SYSTEM.BIN 876952 8 | Mystery Cave
+D_SYSTEM.BIN 876952 9 | Ranger's Forest
+D_SYSTEM.BIN 876952 10 | Mystic Spring
+D_SYSTEM.BIN 876952 11 | Lovely Flower Field
+D_SYSTEM.BIN 876952 12 | Healing Grove
+D_SYSTEM.BIN 876952 13 | Ranger Cottage
+D_SYSTEM.BIN 876952 14 | Cottage
+D_SYSTEM.BIN 2007624 0 | Strolling Woods
+D_SYSTEM.BIN 2008576 0 | Forest by the Cottage
+D_SYSTEM.BIN 2009996 0 | Forest of Truth
+D_SYSTEM.BIN 2010900 0 | Tranquil Sea of Trees
+D_SYSTEM.BIN 2012376 0 | Singing Wind Plains
+D_SYSTEM.BIN 2013560 0 | Iceberg Hideout
+D_SYSTEM.BIN 2014844 0 | Secret Cave
+D_SYSTEM.BIN 2016400 0 | Mountain Path
+D_SYSTEM.BIN 2016956 0 | Mystery Cave
+D_SYSTEM.BIN 2018436 0 | Ranger's Forest
+D_SYSTEM.BIN 2019804 0 | Mystic Spring
+D_SYSTEM.BIN 2020888 0 | Lovely Flower Field
+D_SYSTEM.BIN 2022224 0 | Healing Grove
+D_SYSTEM.BIN 2023488 0 | Ranger Cottage
+D_SYSTEM.BIN 2025036 0 | Cottage
+
+# Sound mode.
+D_SYSTEM.BIN 1079496 12 | Play
+D_SYSTEM.BIN 1079496 13 | Play
+D_SYSTEM.BIN 1079496 14 | Stop
+D_SYSTEM.BIN 1079496 15 | Stop
+D_SYSTEM.BIN 1079496 17 | Sound Mode
+
+# The member menu's big buttons.
+D_SYSTEM.BIN 1117900 0 | Mew Mew Members
+D_SYSTEM.BIN 1117900 1 text=inside | Character Profiles
+D_SYSTEM.BIN 1117900 2 text=inside | Mew Mew Memo
+D_SYSTEM.BIN 1117900 3 text=inside | Mew Mew Members
+D_SYSTEM.BIN 1117900 4 text=inside | Character Profiles
+D_SYSTEM.BIN 1117900 5 text=inside | Mew Mew Memo
+
+# Item exchange.
+D_SYSTEM.BIN 1215948 0 | Items to Trade
+D_SYSTEM.BIN 1215948 1 | Your Item Points
+D_SYSTEM.BIN 1215948 2 | Points Needed
+D_SYSTEM.BIN 1215948 3 | Owned
+D_SYSTEM.BIN 1215948 4 | Item Exchange
+
+# The notice at start-up (8 bit picture).
+D_SYSTEM.BIN 1194300 0 box=160,126,80,84 bg=251 text=47,48,49,50,52,56,57,58,59,60,61,62,63,97,98,99,100,101,102,103,104,105,106,107,109,110,120,121,137,144,146,147,148,149,165,166,167,168,197,198,199,212,213,219,225,226,229,231,232,233,234,235,237,239,240,241,242,243,244,245 scale=1 |
+D_SYSTEM.BIN 1194300 0 box=2,128,160,76 text=* fill=232 outline=168 scale=1x2 | When you play,|keep your room|bright, nya!

@@ -1,6 +1,7 @@
 #include "game.h"
 #include <cstdio>
 #include "text.h"
+#include "images.h"
 #include "../../common/disc.h"
 
 namespace game
@@ -13,6 +14,7 @@ namespace game
         text::Install();
         if (!text::LoadTranslation(translation))
             fprintf(stderr, "[text] no translation in %s\n", translation.u8string().c_str());
+        images::Load(translation);
     }
 
     void OnFrame(uint64_t)

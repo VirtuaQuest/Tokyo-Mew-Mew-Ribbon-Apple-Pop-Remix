@@ -1,0 +1,120 @@
+480	Ruby Charm
+481	Diamond Charm
+482	Warding Talisman
+483	Four-Leaf Clover
+484	Headband
+485	Cute Ribbon
+486	Mysterious Hourglass
+487	Moon Pebble
+488	Pretty Mirror
+489	Cute Lip Gloss
+490	Silver Ring
+491	Cookie
+492	Chocolate
+493	Shortcake
+494	Potpourri Extract
+495	Aroma Oil
+496	Angel Cologne
+497	Energy Drink B
+498	Energy Drink E
+499	Tempting Fruit
+500	Sticky Jelly
+501	Miracle Nut
+502	Special Nut
+503	Platinum Ring
+504	Original Taiyaki
+505	Mass-Made Taiyaki
+506	Green Juice
+507	Nail Care Set
+508	Glass Bell
+509	Seed of Blessing
+510	Talisman
+511	Pure Drop
+512	Rainbow Pebble
+513	Sun Fragment
+514	Surprise Balloon
+515	Antidote Berry
+516	Cooling Compress
+517	Sky-Blue Feather
+518	Poison Weed
+519	Zappy Mushroom
+520	Earth Medal
+521	Fairy Brooch
+522	Special Card
+523	Golden Feather
+524	Green Key
+525	Red Key
+526	Guidebook
+527	Stardust Coin
+528	Casual Clothes
+529	Explorer Outfit
+530	Yukata
+531	Retro Outfit
+532	Princess Dress
+533	Cat Cosplay
+534	When equipped, the damage you deal goes up by 5.
+535	When equipped, the damage you deal goes up by 10.
+536	When equipped, the damage you deal goes up by 15.
+537	When equipped, you take a little less damage.|(Damage taken -10%)
+538	When equipped, you take quite a bit less damage.|(Damage taken -15%)
+539	When equipped, you take a lot less damage.|(Damage taken -20%)
+540	When equipped, attacks are a little easier to dodge.|(Enemy accuracy -10%)
+541	When equipped, attacks are quite a bit easier to dodge.|(Enemy accuracy -20%)
+542	When equipped, your Spirit slowly builds up with every action (1/10 per action).
+543	When equipped, your Spirit builds up quickly with every action (1/5 per action).
+544	When equipped, Speed goes up by 5.
+545	When equipped, your attacks always hit.
+546	When equipped, restores Stamina once if it drops to 0. (The item is used up.)
+547	When equipped, you get a +1 bonus when Friendship rises after a battle. Against weak enemies it may not rise.
+548	When equipped, Stamina goes up by 20.
+549	Restores 25 Stamina to one person.
+550	Restores 60 Stamina to one person.
+551	Restores 100 Stamina to one person.
+552	Restores 30 Stamina to everyone in the active party.
+553	Restores 50 Stamina to everyone in the active party.
+554	Restores 100 Stamina to everyone in the active party.
+555	Raises one person's Speed a little, for this battle only.
+556	Raises one person's Speed quite a bit, for this battle only.
+557	Lowers one person's Speed quite a bit, for this battle only.
+558	Lowers one person's Speed a little, for this battle only.
+559	Fully revives a character whose Stamina has hit 0 and who can't fight anymore.
+560	Partly revives a character whose Stamina has hit 0 and who can't fight anymore.
+561	When equipped, Stamina goes up by 50.
+562	Raises Spirit (by 1).
+563	Raises Spirit a little (by 1/2).
+564	Raises one person's max Stamina by 10.
+565	Raises one person's Friendship by 10.
+566	When equipped, protects against sleep. It doesn't always work, though...
+567	When equipped, protects against poison. It doesn't always work, though...
+568	When equipped, protects against paralysis. It doesn't always work, though...
+569	A beautiful stone. When equipped, it guards against poison, paralysis and other effects (50% of the time).
+570	A pretty pebble. When equipped, enemy effects like poison and paralysis are 10% less likely to work. Ichigo only.
+571	A warm, perfectly round orb. Restores a little Stamina with every action.
+572	Wakes up a character who fell asleep in battle.
+573	Cures a character poisoned in battle.
+574	Cures a character paralyzed in battle.
+575	When equipped, Accuracy goes up 10% and damage taken goes down 10%.
+576	Poisons an enemy.
+577	Paralyzes an enemy.
+578	When equipped, attacks that use Spirit cost less of it than usual.
+579	When equipped, you may strike back when attacked.
+580	When equipped, you'll "sometimes" deal huge damage.
+581	When equipped, damage dealt goes up by 10 and damage taken goes down 10%.
+582	A key that opens the green door.
+583	A key that opens the red door.
+584	A special guidebook given to rangers. With this, you'll know right where the animals are!
+585	Restored 100 Stamina!
+586	Stamina fully restored!
+587	Restored 30 Stamina!
+588	Speed dropped sharply!
+589	Speed dropped a little!
+590	Spirit rose!
+591	Spirit rose a little!
+592	Max Stamina rose by 10!
+593	Friendship rose by 10!
+594	Water sprayed everywhere!
+595	Spirit is full!
+596	Max Stamina is|at its peak!
+597	Friendship is at its peak!|Congratulations ♪
+598	Woke up with a start!
+599	Ate the berry and the poison wore off!

@@ -9,4 +9,6 @@ namespace psx::cdrom
     };
     extern Options g_options;
     extern bool g_log;
+    // True while the drive is reading sectors (data or audio).
+    bool IsReading();
 }

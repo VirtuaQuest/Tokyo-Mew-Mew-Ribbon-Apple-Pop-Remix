@@ -1,0 +1,119 @@
+0	An Iriomote wildcat, nya!
+1	A blue lorikeet, naturally.
+2	A finless porpoise.
+3	A golden lion tamarin!
+4	A gray wolf.
+5	"152 cm!"
+6	"146 cm, if you must know."
+7	"161 cm."
+8	"138 cm!"
+9	"...172 cm."
+10	"134 cm."
+11	Shopping for cute clothes!!
+12	It's less a hobby than a daily ritual by now,
+13	but I haven't missed afternoon tea once since I was little. Besides that... reading, I suppose.
+14	Making dolls.
+15	Playing with Annin!
+16	The Internet.
+17	Going for walks at night~
+18	"...42 kg."
+19	"34 kg. A lady never tells more."
+20	"Um... 47 kg."
+21	"32 kg!"
+22	"49 kg."
+23	"30 kg."
+24	Getting along with anybody, I guess!
+25	I'm rather confident in my ballet and classical Japanese dance.
+26	Cooking and baking sweets.
+27	Pudding's street performances! Tips welcome!
+28	I can kind of understand what animals are saying.
+29	Sweets drizzled with maple syrup (with strawberries on top)! And... bonito flakes, nya.
+30	French cuisine, basically. Our family's private chef is simply the best.
+31	I like simmered dishes the most.
+32	Roasted Tianjin chestnuts are the best!
+33	Watermelon and milk.
+34	Apples and sweet things~
+35	Carrots!
+36	If I had to name something... anything too common, I suppose.
+37	Just shiitake mushrooms are a bit...
+38	Pickled shallots are a no-go!
+39	Natto.
+40	Bitter things, and sour things~
+41	Ribbon Strawberry Check!
+42	Ribbon Mint Echo!
+43	Ribbon Lettuce Rush!
+44	Ribbon Pudding Ring Inferno!
+45	Ribbon ZaCross Pure!
+46	Ribbon Apple Pop!
+47	Friends are the best, aren't they!
+48	I hope we stay this close forever.
+49	Hee hee, it's true. Being with everyone is so much fun.
+50	So much has happened, huh~
+51	"Heh heh! Well? Pretty amazing, right~?"
+52	Hee hee, not bad at all ♪
+53	"What do you think? Does it suit me?"
+54	Hee hee, everyone looks so cool ♪
+55	Ehehe, I always wanted to try wearing something like this~
+56	Heh, that happened too, didn't it~
+57	Hee hee, Masaya ♥
+58	Ringo is such a sweet kid.
+59	This is a little embarrassing~
+60	Honestly, Ryou...
+61	This is a nice memory too.
+62	A lot happened, but it was a really fun trip.
+63	"Aha ♥ It came out great~ ♪"
+64	Hee hee, it did.
+65	Ehehe ♥
+66	Another memory for the album ♪
+67	Ehehe, looking good!
+68	"Kyaa~ Everyone looks so cute~"
+69	The album is full.|Choose a photo to delete.
+70	Delete this photo?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+71	The photo you just took won't be saved.|Is that okay?|{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+72	Okay, I'll go with this one.
+73	I'm to wear this? Very well, then.
+74	If I must. I'll wear it, just for you.
+75	Wear this? I'm afraid that's out of the question.
+76	You'd have me wear something like that? I must respectfully decline.
+77	Oh, okay. I'll go change, then.
+78	I'm sorry, that outfit is a little...
+79	N-not that one... I'm sorry.
+80	Okay!
+81	"Okaaay~!"
+82	Pudding wants a different one!
+83	That doesn't suit Pudding!
+84	Fine.
+85	I'll pass.
+86	No.
+87	Hmm, maybe we should get a little closer before asking that.
+88	Please choose an item.
+89	How many would you like to trade?
+90	"Is this all right?"||{X 56}Yes{X 96}/{X 120}No
+91	Here you go.
+92	"Are you finished, then?"||{X 56}Yes{X 96}/{X 120}No
+93	Please come again.
+95	{PAD 24}Slot 1|{PAD 24}Slot 2|{PAD 24}Cancel
+96	Choose a memory card slot.
+97	|Checking the memory card...|Please don't remove or insert|any memory cards.
+98	Checking the memory card...|Please don't remove or insert|any memory cards.
+99	Choose the data to load.
+100	Choose where to save.
+101	Overwriting will erase the data|you saved before.|Overwrite it?|{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+102	|Loading from the memory card...|Please don't remove or insert|any memory cards.
+103	Loading complete.
+104	|Saving your game and system data|to the memory card...|Please don't remove or insert|any memory cards.
+105	Saving complete.
+106	Start the game without loading|system data?|System data is also loaded when|you load your save data.|{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+107	|Load system data from|the memory card?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+108	|Loading system data from|the memory card...|Please don't remove or insert|any memory cards.
+109	|System data has been loaded|from the memory card.
+110	System data was not loaded.
+111	|Save system data to|the memory card?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+112	|Saving system data to|the memory card...|Please don't remove or insert|any memory cards.
+113	|System data has been saved|to the memory card.
+114	System data was not saved.
+115	|Create system data on the|memory card?|{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+116	|Creating system data on|the memory card...|Please don't remove or insert|any memory cards.
+117	|System data has been created|on the memory card.|{FC 0420}System data holds your|Animal Encyclopedia, Photo|Shoot and other records.{FC 0020}
+118	|Format the memory card?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
+119	|Formatting the memory card...|Please don't remove or insert|any memory cards.

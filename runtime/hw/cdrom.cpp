@@ -796,3 +796,8 @@ namespace psx::hw
         g_audio.clear();
     }
 }
+
+namespace psx::cdrom
+{
+    bool IsReading() { return psx::hw::g_state == psx::hw::State::Reading; }
+}
