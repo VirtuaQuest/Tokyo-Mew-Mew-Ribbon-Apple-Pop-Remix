@@ -253,7 +253,7 @@ namespace game::images
                 p.text.push_back(atoi(item.c_str()));
             p.english = bar + 3 <= line.size() ? line.substr(bar + 3) : std::string();
             // The font's own codes for the two symbols it has.
-            for (auto [utf8, code] : { std::pair<const char*, char>{ "âª", '' }, { "â¥", '' } })
+            for (auto [utf8, code] : { std::pair<const char*, char>{ "\xE2\x99\xAA", '\x80' }, { "\xE2\x99\xA5", '\x7F' } })
                 for (size_t at; (at = p.english.find(utf8)) != std::string::npos;)
                     p.english.replace(at, 3, 1, code);
             g_patches[strtoull(hash.c_str(), nullptr, 16)].push_back(p);
