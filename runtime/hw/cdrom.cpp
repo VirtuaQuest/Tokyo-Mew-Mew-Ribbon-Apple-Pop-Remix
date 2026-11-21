@@ -1,4 +1,5 @@
 // CD-ROM controller: the command set the libraries use, the interrupt queue, sector buffering, XA-ADPCM and CD-DA.
+#include "../core/state.h"
 #include "hw.h"
 #include "cdrom.h"
 #include "../core/sched.h"
@@ -800,4 +801,65 @@ namespace psx::hw
 namespace psx::cdrom
 {
     bool IsReading() { return psx::hw::g_state == psx::hw::State::Reading; }
+}
+
+namespace psx::hw
+{
+    void CdState(state::Stream& s)
+    {
+        s.Section(state::Tag("CD  "));
+        s.Do(g_index);
+        s.Do(g_params);
+        s.Do(g_response);
+        s.Do(g_intEnable);
+        s.Do(g_intFlag);
+        s.Do(g_busy);
+        uint32_t pending = uint32_t(g_pending.size());
+        s.Do(pending);
+        if (s.Loading())
+            g_pending.assign(pending, Pending{});
+        for (Pending& p : g_pending)
+        {
+            s.Do(p.irq);
+            s.Do(p.bytes);
+            s.Do(p.delay);
+        }
+        s.Do(g_pendingScheduled);
+        s.Do(g_stat);
+        s.Do(g_mode);
+        s.Do(g_filterFile);
+        s.Do(g_filterChannel);
+        s.Do(g_setloc);
+        s.Do(g_setlocPending);
+        s.Do(g_pos);
+        s.Do(g_state);
+        s.Do(g_muted);
+        s.Do(g_wantData);
+        s.Do(g_paused);
+        s.Do(g_lastHeader);
+        s.Do(g_sector);
+        s.Do(g_sectorValid);
+        s.Do(g_data);
+        uint64_t dataPos = g_dataPos;
+        s.Do(dataPos);
+        g_dataPos = size_t(dataPos);
+        {
+            std::lock_guard lock(g_audioLock);
+            s.Do(g_audio);
+        }
+        s.Do(g_volLL);
+        s.Do(g_volLR);
+        s.Do(g_volRL);
+        s.Do(g_volRR);
+        s.Do(g_nextLL);
+        s.Do(g_nextLR);
+        s.Do(g_nextRL);
+        s.Do(g_nextRR);
+        s.Do(g_xaPrev);
+        s.Do(g_xaPhase);
+        s.Do(g_xaLast);
+        s.Do(g_playTrackEnd);
+        s.Do(g_reportCount);
+        s.Do(g_irqLine);
+    }
 }

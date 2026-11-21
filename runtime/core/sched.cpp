@@ -1,3 +1,4 @@
+#include "state.h"
 #include "sched.h"
 #include <climits>
 
@@ -101,5 +102,20 @@ namespace psx
     {
         g_iStat |= 1u << irq;
         IrqUpdate();
+    }
+
+    void SchedState(state::Stream& s)
+    {
+        s.Section(state::Tag("SCHD"));
+        for (Event& e : g_events)
+        {
+            s.Do(e.when);
+            s.Do(e.active);
+            s.Function(e.fn);
+        }
+        s.Do(g_iStat);
+        s.Do(g_iMask);
+        if (s.Loading())
+            SchedRecompute();
     }
 }

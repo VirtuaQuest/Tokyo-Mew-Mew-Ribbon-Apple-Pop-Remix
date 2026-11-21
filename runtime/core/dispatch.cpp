@@ -175,6 +175,17 @@ namespace psx
     }
 
     void ExecRequestStop() { g_stop = true; SchedBreak(); }
+
+    namespace
+    {
+        void (*g_safePoint)();
+    }
+
+    void ExecAtSafePoint(void (*fn)())
+    {
+        g_safePoint = fn;
+        SchedBreak();
+    }
     bool ExecStopRequested() { return g_stop; }
 
     void ExecRun()
@@ -184,6 +195,13 @@ namespace psx
         {
             if (c->cycle >= c->nextEvent)
             {
+                if (g_safePoint)
+                {
+                    auto fn = g_safePoint;
+                    g_safePoint = nullptr;
+                    fn();
+                    continue;
+                }
                 SchedRun();
                 if (IrqDeliverable())
                     RaiseException(EXC_INT, c->pc, false);

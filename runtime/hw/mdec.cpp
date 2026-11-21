@@ -1,4 +1,5 @@
 // MDEC: run length decoding, dequantization, IDCT (with the table the game uploads) and YUV to RGB.
+#include "../core/state.h"
 #include "hw.h"
 #include <algorithm>
 #include <cstring>
@@ -359,5 +360,29 @@ namespace psx::hw
         g_in.clear();
         g_out.clear();
         g_outPos = 0;
+    }
+}
+
+namespace psx::hw
+{
+    void MdecState(state::Stream& s)
+    {
+        s.Section(state::Tag("MDEC"));
+        s.Do(g_qtY);
+        s.Do(g_qtC);
+        s.Do(g_scale);
+        s.Do(g_cmd);
+        s.Do(g_cmdWord);
+        s.Do(g_remaining);
+        s.Do(g_in);
+        s.Do(g_out);
+        uint64_t outPos = g_outPos;
+        s.Do(outPos);
+        g_outPos = size_t(outPos);
+        s.Do(g_dmaIn);
+        s.Do(g_dmaOut);
+        s.Do(g_depth);
+        s.Do(g_signed);
+        s.Do(g_bit15);
     }
 }

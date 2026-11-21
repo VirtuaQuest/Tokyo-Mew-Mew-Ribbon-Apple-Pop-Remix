@@ -1,6 +1,7 @@
 // Serial port 0 with a DualShock on each port: the poll, the configuration commands libpad probes with (enter and
 // leave config mode, analog mode, status, motor mapping) and vibration. Memory cards go through the HLE BIOS's card
 // functions, which is what this game's library uses.
+#include "../core/state.h"
 #include "hw.h"
 #include "input.h"
 #include "../core/sched.h"
@@ -259,5 +260,31 @@ namespace psx::hw
             break;
         case 0xE: g_baud = uint16_t(v); break;
         }
+    }
+}
+
+namespace psx::hw
+{
+    void SioState(state::Stream& s)
+    {
+        s.Section(state::Tag("SIO "));
+        for (input::Pad& p : input::g_pads)
+        {
+            s.Do(p.analog);
+            s.Do(p.motorSmall);
+            s.Do(p.motorLarge);
+        }
+        s.Do(g_ds);
+        s.Do(g_mode);
+        s.Do(g_ctrl);
+        s.Do(g_baud);
+        s.Do(g_stat);
+        s.Do(g_rx);
+        s.Do(g_rxFull);
+        s.Do(g_step);
+        s.Do(g_padTalking);
+        s.Do(g_command);
+        s.Do(g_tx);
+        s.Do(g_dataBytes);
     }
 }

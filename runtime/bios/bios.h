@@ -5,6 +5,7 @@
 #include <string>
 
 namespace disc { class Image; }
+namespace psx::state { class Stream; }
 
 namespace psx::bios
 {
@@ -15,4 +16,5 @@ namespace psx::bios
     // For the frontend: called from the vblank handling of the BIOS (pads are read there).
     extern bool g_logCalls;
     void FlushCards();
+    void State(state::Stream& s);
 }

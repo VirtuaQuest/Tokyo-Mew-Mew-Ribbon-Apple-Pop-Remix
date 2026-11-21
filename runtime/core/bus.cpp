@@ -1,4 +1,5 @@
 // Everything that isn't main RAM or the scratchpad: hardware registers, the BIOS ROM area, expansion ports.
+#include "state.h"
 #include "mem.h"
 #include "sched.h"
 #include "../hw/hw.h"
@@ -199,4 +200,21 @@ namespace psx
     void BusWrite8(uint32_t a, uint32_t v) { Write(a, v, 1); }
     void BusWrite16(uint32_t a, uint32_t v) { Write(a, v, 2); }
     void BusWrite32(uint32_t a, uint32_t v) { Write(a, v, 4); }
+
+    void BusState(state::Stream& s)
+    {
+        s.Section(state::Tag("BUS "));
+        s.Bytes(g_ram, RAM_SIZE);
+        s.Bytes(g_scratch, 1024);
+        s.Do(g_memControl);
+        s.Do(g_ramSize);
+        s.Do(g_cacheControl);
+        if (s.Loading())
+        {
+            // The code in RAM may be different: check every page against the recompiled code again.
+            for (uint32_t page = 0; page < CODE_PAGES; page++)
+                if (g_codePage[page])
+                    g_codeDirty[page] = 1;
+        }
+    }
 }

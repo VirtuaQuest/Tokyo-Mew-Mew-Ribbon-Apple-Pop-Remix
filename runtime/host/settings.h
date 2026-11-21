@@ -1,5 +1,6 @@
 #pragma once
 // The settings the launcher writes (settings.ini next to the game) and the game reads.
+#include "../../common/controls.h"
 #include <filesystem>
 #include <string>
 
@@ -33,10 +34,18 @@ namespace host
         int fastLoading = 2;      // 1 = as the console.
         int cpuSpeed = 100;       // Percent of the console's speed for the game code.
         bool showFps = false;
+        int speedUp = 300;        // Percent: how fast the speed up hotkey runs the game (battles).
 
-        // Input: SDL scancode names for each pad button, comma separated.
+        // Input: for each pad button (bit of psx::input::Button), keyboard keys (SDL's names) and controller inputs
+        // (controls::PadInputId), comma separated. Hotkeys likewise.
         std::string keys[16];
+        std::string pad[16];
+        std::string hotkeyKeys[controls::HOTKEY_COUNT];
+        std::string hotkeyPad[controls::HOTKEY_COUNT];
         int deadzone = 25;        // Percent.
+        bool swapConfirm = false; // Controllers: the bottom button (Xbox A) confirms and the right one (B) cancels.
+        controls::Style prompts = controls::Style::Auto; // Button pictures in the game.
+        bool backgroundInput = false; // Read the controls while the window isn't in front.
 
         void Load(const std::filesystem::path& path);
         void Save(const std::filesystem::path& path) const;

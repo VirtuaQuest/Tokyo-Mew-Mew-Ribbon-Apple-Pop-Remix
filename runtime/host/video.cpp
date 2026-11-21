@@ -1,6 +1,7 @@
 // Shows the GPU's picture with Direct3D 11: aspect correct (or stretched) scaling and a choice of filters.
 #include "video.h"
 #include "../hw/gpu.h"
+#include "../game/font.h"
 #include <SDL3/SDL.h>
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -11,7 +12,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <chrono>
 #include <cstring>
+#include <string>
 
 namespace host::video
 {
@@ -32,7 +35,46 @@ namespace host::video
         ID3D11ShaderResourceView* g_srv;
         int g_texW, g_texH;
         std::vector<uint32_t> g_frame;
+
         int g_frameW, g_frameH;
+
+        // A short message over the picture (save states, speed), for a couple of seconds.
+        std::string g_overlay;
+        std::chrono::steady_clock::time_point g_overlayUntil;
+
+        void DrawOverlay()
+        {
+            if (g_overlay.empty() || std::chrono::steady_clock::now() > g_overlayUntil || g_frameW <= 0 || g_frameH <= 0)
+                return;
+            // The game's English font, in whole pixels about as big as the game's text.
+            int k = std::max(1, g_frameH / 240);
+            int textW = game::font::TextWidth(g_overlay.c_str(), int(g_overlay.size()));
+            int x0 = 6 * k, y0 = 6 * k, pad = 3 * k;
+            int boxW = (textW + 2) * k + pad * 2, boxH = (game::font::HEIGHT + 2) * k + pad * 2;
+            for (int y = y0; y < y0 + boxH && y < g_frameH; y++)
+                for (int x = x0; x < x0 + boxW && x < g_frameW; x++)
+                {
+                    uint32_t& p = g_frame[size_t(y) * g_frameW + x];
+                    // Darken what is under the box.
+                    p = 0xFF000000 | ((p >> 2) & 0x3F3F3F);
+                }
+            int pen = x0 + pad + k;
+            for (char ch : g_overlay)
+            {
+                const game::font::Glyph& g = game::font::Get(ch);
+                for (int r = 0; r < game::font::HEIGHT; r++)
+                    for (int c = 0; c < g.width; c++)
+                        if (g.rows[r] & (1 << c))
+                            for (int dy = 0; dy < k; dy++)
+                                for (int dx = 0; dx < k; dx++)
+                                {
+                                    int x = pen + c * k + dx, y = y0 + pad + k + r * k + dy;
+                                    if (x < g_frameW && y < g_frameH)
+                                        g_frame[size_t(y) * g_frameW + x] = 0xFFF0E8FF;
+                                }
+                pen += game::font::Advance(ch) * k;
+            }
+        }
         bool g_tearing;
 
         struct Constants
@@ -318,6 +360,7 @@ float4 ps(V i) : SV_Target
     void Present()
     {
         Grab();
+        DrawOverlay();
         if (!g_device)
             return;
         EnsureTexture(g_frameW, g_frameH);
@@ -406,5 +449,9 @@ float4 ps(V i) : SV_Target
         memcpy(rgba.data(), g_frame.data(), rgba.size());
     }
 
-    void SetOverlayText(const char*) {}
+    void SetOverlayText(const char* text)
+    {
+        g_overlay = text ? text : "";
+        g_overlayUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(2000);
+    }
 }

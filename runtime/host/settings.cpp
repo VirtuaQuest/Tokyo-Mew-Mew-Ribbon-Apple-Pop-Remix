@@ -4,34 +4,8 @@
 
 namespace host
 {
-    namespace
-    {
-        const char* KEYS[16] = {
-            "Backspace",   // SELECT
-            "",            // L3
-            "",            // R3
-            "Return",      // START
-            "Up",          // UP
-            "Right",       // RIGHT
-            "Down",        // DOWN
-            "Left",        // LEFT
-            "Q",           // L2
-            "E",           // R2
-            "1",           // L1
-            "3",           // R1
-            "W",           // TRIANGLE
-            "D",           // CIRCLE
-            "S",           // CROSS
-            "A",           // SQUARE
-        };
-        const char* NAMES[16] = {
-            "Select", "L3", "R3", "Start", "Up", "Right", "Down", "Left",
-            "L2", "R2", "L1", "R1", "Triangle", "Circle", "Cross", "Square",
-        };
-    }
-
-    const char* DefaultKey(int bit) { return KEYS[bit & 15]; }
-    const char* ButtonName(int bit) { return NAMES[bit & 15]; }
+    const char* DefaultKey(int bit) { return controls::DefaultKeys(bit); }
+    const char* ButtonName(int bit) { return controls::PsButtonName(bit); }
 
     void Settings::Load(const std::filesystem::path& path)
     {
@@ -53,9 +27,21 @@ namespace host
         fastLoading = std::clamp(f.GetInt("Game", "FastLoading", fastLoading), 1, 8);
         cpuSpeed = std::clamp(f.GetInt("Game", "CpuSpeed", cpuSpeed), 100, 400);
         showFps = f.GetBool("Game", "ShowFps", showFps);
+        speedUp = std::clamp(f.GetInt("Game", "SpeedUp", speedUp), 150, 800);
         deadzone = std::clamp(f.GetInt("Input", "Deadzone", deadzone), 0, 90);
+        swapConfirm = f.GetBool("Input", "SwapConfirm", swapConfirm);
+        prompts = controls::Style(std::clamp(f.GetInt("Input", "Prompts", int(prompts)), 0, controls::STYLE_COUNT - 1));
+        backgroundInput = f.GetBool("Input", "BackgroundInput", backgroundInput);
         for (int i = 0; i < 16; i++)
-            keys[i] = f.Get("Keyboard", NAMES[i], KEYS[i]);
+        {
+            keys[i] = f.Get("Keyboard", controls::PsButtonName(i), controls::DefaultKeys(i));
+            pad[i] = f.Get("Controller", controls::PsButtonName(i), controls::DefaultPad(i));
+        }
+        for (int i = 0; i < controls::HOTKEY_COUNT; i++)
+        {
+            hotkeyKeys[i] = f.Get("HotkeysKeyboard", controls::HotkeyId(i), controls::DefaultHotkeyKeys(i));
+            hotkeyPad[i] = f.Get("HotkeysController", controls::HotkeyId(i), controls::DefaultHotkeyPad(i));
+        }
     }
 
     void Settings::Save(const std::filesystem::path& path) const
@@ -78,9 +64,21 @@ namespace host
         f.SetInt("Game", "FastLoading", fastLoading);
         f.SetInt("Game", "CpuSpeed", cpuSpeed);
         f.SetBool("Game", "ShowFps", showFps);
+        f.SetInt("Game", "SpeedUp", speedUp);
         f.SetInt("Input", "Deadzone", deadzone);
+        f.SetBool("Input", "SwapConfirm", swapConfirm);
+        f.SetInt("Input", "Prompts", int(prompts));
+        f.SetBool("Input", "BackgroundInput", backgroundInput);
         for (int i = 0; i < 16; i++)
-            f.Set("Keyboard", NAMES[i], keys[i]);
+        {
+            f.Set("Keyboard", controls::PsButtonName(i), keys[i]);
+            f.Set("Controller", controls::PsButtonName(i), pad[i]);
+        }
+        for (int i = 0; i < controls::HOTKEY_COUNT; i++)
+        {
+            f.Set("HotkeysKeyboard", controls::HotkeyId(i), hotkeyKeys[i]);
+            f.Set("HotkeysController", controls::HotkeyId(i), hotkeyPad[i]);
+        }
         f.Save(path);
     }
 }

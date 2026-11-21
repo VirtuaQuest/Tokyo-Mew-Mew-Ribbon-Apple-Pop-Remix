@@ -1,5 +1,6 @@
 // Root counters. Counters running from the system clock are worked out from the CPU's clock when read; timer 1
 // counting scanlines is stepped by the GPU.
+#include "../core/state.h"
 #include "hw.h"
 #include "../core/sched.h"
 #include <algorithm>
@@ -207,5 +208,16 @@ namespace psx::hw
             t = Timer{};
         for (int i = 0; i < 3; i++)
             g_t[i].since = g_cpu.cycle;
+    }
+}
+
+namespace psx::hw
+{
+    void TimersState(state::Stream& s)
+    {
+        s.Section(state::Tag("TIMR"));
+        s.Do(g_t);
+        s.Do(g_hblank);
+        s.Do(g_vblank);
     }
 }

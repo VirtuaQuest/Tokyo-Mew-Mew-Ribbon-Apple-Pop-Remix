@@ -34,6 +34,8 @@ namespace psx
     // Calls a guest function from native code and returns its v0. Registers are put back as they were, apart from v0.
     uint32_t CallGuest(uint32_t address, uint32_t a0 = 0, uint32_t a1 = 0, uint32_t a2 = 0, uint32_t a3 = 0);
     void ExecRequestStop();
+    // Runs fn once from the dispatcher's own loop, between blocks and outside any guest call (save states).
+    void ExecAtSafePoint(void (*fn)());
     bool ExecStopRequested();
 
     // The interpreter runs from g_cpu.pc until it reaches recompiled code or an event is due. With

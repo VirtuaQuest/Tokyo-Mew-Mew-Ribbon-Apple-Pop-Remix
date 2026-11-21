@@ -12,17 +12,20 @@
 //   --out <folder>        Where test screenshots go.
 //   --script <file>       Lines of "<first frame> <frames> <buttons...>" pressed automatically (tests).
 //   --log-bios            Log the BIOS calls.
+//   --save-state-at <frame>, --load-state-at <frame>   Save or load state slot 1 at a frame (tests).
 //   --user <folder>       Where memory cards, save states and screenshots go (default: "user" next to this program).
 #include "settings.h"
 #include "video.h"
 #include "png.h"
 #include "assets.h"
+#include "input.h"
 #include "../bios/bios.h"
 #include "../bios/memcard.h"
 #include "../core/exec.h"
 #include "../core/gte.h"
 #include "../core/mem.h"
 #include "../core/sched.h"
+#include "../core/state.h"
 #include "../hw/cdrom.h"
 #include "../hw/gpu.h"
 #include "../hw/hw.h"
@@ -30,6 +33,7 @@
 #include "../hw/spu.h"
 #include "../game/game.h"
 #include "../game/text.h"
+#include "../game/images.h"
 #include "../../common/disc.h"
 #include "../../common/ini.h"
 #include <SDL3/SDL.h>
@@ -39,6 +43,7 @@
 #include <windows.h>
 #include <algorithm>
 #include <chrono>
+#include <compressapi.h>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -47,6 +52,8 @@
 #include <string>
 #include <thread>
 #include <vector>
+
+#pragma comment(lib, "cabinet.lib")
 
 namespace fs = std::filesystem;
 
@@ -65,7 +72,13 @@ namespace
     int g_tracePc; // Log the CPU's position every n frames.
     fs::path g_extractDir; // Taking the icon and logo from the game (Setup).
     std::vector<SDL_Gamepad*> g_gamepads;
-    SDL_Scancode g_keys[16][4];
+    bool g_hotkeysHeld[controls::HOTKEY_COUNT];
+    int g_speed = 100;     // Percent of the console's speed (the speed up hotkey).
+    int g_stateSlot = 1;   // 1-9.
+    bool g_stateBusy;      // A save or load waits for the dispatcher.
+    int g_promptCheck;     // Frames until the button pictures' style is looked at again.
+    controls::Style g_promptStyle = controls::Style::Auto;
+    uint64_t g_saveStateAt, g_loadStateAt; // Tests.
 
     struct ScriptLine
     {
@@ -113,24 +126,6 @@ namespace
             while (s >> b)
                 l.buttons |= ButtonByName(b);
             g_script.push_back(l);
-        }
-    }
-
-    void ParseKeys()
-    {
-        for (int i = 0; i < 16; i++)
-        {
-            for (auto& k : g_keys[i])
-                k = SDL_SCANCODE_UNKNOWN;
-            std::stringstream s(g_settings.keys[i]);
-            std::string name;
-            int n = 0;
-            while (std::getline(s, name, ',') && n < 4)
-            {
-                SDL_Scancode sc = SDL_GetScancodeFromName(name.c_str());
-                if (sc != SDL_SCANCODE_UNKNOWN)
-                    g_keys[i][n++] = sc;
-            }
         }
     }
 
@@ -190,7 +185,7 @@ namespace
         if (!g_audio)
             return;
         int queued = SDL_GetAudioStreamQueued(g_audio) / 4;
-        const int target = 44100 * 100 / 1000;
+        const int target = 44100 * 100 / 1000 * g_speed / 100;
         // MEW_AUDIO_STATS: report when the queue runs (nearly) dry or is flushed, which is heard as stutter.
         static const bool stats = getenv("MEW_AUDIO_STATS") != nullptr;
         if (stats && g_frame % 10 == 0)
@@ -212,7 +207,153 @@ namespace
         }
         float error = float(queued - target) / target;
         float ratio = 1.0f + std::clamp(error * 0.01f, -0.006f, 0.006f);
-        SDL_SetAudioStreamFrequencyRatio(g_audio, ratio);
+        SDL_SetAudioStreamFrequencyRatio(g_audio, ratio * float(g_speed) / 100.0f);
+    }
+
+    // ---- Save states ----
+    // user/states/slotN.state: the whole console, compressed (Windows' XPRESS). Only good for the build that made
+    // it: a state from an older build is refused with a message, and the game carries on.
+
+    fs::path StatePath(int slot) { return g_userDir / "states" / ("slot" + std::to_string(slot) + ".state"); }
+
+    void Message(const std::string& text)
+    {
+        fprintf(stderr, "[main] %s\n", text.c_str());
+        host::video::SetOverlayText(text.c_str());
+    }
+
+    void SaveStateNow()
+    {
+        g_stateBusy = false;
+        std::vector<uint8_t> raw;
+        psx::state::SaveAll(raw);
+        COMPRESSOR_HANDLE compressor = nullptr;
+        std::vector<uint8_t> packed;
+        SIZE_T size = 0;
+        bool ok = CreateCompressor(COMPRESS_ALGORITHM_XPRESS_HUFF, nullptr, &compressor);
+        if (ok)
+        {
+            Compress(compressor, raw.data(), raw.size(), nullptr, 0, &size);
+            packed.resize(size);
+            ok = Compress(compressor, raw.data(), raw.size(), packed.data(), packed.size(), &size);
+            packed.resize(size);
+            CloseCompressor(compressor);
+        }
+        std::error_code ec;
+        fs::create_directories(StatePath(g_stateSlot).parent_path(), ec);
+        fs::path temp = StatePath(g_stateSlot);
+        temp += ".tmp";
+        if (ok)
+        {
+            std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+            uint64_t rawSize = raw.size();
+            out.write("MEWZ", 4);
+            out.write(reinterpret_cast<const char*>(&rawSize), 8);
+            out.write(reinterpret_cast<const char*>(packed.data()), std::streamsize(packed.size()));
+            ok = bool(out);
+        }
+        if (ok)
+        {
+            fs::rename(temp, StatePath(g_stateSlot), ec);
+            ok = !ec;
+        }
+        Message(ok ? "Saved state " + std::to_string(g_stateSlot) : "Couldn't save state " + std::to_string(g_stateSlot));
+    }
+
+    void LoadStateNow()
+    {
+        g_stateBusy = false;
+        std::ifstream in(StatePath(g_stateSlot), std::ios::binary);
+        if (!in)
+        {
+            Message("State " + std::to_string(g_stateSlot) + " is empty");
+            return;
+        }
+        std::vector<uint8_t> file((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        uint64_t rawSize = 0;
+        bool ok = file.size() > 12 && memcmp(file.data(), "MEWZ", 4) == 0;
+        std::vector<uint8_t> raw;
+        if (ok)
+        {
+            memcpy(&rawSize, file.data() + 4, 8);
+            ok = rawSize > 0 && rawSize < (256ull << 20);
+        }
+        if (ok)
+        {
+            DECOMPRESSOR_HANDLE decompressor = nullptr;
+            raw.resize(size_t(rawSize));
+            SIZE_T size = 0;
+            ok = CreateDecompressor(COMPRESS_ALGORITHM_XPRESS_HUFF, nullptr, &decompressor) &&
+                Decompress(decompressor, file.data() + 12, file.size() - 12, raw.data(), raw.size(), &size) && size == rawSize;
+            if (decompressor)
+                CloseDecompressor(decompressor);
+        }
+        if (ok)
+            ok = psx::state::LoadAll(raw);
+        if (ok && g_audio)
+            SDL_ClearAudioStream(g_audio);
+        Message(ok ? "Loaded state " + std::to_string(g_stateSlot) : "State " + std::to_string(g_stateSlot) + " is from another version of the game program");
+    }
+
+    // ---- Controls ----
+
+    void Hotkey(int h)
+    {
+        switch (h)
+        {
+        case controls::SAVE_STATE:
+            if (!g_stateBusy)
+            {
+                g_stateBusy = true;
+                psx::ExecAtSafePoint(SaveStateNow);
+            }
+            break;
+        case controls::LOAD_STATE:
+            if (!g_stateBusy)
+            {
+                g_stateBusy = true;
+                psx::ExecAtSafePoint(LoadStateNow);
+            }
+            break;
+        case controls::NEXT_SLOT:
+        case controls::PREVIOUS_SLOT:
+        {
+            g_stateSlot = (g_stateSlot + (h == controls::NEXT_SLOT ? 1 : 7)) % 9 + 1;
+            std::error_code ec;
+            bool used = fs::exists(StatePath(g_stateSlot), ec);
+            Message("State slot " + std::to_string(g_stateSlot) + (used ? "" : " (empty)"));
+            break;
+        }
+        case controls::SPEED_TOGGLE:
+            g_speed = g_speed == 100 ? g_settings.speedUp : 100;
+            Message(g_speed == 100 ? "Normal speed" : "Speed " + std::to_string(g_speed / 100) + (g_speed % 100 ? "." + std::to_string(g_speed % 100 / 10) : "") + "x");
+            break;
+        default:
+            break;
+        }
+    }
+
+    void UpdatePrompts()
+    {
+        controls::Style style = host::input::ActiveStyle(g_gamepads);
+        if (style == g_promptStyle)
+            return;
+        g_promptStyle = style;
+        using psx::input::Button;
+        auto bit = [](uint16_t b) { int n = 0; while (!(b & 1)) { b >>= 1; n++; } return n; };
+        game::images::Prompts p;
+        p.style = style;
+        auto pick = [&](int& out, uint16_t button) {
+            int in = host::input::PadInputFor(bit(button));
+            if (in >= 0)
+                out = in;
+        };
+        pick(p.circle, psx::input::CIRCLE);
+        pick(p.cross, psx::input::CROSS);
+        pick(p.triangle, psx::input::TRIANGLE);
+        pick(p.l1, psx::input::L1);
+        pick(p.r1, psx::input::R1);
+        game::images::SetPrompts(p);
     }
 
     void ReadInput()
@@ -221,52 +362,22 @@ namespace
         uint16_t buttons[2] = { 0, 0 };
         if (!g_headless)
         {
-            const bool* keys = SDL_GetKeyboardState(nullptr);
-            for (int i = 0; i < 16; i++)
-                for (SDL_Scancode sc : g_keys[i])
-                    if (sc != SDL_SCANCODE_UNKNOWN && keys[sc])
-                        buttons[0] |= uint16_t(1 << i);
-            int deadzone = g_settings.deadzone * 32767 / 100;
-            int pad = 0;
-            for (SDL_Gamepad* gp : g_gamepads)
+            bool focused = (SDL_GetWindowFlags(g_window) & SDL_WINDOW_INPUT_FOCUS) != 0;
+            host::input::Frame f = host::input::Read(g_gamepads, focused);
+            buttons[0] = f.buttons[0];
+            buttons[1] = f.buttons[1];
+            for (int h = 0; h < controls::HOTKEY_COUNT; h++)
             {
-                if (pad > 1)
-                    break;
-                uint16_t& b = buttons[pad];
-                struct Map
-                {
-                    SDL_GamepadButton sdl;
-                    uint16_t psx;
-                };
-                // Face buttons by position: south is Cross, east Circle, west Square, north Triangle.
-                static const Map map[] = {
-                    { SDL_GAMEPAD_BUTTON_SOUTH, CROSS }, { SDL_GAMEPAD_BUTTON_EAST, CIRCLE },
-                    { SDL_GAMEPAD_BUTTON_WEST, SQUARE }, { SDL_GAMEPAD_BUTTON_NORTH, TRIANGLE },
-                    { SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, L1 }, { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, R1 },
-                    { SDL_GAMEPAD_BUTTON_BACK, SELECT }, { SDL_GAMEPAD_BUTTON_START, START },
-                    { SDL_GAMEPAD_BUTTON_LEFT_STICK, L3 }, { SDL_GAMEPAD_BUTTON_RIGHT_STICK, R3 },
-                    { SDL_GAMEPAD_BUTTON_DPAD_UP, UP }, { SDL_GAMEPAD_BUTTON_DPAD_DOWN, DOWN },
-                    { SDL_GAMEPAD_BUTTON_DPAD_LEFT, LEFT }, { SDL_GAMEPAD_BUTTON_DPAD_RIGHT, RIGHT },
-                };
-                for (const Map& m : map)
-                    if (SDL_GetGamepadButton(gp, m.sdl))
-                        b |= m.psx;
-                if (SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 16000)
-                    b |= L2;
-                if (SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 16000)
-                    b |= R2;
-                // The game reads a digital pad: the left stick works as the d-pad.
-                int lx = SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFTX), ly = SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFTY);
-                if (lx < -deadzone)
-                    b |= LEFT;
-                if (lx > deadzone)
-                    b |= RIGHT;
-                if (ly < -deadzone)
-                    b |= UP;
-                if (ly > deadzone)
-                    b |= DOWN;
-                pad++;
+                if (f.hotkeys[h] && !g_hotkeysHeld[h])
+                    Hotkey(h);
+                g_hotkeysHeld[h] = f.hotkeys[h];
             }
+            g_fastForward = f.hotkeys[controls::FAST_FORWARD];
+        }
+        if (--g_promptCheck <= 0)
+        {
+            g_promptCheck = 30;
+            UpdatePrompts();
         }
         for (const ScriptLine& l : g_script)
             if (g_frame >= l.from && g_frame < l.from + l.frames)
@@ -336,12 +447,6 @@ namespace
                     auto now = std::chrono::system_clock::now().time_since_epoch();
                     SaveShot(g_userDir / "screenshots" / ("shot_" + std::to_string(std::chrono::duration_cast<std::chrono::seconds>(now).count()) + ".png"));
                 }
-                else if (e.key.scancode == SDL_SCANCODE_TAB)
-                    g_fastForward = true;
-                break;
-            case SDL_EVENT_KEY_UP:
-                if (e.key.scancode == SDL_SCANCODE_TAB)
-                    g_fastForward = false;
                 break;
             default:
                 break;
@@ -409,6 +514,10 @@ namespace
         if (g_quitAt && g_frame >= g_quitAt)
             psx::ExecRequestStop();
 
+        if (g_frame == g_saveStateAt)
+            Hotkey(controls::SAVE_STATE);
+        if (g_frame == g_loadStateAt)
+            Hotkey(controls::LOAD_STATE);
         if (g_headless)
         {
             ReadInput();
@@ -416,17 +525,19 @@ namespace
         }
         PumpEvents();
         ReadInput();
-        bool show = !g_fastForward || (g_frame % 4) == 0;
+        // Speed up: k frames for each one shown, so a display at 60 Hz still paces it.
+        int every = g_speed > 100 ? (g_speed + 99) / 100 : 1;
+        bool show = g_fastForward ? (g_frame % 4) == 0 : (g_frame % every) == 0;
         if (show)
             host::video::Present();
         AdjustAudioRate();
 
-        // Pace to the console's frame rate unless vsync at about 60 Hz already does it.
-        const auto frameTime = std::chrono::nanoseconds(16715000); // 59.826 Hz
+        // Pace to the console's frame rate (times the speed up) unless vsync at about 60 Hz already does it.
+        const auto frameTime = std::chrono::nanoseconds(16715000LL * 100 / g_speed); // 59.826 Hz at 100%
         auto now = Clock::now();
         if (g_fastForward)
             g_nextFrame = now;
-        else if (!g_paceByVsync)
+        else if (!g_paceByVsync || (g_speed % 100) != 0)
         {
             g_nextFrame += frameTime;
             if (g_nextFrame < now - std::chrono::milliseconds(100))
@@ -560,6 +671,10 @@ int main(int argc, char** argv)
             g_tracePc = std::stoi(next());
         else if (a == "--log-bios")
             psx::bios::g_logCalls = true;
+        else if (a == "--save-state-at")
+            g_saveStateAt = std::stoull(next());
+        else if (a == "--load-state-at")
+            g_loadStateAt = std::stoull(next());
         else if (a == "--user")
             g_userDir = fs::u8path(next());
     }
@@ -590,6 +705,8 @@ int main(int argc, char** argv)
     // The window takes the program's icon (the one Setup made from the game) from its resources.
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, "1");
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON_SMALL, "1");
+    // Controllers keep working while another window is in front only if the player asked for that.
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, g_settings.backgroundInput ? "1" : "0");
     if (!SDL_Init(g_headless ? 0 : (SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)))
         return Fail(std::string("SDL: ") + SDL_GetError());
 
@@ -619,9 +736,10 @@ int main(int argc, char** argv)
             if (SDL_Gamepad* gp = SDL_OpenGamepad(ids[i]))
                 g_gamepads.push_back(gp);
         SDL_free(ids);
-        ParseKeys();
         g_paceByVsync = PacedByVsync();
     }
+
+    host::input::Init(g_settings);
 
     // The console.
     ApplySettings();

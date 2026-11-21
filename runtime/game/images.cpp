@@ -332,11 +332,145 @@ namespace game::images
         return g_count;
     }
 
+    namespace
+    {
+        Prompts g_prompts;
+
+        // The pack with the in-game menus' button pictures (D_SYSTEM.BIN, the pack at 452) and its icons.
+        constexpr uint64_t ICON_PACK = 0x63aadc00d8996a98ull;
+        constexpr int ICON_CIRCLE = 153, ICON_TRIANGLE = 154, ICON_CROSS = 156, ICON_R1 = 130, ICON_L1 = 152;
+
+        // 5x6 pictures for the round button icons: letters and the PlayStation shapes.
+        const char* RoundGlyph(char c)
+        {
+            switch (c)
+            {
+            case 'A': return ".###." "#...#" "#...#" "#####" "#...#" "#...#";
+            case 'B': return "####." "#...#" "####." "#...#" "#...#" "####.";
+            case 'X': return "#...#" ".#.#." "..#.." "..#.." ".#.#." "#...#";
+            case 'Y': return "#...#" ".#.#." "..#.." "..#.." "..#.." "..#..";
+            case 'o': return ".###." "#...#" "#...#" "#...#" "#...#" ".###.";
+            case 'x': return "#...#" ".#.#." "..#.." "..#.." ".#.#." "#...#";
+            case '^': return "..#.." "..#.." ".#.#." ".#.#." "#...#" "#####";
+            case '#': return "#####" "#...#" "#...#" "#...#" "#...#" "#####";
+            default: return nullptr;
+            }
+        }
+
+        // What a controller input looks like on a round icon, and in which of the pack's colours: green (6, the
+        // triangle's), bright red (8, the circle's), light blue (13, the cross's) or white (5, the L1/R1 lettering).
+        bool RoundLook(int input, controls::Style style, char& glyph, int& colour)
+        {
+            using namespace controls;
+            int face = input == SOUTH ? 0 : input == EAST ? 1 : input == WEST ? 2 : input == NORTH ? 3 : -1;
+            if (face < 0)
+                return false;
+            if (style == Style::PlayStation)
+            {
+                static const char g[4] = { 'x', 'o', '#', '^' };
+                static const int c[4] = { 13, 8, 5, 6 };
+                glyph = g[face];
+                colour = c[face];
+            }
+            else if (style == Style::Nintendo)
+            {
+                static const char g[4] = { 'B', 'A', 'Y', 'X' };
+                glyph = g[face];
+                colour = 5;
+            }
+            else
+            {
+                static const char g[4] = { 'A', 'B', 'X', 'Y' };
+                static const int c[4] = { 6, 8, 13, 5 };
+                glyph = g[face];
+                colour = c[face];
+            }
+            return true;
+        }
+
+        Image IconAt(const uint8_t* d, uint32_t start, uint32_t size, int index)
+        {
+            uint32_t count = uint32_t(d[2]) | uint32_t(d[3]) << 8;
+            if (uint32_t(index) >= count)
+                return Image{ nullptr, 0, 0, true };
+            const uint8_t* e = d + 4 + index * 16;
+            uint32_t offset = uint32_t(e[0]) | uint32_t(e[1]) << 8 | uint32_t(e[2]) << 16 | uint32_t(e[3]) << 24;
+            int w = e[8] | e[9] << 8, h = e[10] | e[11] << 8;
+            if (offset + uint32_t(w * h / 2) > size)
+                return Image{ nullptr, 0, 0, true };
+            return Image{ Ram(start + offset), w, h, true };
+        }
+
+        // A 12x12 round icon: the face keeps its ring, the symbol inside is replaced.
+        void RedrawRound(Image im, int input, controls::Style style, int original)
+        {
+            char glyph;
+            int colour;
+            if (!im.pixels || im.w != 12 || im.h != 12 || !RoundLook(input, style, glyph, colour))
+                return;
+            if (style == controls::Style::PlayStation && input == original)
+                return; // As the game draws it.
+            for (int y = 2; y < 10; y++)
+                for (int x = 2; x < 10; x++)
+                {
+                    int v = im.Get(x, y);
+                    if (v != 0 && v != 10 && v != 11 && v != 12)
+                        im.Set(x, y, 10);
+                }
+            const char* g = RoundGlyph(glyph);
+            for (int r = 0; r < 6; r++)
+                for (int c = 0; c < 5; c++)
+                    if (g[r * 5 + c] == '#')
+                        im.Set(3 + c, 3 + r, colour);
+        }
+
+        // The 16x16 shoulder icons: "R1" becomes RB (Xbox) or R (Nintendo), in the mini capitals.
+        void RedrawShoulder(Image im, int input, controls::Style style, bool right)
+        {
+            if (!im.pixels || im.w != 16 || im.h != 16 || style == controls::Style::PlayStation)
+                return;
+            std::string label = controls::PadInputName(input, style);
+            if (label.empty() || label.size() > 2)
+                return;
+            int x0 = right ? 2 : 4, x1 = right ? 13 : 15;
+            for (int y = 6; y <= 10; y++)
+                for (int x = x0; x < x1; x++)
+                {
+                    int v = im.Get(x, y);
+                    if (v == 5 || v == 11)
+                        im.Set(x, y, 10);
+                }
+            Bitmap b = RenderMini(label);
+            int bx = x0 + (x1 - x0 - b.w) / 2;
+            for (int y = 0; y < b.h; y++)
+                for (int x = 0; x < b.w; x++)
+                    if (b.ink[size_t(y) * b.w + x])
+                    {
+                        im.Set(bx + x, 6 + y, 5);
+                        if (im.Get(bx + x + 1, 6 + y) == 10)
+                            im.Set(bx + x + 1, 6 + y, 11);
+                    }
+        }
+
+        void ApplyPrompts(const uint8_t* d, uint32_t start, uint32_t size)
+        {
+            using namespace controls;
+            const Prompts& p = g_prompts;
+            RedrawRound(IconAt(d, start, size, ICON_CIRCLE), p.circle, p.style, EAST);
+            RedrawRound(IconAt(d, start, size, ICON_CROSS), p.cross, p.style, SOUTH);
+            RedrawRound(IconAt(d, start, size, ICON_TRIANGLE), p.triangle, p.style, NORTH);
+            RedrawShoulder(IconAt(d, start, size, ICON_R1), p.r1, p.style, true);
+            RedrawShoulder(IconAt(d, start, size, ICON_L1), p.l1, p.style, false);
+        }
+    }
+
+    void SetPrompts(const Prompts& prompts) { g_prompts = prompts; }
+
     int Count() { return g_count; }
 
     void OnUnpacked(uint32_t start, uint32_t end)
     {
-        if (g_patches.empty() || end <= start + 24 || end - start > 0x100000)
+        if (end <= start + 24 || end - start > 0x100000)
             return;
         const uint8_t* d = Ram(start);
         bool four = d[0] == 'q', eight = d[0] == 'Q';
@@ -346,7 +480,10 @@ namespace game::images
         // The pack's bytes are contiguous in RAM (it is unpacked to one block).
         if ((start & psx::RAM_MASK) + size > psx::RAM_SIZE)
             return;
-        auto it = g_patches.find(text::Hash(d, size));
+        uint64_t hash = text::Hash(d, size);
+        if (hash == ICON_PACK)
+            ApplyPrompts(d, start, size);
+        auto it = g_patches.find(hash);
         if (it == g_patches.end())
             return;
         uint32_t count = uint32_t(d[2]) | uint32_t(d[3]) << 8;

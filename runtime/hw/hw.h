@@ -4,6 +4,7 @@
 #include <vector>
 
 namespace disc { class Image; }
+namespace psx::state { class Stream; }
 
 namespace psx::hw
 {
@@ -58,6 +59,15 @@ namespace psx::hw
     bool MdecOutReady();
 
     // Serial port 0: controllers and memory cards (0x1F801040).
+    // Save states.
+    void TimersState(state::Stream& s);
+    void DmaState(state::Stream& s);
+    void MdecState(state::Stream& s);
+    void SioState(state::Stream& s);
+    void GpuState(state::Stream& s);
+    void CdState(state::Stream& s);
+    void SpuState(state::Stream& s);
+
     uint32_t SioRead(uint32_t offset, int size);
     void SioWrite(uint32_t offset, uint32_t value, int size);
     extern bool g_sioLog;

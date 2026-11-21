@@ -2,8 +2,11 @@
 // The Geometry Transformation Engine (COP2).
 #include <cstdint>
 
+namespace psx::state { class Stream; }
+
 namespace psx::gte
 {
+    void State(state::Stream& s);
     void Reset();
     uint32_t ReadData(int reg);
     void WriteData(int reg, uint32_t value);

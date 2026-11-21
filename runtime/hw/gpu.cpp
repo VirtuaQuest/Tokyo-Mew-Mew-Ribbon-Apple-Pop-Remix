@@ -4,6 +4,7 @@
 // VRAM is kept twice: native 16 bit (what CLUT lookups, texture reads and the CPU see) and at the internal
 // resolution with 8 bits per channel (what is drawn into and shown). At scale 1 without true color the two hold
 // the same picture.
+#include "../core/state.h"
 #include "hw.h"
 #include "gpu.h"
 #include "../core/sched.h"
@@ -1458,5 +1459,69 @@ namespace psx::gpu
         for (int yy = 0; yy < h; yy++)
             for (int xx = 0; xx < w; xx++)
                 out[yy * w + xx] = g_vram16[((y + yy) & (VRAM_H - 1)) * VRAM_W + ((x + xx) & (VRAM_W - 1))];
+    }
+}
+
+namespace psx::hw
+{
+    void GpuState(state::Stream& s)
+    {
+        s.Section(state::Tag("GPU "));
+        s.Bytes(g_vram16, sizeof(g_vram16));
+        // The drawn picture at the resolution in use. A state made at another resolution gets the native picture
+        // scaled up instead.
+        int scale = S;
+        s.Do(scale);
+        if (s.Loading() && scale != S)
+        {
+            std::vector<uint32_t> skip;
+            s.Do(skip);
+            for (int y = 0; y < VRAM_H; y++)
+                for (int x = 0; x < VRAM_W; x++)
+                    PutNative(x, y, g_vram16[y * VRAM_W + x]);
+        }
+        else
+        {
+            size_t size = g_vram32.size();
+            s.Do(g_vram32);
+            if (s.Loading() && g_vram32.size() != size)
+                s.Fail();
+        }
+        s.Do(g_drawMode);
+        s.Do(g_texWindow);
+        s.Do(g_areaX1);
+        s.Do(g_areaY1);
+        s.Do(g_areaX2);
+        s.Do(g_areaY2);
+        s.Do(g_offsetX);
+        s.Do(g_offsetY);
+        s.Do(g_maskSet);
+        s.Do(g_maskCheck);
+        s.Do(g_textureDisableAllowed);
+        s.Do(g_dispX);
+        s.Do(g_dispY);
+        s.Do(g_hx1);
+        s.Do(g_hx2);
+        s.Do(g_vy1);
+        s.Do(g_vy2);
+        s.Do(g_dispMode);
+        s.Do(g_dispDisabled);
+        s.Do(g_dmaDir);
+        s.Do(g_irq);
+        s.Do(g_cmd);
+        s.Do(g_cmdLen);
+        s.Do(g_cmdNeeded);
+        s.Do(g_polyline);
+        s.Do(g_xfer);
+        s.Do(g_xX);
+        s.Do(g_xY);
+        s.Do(g_xW);
+        s.Do(g_xH);
+        s.Do(g_xI);
+        s.Do(g_line);
+        s.Do(g_gpuFraction);
+        s.Do(g_field);
+        s.Do(g_inVblank);
+        s.Do(g_gpuReadLatch);
     }
 }

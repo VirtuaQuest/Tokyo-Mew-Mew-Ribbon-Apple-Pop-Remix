@@ -42,6 +42,7 @@ add_library(mewcore STATIC
     runtime/core/gte.cpp
     runtime/core/interp.cpp
     runtime/core/sched.cpp
+    runtime/core/state.cpp
     runtime/hw/cdrom.cpp
     runtime/hw/dma.cpp
     runtime/hw/gpu.cpp
@@ -93,7 +94,9 @@ endif()
 add_executable(MewMew WIN32
     runtime/host/main.cpp
     runtime/host/assets.cpp
+    runtime/host/input.cpp
     runtime/host/settings.cpp
+    common/controls.cpp
     runtime/host/video.cpp
     runtime/game/game.cpp
     runtime/game/font.cpp
@@ -112,7 +115,9 @@ endif()
 add_executable(MewMewCli
     runtime/host/main.cpp
     runtime/host/assets.cpp
+    runtime/host/input.cpp
     runtime/host/settings.cpp
+    common/controls.cpp
     runtime/host/video.cpp
     runtime/game/game.cpp
     runtime/game/font.cpp
@@ -125,11 +130,13 @@ set_target_properties(MewMewCli PROPERTIES OUTPUT_NAME "TokyoMewMewCli")
 # The launcher: settings and Play.
 add_executable(MewLauncher WIN32
     launcher/main.cpp
+    launcher/remap.cpp
     ui/theme.cpp
     runtime/host/settings.cpp
+    common/controls.cpp
     ${CMAKE_BINARY_DIR}/game_icon.rc)
 target_include_directories(MewLauncher PRIVATE ui common runtime)
-target_link_libraries(MewLauncher PRIVATE comctl32 comdlg32 shell32 ole32 gdiplus msimg32)
+target_link_libraries(MewLauncher PRIVATE SDL3::SDL3-static comctl32 comdlg32 shell32 ole32 gdiplus msimg32)
 set_target_properties(MewLauncher PROPERTIES OUTPUT_NAME "TokyoMewMewLauncher")
 
 # The English goes next to the game.

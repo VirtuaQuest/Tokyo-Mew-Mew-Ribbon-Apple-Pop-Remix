@@ -6,6 +6,7 @@
 // u16 VRAM x, u16 VRAM y, u16 width, u16 height, i16, i16). translation/images.txt says, for a pack recognised by a
 // hash of its unpacked bytes, which image to change: the box the Japanese is in, which colour indices are the text,
 // the fill and outline indices to draw with, and the English. Nothing of the pictures themselves is in that file.
+#include "../../common/controls.h"
 #include <cstdint>
 #include <filesystem>
 
@@ -17,4 +18,15 @@ namespace game::images
     void OnUnpacked(uint32_t start, uint32_t end);
     // Number of patches loaded.
     int Count();
+
+    // The button pictures in the menus (circle, cross, triangle, L1, R1): which controller input (controls::PadInput)
+    // the player presses for each, and the style to draw it in (PlayStation, Xbox or Nintendo; the game's own
+    // pictures when it is PlayStation and nothing is swapped). Takes effect when the pictures are next unpacked.
+    struct Prompts
+    {
+        controls::Style style = controls::Style::PlayStation;
+        int circle = controls::EAST, cross = controls::SOUTH, triangle = controls::NORTH;
+        int l1 = controls::LEFT_SHOULDER, r1 = controls::RIGHT_SHOULDER;
+    };
+    void SetPrompts(const Prompts& prompts);
 }

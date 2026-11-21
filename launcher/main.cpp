@@ -1,5 +1,6 @@
 // The launcher: the game's settings and Play. It reads and writes settings.ini next to the game.
 #include "theme.h"
+#include "remap.h"
 #include "host/settings.h"
 #include "../common/ini.h"
 #include <commctrl.h>
@@ -25,18 +26,17 @@ namespace
         ID_SCALE, ID_COLOR, ID_WIDE3D,
         ID_VOLUME, ID_INTERP, ID_REVERB,
         ID_LANGUAGE, ID_LOADING, ID_CPU, ID_FPS,
-        ID_DISC, ID_BROWSE, ID_PLAY, ID_SAVE, ID_DEFAULTS, ID_RESET_KEYS,
-        ID_KEY0 = 200, // 16 key buttons
+        ID_SWAP, ID_PROMPTS, ID_BACKGROUND, ID_SPEEDUP,
+        ID_DISC, ID_BROWSE, ID_PLAY, ID_SAVE, ID_DEFAULTS, ID_REMAP,
     };
 
     theme::Form g_form;
     HWND g_window;
-    HWND g_controls[ID_FPS + 1];
-    HWND g_disc, g_keys[16];
+    HWND g_controls[ID_SPEEDUP + 1];
+    HWND g_disc;
     int g_status;
     host::Settings g_settings;
     fs::path g_folder, g_settingsPath, g_gamePath;
-    int g_capturing = -1;
     int g_contentBottom;
 
     // Values each list stands for.
@@ -55,6 +55,11 @@ namespace
     const int LOADING_VALUES[] = { 1, 2, 4, 8 };
     const wchar_t* CPUS[] = { L"100% (as the console)", L"150%", L"200%", L"300%" };
     const int CPU_VALUES[] = { 100, 150, 200, 300 };
+    const wchar_t* SWAPS[] = { L"Off (as in Japan: B confirms)", L"On (A confirms, B cancels)" };
+    const wchar_t* PROMPTS[] = { L"Automatic (your controller)", L"PlayStation", L"Xbox", L"Nintendo Switch" };
+    const wchar_t* BACKGROUNDS[] = { L"Off (only when in front)", L"On" };
+    const wchar_t* SPEEDUPS[] = { L"2x", L"3x", L"4x", L"6x" };
+    const int SPEEDUP_VALUES[] = { 200, 300, 400, 600 };
 
     template <size_t N>
     int IndexOf(const int (&values)[N], int v)
@@ -85,69 +90,6 @@ namespace
         return s;
     }
 
-    // SDL's names for the keys people use.
-    std::string KeyName(UINT vk, LPARAM lParam)
-    {
-        bool extended = (lParam >> 24) & 1;
-        if (vk >= 'A' && vk <= 'Z')
-            return std::string(1, char(vk));
-        if (vk >= '0' && vk <= '9')
-            return std::string(1, char(vk));
-        if (vk >= VK_F1 && vk <= VK_F12)
-            return "F" + std::to_string(vk - VK_F1 + 1);
-        if (vk >= VK_NUMPAD0 && vk <= VK_NUMPAD9)
-            return "Keypad " + std::to_string(vk - VK_NUMPAD0);
-        switch (vk)
-        {
-        case VK_RETURN: return extended ? "Keypad Enter" : "Return";
-        case VK_BACK: return "Backspace";
-        case VK_TAB: return "Tab";
-        case VK_SPACE: return "Space";
-        case VK_ESCAPE: return "Escape";
-        case VK_UP: return "Up";
-        case VK_DOWN: return "Down";
-        case VK_LEFT: return "Left";
-        case VK_RIGHT: return "Right";
-        case VK_SHIFT: return ((lParam >> 16) & 0xFF) == 0x36 ? "Right Shift" : "Left Shift";
-        case VK_CONTROL: return extended ? "Right Ctrl" : "Left Ctrl";
-        case VK_MENU: return extended ? "Right Alt" : "Left Alt";
-        case VK_INSERT: return "Insert";
-        case VK_DELETE: return "Delete";
-        case VK_HOME: return "Home";
-        case VK_END: return "End";
-        case VK_PRIOR: return "PageUp";
-        case VK_NEXT: return "PageDown";
-        case VK_OEM_COMMA: return ",";
-        case VK_OEM_PERIOD: return ".";
-        case VK_OEM_2: return "/";
-        case VK_OEM_1: return ";";
-        case VK_OEM_7: return "'";
-        case VK_OEM_4: return "[";
-        case VK_OEM_6: return "]";
-        case VK_OEM_MINUS: return "-";
-        case VK_OEM_PLUS: return "=";
-        case VK_OEM_5: return "\\";
-        case VK_OEM_3: return "`";
-        case VK_ADD: return "Keypad +";
-        case VK_SUBTRACT: return "Keypad -";
-        case VK_MULTIPLY: return "Keypad *";
-        case VK_DIVIDE: return "Keypad /";
-        }
-        return "";
-    }
-
-    void ShowKeys()
-    {
-        for (int i = 0; i < 16; i++)
-        {
-            std::wstring text = g_capturing == i ? L"Press a key..." : Widen(g_settings.keys[i]);
-            if (text.empty())
-                text = L"(none)";
-            SetWindowTextW(g_keys[i], text.c_str());
-            InvalidateRect(g_keys[i], nullptr, FALSE);
-        }
-    }
-
     void Status(const std::wstring& text, COLORREF color = theme::DIM) { g_form.SetLabel(g_status, text, color); }
 
     void ShowDisc()
@@ -176,6 +118,10 @@ namespace
         g_settings.fastLoading = LOADING_VALUES[std::clamp(Get(ID_LOADING), 0, 3)];
         g_settings.cpuSpeed = CPU_VALUES[std::clamp(Get(ID_CPU), 0, 3)];
         g_settings.showFps = Get(ID_FPS) == 1;
+        g_settings.swapConfirm = Get(ID_SWAP) == 1;
+        g_settings.prompts = controls::Style(std::clamp(Get(ID_PROMPTS), 0, controls::STYLE_COUNT - 1));
+        g_settings.backgroundInput = Get(ID_BACKGROUND) == 1;
+        g_settings.speedUp = SPEEDUP_VALUES[std::clamp(Get(ID_SPEEDUP), 0, 3)];
     }
 
     void ToControls()
@@ -197,8 +143,11 @@ namespace
         set(ID_LOADING, IndexOf(LOADING_VALUES, g_settings.fastLoading));
         set(ID_CPU, IndexOf(CPU_VALUES, g_settings.cpuSpeed));
         set(ID_FPS, g_settings.showFps);
+        set(ID_SWAP, g_settings.swapConfirm);
+        set(ID_PROMPTS, int(g_settings.prompts));
+        set(ID_BACKGROUND, g_settings.backgroundInput);
+        set(ID_SPEEDUP, IndexOf(SPEEDUP_VALUES, g_settings.speedUp));
         EnableWindow(g_controls[ID_WIDE3D], g_settings.aspect == host::Aspect::Widescreen);
-        ShowKeys();
     }
 
     void Save()
@@ -301,26 +250,27 @@ namespace
         combo(ID_CPU, col2, y, L"Game speed headroom", CPUS, 4); y += 34;
         combo(ID_FPS, col2, y, L"Frame rate in title", ON_OFF, 2); y += 34;
 
-        // Keyboard: four columns of buttons across the bottom.
+        // Controls: the options here, the bindings on their own page.
         y = std::max(leftBottom, y) + 22;
-        int keysTop = y;
-        const int rows = 4, columnWidth = (col2 + colW - col1) / 4;
-        g_form.AddSection(col1, y, col2 + colW - col1, rows * 30 + 64, L"Keyboard (controllers work as they are: Xbox, PlayStation, Switch and others)");
+        int controlsTop = y;
+        g_form.AddSection(col1, y, col2 + colW - col1, 2 * 34 + 30 + 50, L"Controls (keyboard and controllers: Xbox, PlayStation, Switch and others)");
         y += 32;
-        for (int i = 0; i < 16; i++)
-        {
-            int column = i / rows, row = i % rows;
-            int x = col1 + column * columnWidth;
-            int yy = y + row * 30;
-            g_form.AddLabel(x, yy, 70, 26, Widen(host::ButtonName(i)), theme::TEXT);
-            g_keys[i] = g_form.AddButton(ID_KEY0 + i, x + 72, yy, columnWidth - 84, 26, L"");
-        }
-        g_form.AddButton(ID_RESET_KEYS, col2 + colW - 150, y + rows * 30 + 2, 150, 28, L"Default keys");
-        g_form.AddLabel(col1, y + rows * 30 + 2, 640, 28, L"Click a button, then press the key. In the game: Tab fast forwards, F11 is full screen, F12 takes a screenshot.",
-            theme::DIM, theme::Font::Small);
+        combo(ID_SWAP, col1, y, L"Swap confirm button", SWAPS, 2);
+        combo(ID_PROMPTS, col2, y, L"Button prompts", PROMPTS, 4);
+        y += 34;
+        combo(ID_BACKGROUND, col1, y, L"Background input", BACKGROUNDS, 2);
+        combo(ID_SPEEDUP, col2, y, L"Speed up", SPEEDUPS, 4);
+        y += 40;
+        g_form.AddButton(ID_REMAP, col1, y, 190, 30, L"Remap buttons...");
+        g_form.AddLabel(col1 + 204, y - 4, col2 + colW - col1 - 204, 40,
+            L"In the game: F5 saves a state and F8 loads it (F6/F7 pick the slot), Space speeds up battles, Tab fast forwards, F11 is full screen, F12 takes a screenshot.",
+            theme::DIM, theme::Font::Small, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
+        int rows = 0;
+        int keysTop = controlsTop;
+        (void)rows;
 
         // Bottom: the disc, status and the main buttons.
-        y = keysTop + rows * 30 + 64 + 26;
+        y = keysTop + 2 * 34 + 30 + 50 + 26;
         g_form.AddLabel(col1, y, 90, 28, L"Your disc", theme::TEXT);
         g_disc = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_PATHELLIPSIS | SS_CENTERIMAGE, col1 + 92, y + 2, 420, 24, g_window, nullptr, nullptr, nullptr);
         SendMessageW(g_disc, WM_SETFONT, SendMessageW(g_controls[ID_FULLSCREEN], WM_GETFONT, 0, 0), TRUE);
@@ -349,22 +299,15 @@ namespace
                 Status(L"Changes are saved when you press Save or Play.");
                 return 0;
             }
-            if (id >= ID_KEY0 && id < ID_KEY0 + 16)
-            {
-                g_capturing = id - ID_KEY0;
-                ShowKeys();
-                return 0;
-            }
             switch (id)
             {
             case ID_PLAY: Play(); return 0;
             case ID_SAVE: Save(); return 0;
             case ID_BROWSE: Browse(); return 0;
-            case ID_RESET_KEYS:
-                for (int i = 0; i < 16; i++)
-                    g_settings.keys[i] = host::DefaultKey(i);
-                g_capturing = -1;
-                ShowKeys();
+            case ID_REMAP:
+                FromControls();
+                remap::Run(g_window, g_settings);
+                Status(L"Changes are saved when you press Save or Play.");
                 return 0;
             }
             break;
@@ -415,8 +358,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show)
     RECT r{ 0, 0, WIDTH, HEIGHT };
     DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
     AdjustWindowRect(&r, style, FALSE);
-    g_window = CreateWindowExW(0, wc.lpszClassName, L"Tokyo Mew Mew - Launcher", style, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, nullptr,
-        nullptr, instance, nullptr);
+    // MEW_OFFSCREEN (tests): the window opens off the screen and doesn't take the focus, for capturing it.
+    bool offscreen = getenv("MEW_OFFSCREEN") != nullptr;
+    g_window = CreateWindowExW(offscreen ? WS_EX_NOACTIVATE : 0, wc.lpszClassName, L"Tokyo Mew Mew - Launcher", style, offscreen ? -4000 : CW_USEDEFAULT,
+        offscreen ? 0 : CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, nullptr, nullptr, instance, nullptr);
     SendMessageW(g_window, WM_SETICON, ICON_BIG, LPARAM(theme::LoadAppIcon(48)));
     SendMessageW(g_window, WM_SETICON, ICON_SMALL, LPARAM(theme::LoadAppIcon(16)));
     g_form.Attach(g_window, WIDTH, HEIGHT, L"Tokyo Mew Mew", L"Toujou! Shin Mew Mew - Minna Issho ni Gohoushi Suru Nyan - in English, on PC");
@@ -429,22 +374,14 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show)
         Status(L"The game hasn't been built yet: run Setup.", theme::WARNING);
     else
         Status(L"Ready. Press Play.", theme::GOOD);
-    ShowWindow(g_window, show);
+    ShowWindow(g_window, offscreen ? SW_SHOWNOACTIVATE : show);
+    // MEW_OPEN_CONTROLS (tests): straight to the controls page.
+    if (getenv("MEW_OPEN_CONTROLS"))
+        PostMessageW(g_window, WM_COMMAND, ID_REMAP, 0);
 
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0))
     {
-        if (g_capturing >= 0 && (msg.message == WM_KEYDOWN || msg.message == WM_SYSKEYDOWN))
-        {
-            std::string name = KeyName(UINT(msg.wParam), msg.lParam);
-            if (!name.empty())
-            {
-                g_settings.keys[g_capturing] = name;
-                g_capturing = -1;
-                ShowKeys();
-            }
-            continue;
-        }
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }

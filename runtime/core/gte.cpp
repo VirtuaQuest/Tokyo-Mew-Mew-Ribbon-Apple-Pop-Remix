@@ -1,5 +1,6 @@
 // GTE, after the documented behaviour of the hardware (nocash's psx-spx): 44 bit MAC accumulators, saturation
 // flags, the FIFOs and the UNR divider.
+#include "state.h"
 #include "gte.h"
 #include <algorithm>
 #include <cstring>
@@ -700,5 +701,37 @@ namespace psx::gte
 
         if (FLAG & 0x7F87E000)
             FLAG |= 0x80000000;
+    }
+
+    void State(state::Stream& s)
+    {
+        s.Section(state::Tag("GTE "));
+        s.Do(V);
+        s.Do(RGBC);
+        s.Do(OTZ);
+        s.Do(IR);
+        s.Do(SXY);
+        s.Do(SZ);
+        s.Do(RGB);
+        s.Do(RES1);
+        s.Do(MAC);
+        s.Do(LZCS);
+        s.Do(LZCR);
+        s.Do(RT);
+        s.Do(TR);
+        s.Do(LLM);
+        s.Do(BK);
+        s.Do(LCM);
+        s.Do(FC);
+        s.Do(OFX);
+        s.Do(OFY);
+        s.Do(H);
+        s.Do(DQA);
+        s.Do(DQB);
+        s.Do(ZSF3);
+        s.Do(ZSF4);
+        s.Do(FLAG);
+        s.Do(g_sf);
+        s.Do(g_lm);
     }
 }

@@ -6,8 +6,11 @@
 #include <cstdint>
 #include <filesystem>
 
+namespace psx::state { class Stream; }
+
 namespace game::text
 {
+    void State(psx::state::Stream& s);
     void Install();
     // Loads translation/english.txt from the folder.
     bool LoadTranslation(const std::filesystem::path& folder);

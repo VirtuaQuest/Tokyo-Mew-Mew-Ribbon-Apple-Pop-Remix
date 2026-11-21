@@ -1,4 +1,5 @@
 // SPU: 24 ADPCM voices with ADSR envelopes, pitch modulation, noise, reverb, the SPU IRQ and CD audio.
+#include "../core/state.h"
 #include "hw.h"
 #include "spu.h"
 #include "../core/sched.h"
@@ -615,5 +616,44 @@ namespace psx::spu
         g_noiseTimer = 0;
         g_noiseLevel = 1;
         g_captureIndex = 0;
+    }
+}
+
+namespace psx::hw
+{
+    void SpuState(state::Stream& s)
+    {
+        s.Section(state::Tag("SPU "));
+        s.Bytes(g_ram16, sizeof(g_ram16));
+        s.Do(g_regs);
+        s.Do(g_v);
+        s.Do(g_spucnt);
+        s.Do(g_spustat);
+        s.Do(g_mainL);
+        s.Do(g_mainR);
+        s.Do(g_revOutL);
+        s.Do(g_revOutR);
+        s.Do(g_cdVolL);
+        s.Do(g_cdVolR);
+        s.Do(g_extVolL);
+        s.Do(g_extVolR);
+        s.Do(g_pmon);
+        s.Do(g_non);
+        s.Do(g_eon);
+        s.Do(g_endx);
+        s.Do(g_reverbBase);
+        s.Do(g_reverbPos);
+        s.Do(g_irqAddress);
+        s.Do(g_transferAddress);
+        s.Do(g_transferControl);
+        s.Do(g_rev);
+        s.Do(g_noiseTimer);
+        s.Do(g_noiseLevel);
+        s.Do(g_captureIndex);
+        s.Do(g_revInL);
+        s.Do(g_revInR);
+        s.Do(g_revOutLast);
+        s.Do(g_revOutPrev);
+        s.Do(g_revOdd);
     }
 }

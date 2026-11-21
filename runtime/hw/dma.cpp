@@ -1,5 +1,6 @@
 // DMA controller. Transfers finish at once (with a short delay before the interrupt), which is what games written
 // against the libraries expect: they wait on the channel's busy bit or its interrupt.
+#include "../core/state.h"
 #include "hw.h"
 #include "../core/mem.h"
 #include "../core/sched.h"
@@ -319,5 +320,18 @@ namespace psx::hw
         g_dpcr = 0x07654321;
         g_dicr = 0;
         g_pendingDone = 0;
+    }
+}
+
+namespace psx::hw
+{
+    void DmaState(state::Stream& s)
+    {
+        s.Section(state::Tag("DMA "));
+        s.Do(g_ch);
+        s.Do(g_dpcr);
+        s.Do(g_dicr);
+        s.Do(g_pendingDone);
+        s.Do(g_due);
     }
 }

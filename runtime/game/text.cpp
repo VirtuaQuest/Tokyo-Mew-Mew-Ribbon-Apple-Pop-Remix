@@ -17,6 +17,7 @@
 #include "game.h"
 #include "../core/exec.h"
 #include "../core/mem.h"
+#include "../core/state.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -982,6 +983,13 @@ namespace game::text
     }
 
     void SetDumpFolder(const fs::path& folder) { g_dumpFolder = folder; }
+
+    void State(psx::state::Stream& s)
+    {
+        s.Section(psx::state::Tag("TEXT"));
+        s.Do(g_arenaNext);
+        s.Do(g_drawingEnglish);
+    }
 
     // translation/english.txt: an entry is a line "@<hash>" and the English after it, up to the next "@" line.
     // Lines of the English are kept as forced line breaks; a line "--" starts a new page; lines starting with '#'

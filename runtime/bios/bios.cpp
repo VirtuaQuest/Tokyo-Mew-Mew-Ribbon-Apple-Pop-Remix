@@ -1,5 +1,6 @@
 // HLE BIOS. The kernel's data lives in the low 64 KB of RAM where the real one keeps it (tables at 0x100, TCBs,
 // event blocks), so code that peeks at it finds it; the functions themselves are native.
+#include "../core/state.h"
 #include "bios.h"
 #include "memcard.h"
 #include "../core/exec.h"
@@ -1128,4 +1129,35 @@ namespace psx::bios
         return true;
     }
 
+    void State(state::Stream& s)
+    {
+        s.Section(state::Tag("BIOS"));
+        s.Do(g_customExit);
+        s.Do(g_clearPad);
+        s.Do(g_clearRCnt);
+        s.Do(g_padBuf);
+        s.Do(g_padSize);
+        s.Do(g_padStarted);
+        s.Do(g_padOutdated);
+        s.Do(g_randSeed);
+        s.Do(g_heapStart);
+        s.Do(g_heapSize);
+        s.Do(g_cardEvents);
+        s.Do(g_files);
+        uint32_t n = uint32_t(g_listing.size());
+        s.Do(n);
+        if (s.Loading())
+            g_listing.assign(std::min<uint32_t>(n, 16), {});
+        for (auto& e : g_listing)
+        {
+            s.Do(e.name);
+            s.Do(e.size);
+            s.Do(e.firstBlock);
+        }
+        uint64_t next = g_listingNext;
+        s.Do(next);
+        g_listingNext = size_t(next);
+        s.Do(g_listingPort);
+        s.Do(g_listingPattern);
+    }
 }
