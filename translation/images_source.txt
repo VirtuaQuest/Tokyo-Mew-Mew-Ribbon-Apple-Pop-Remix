@@ -74,7 +74,15 @@ D_SYSTEM.BIN 40420 21 | Parasite Anima
 D_SYSTEM.BIN 40420 23 | RDA Chimera
 
 # Title screen and extras.
+# The title logo (pack 5843c4dc945e1c08, dumped with --dump-text): furigana cleared, the name and the ribbon in English.
+dump:dumps/5843c4dc945e1c08.bin 0 0 box=58,2,70,13 text=rgb:248,120,184;232,64,152 |
+dump:dumps/5843c4dc945e1c08.bin 0 0 box=56,14,70,38 text=not:184,0,112;208,208,0;0,0,0 fill=244 outline=181 bg=208 scale=2 | Tokyo
+dump:dumps/5843c4dc945e1c08.bin 0 0 box=44,52,220,49 text=not:184,0,112;0,0,0 fill=244 outline=181 bg=208 scale=4 | Mew Mew
+dump:dumps/5843c4dc945e1c08.bin 0 0 box=84,113,142,20 text=not:184,0,56 fill=244 outline=85 bg=85 | Enter the New Mew Mew!
+dump:dumps/5843c4dc945e1c08.bin 0 0 box=48,133,199,25 text=not:184,0,56;208,208,0;0,0,0 fill=244 outline=85 bg=85 scale=1 | Let's all serve you together, nya!
 D_SYSTEM.BIN 262572 0 | Press any button
+D_SYSTEM.BIN 262572 2 box=11,0,133,16 text=1,2,3 fill=1 outline=3 draw=13,0,121,16 | Kodansha, TV Aichi, Tokyo
+D_SYSTEM.BIN 262572 3 box=0,0,144,16 text=1,2,3 fill=3 outline=1 draw=0,0,144,16 | Mew Mew Prod. Committee
 D_SYSTEM.BIN 262572 4 text=inside | New Game
 D_SYSTEM.BIN 262572 5 text=inside | Continue
 D_SYSTEM.BIN 262572 6 text=inside | Explore
