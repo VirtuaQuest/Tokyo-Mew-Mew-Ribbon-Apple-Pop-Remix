@@ -161,6 +161,9 @@ namespace psx::hw
             // The SPU takes about 1/10 s of headroom; drop the oldest beyond that.
             g_audio.push_back(l);
             g_audio.push_back(r);
+            static const bool log = getenv("MEW_AUDIO_LOG") != nullptr;
+            if (g_audio.size() > 44100 && log)
+                fprintf(stderr, "[cd audio] overflow: dropping samples\n");
             while (g_audio.size() > 44100)
                 g_audio.pop_front();
         }
@@ -738,6 +741,19 @@ namespace psx::hw
     void CdGetAudio(int16_t* out, int frames)
     {
         std::lock_guard lock(g_audioLock);
+        static const bool log = getenv("MEW_AUDIO_LOG") != nullptr;
+        static bool playing;
+        static int64_t silentFrames;
+        if (log)
+        {
+            bool enough = g_audio.size() >= size_t(frames) * 2;
+            if (playing && !enough && g_state == State::Reading)
+                fprintf(stderr, "[cd audio] underrun: %zu of %d frames while reading\n", g_audio.size() / 2, frames);
+            if (!playing && enough && silentFrames)
+                fprintf(stderr, "[cd audio] resumed after %.1f ms of silence\n", silentFrames * 1000.0 / 44100);
+            silentFrames = enough ? 0 : silentFrames + frames;
+            playing = enough;
+        }
         for (int i = 0; i < frames; i++)
         {
             int16_t l = 0, r = 0;

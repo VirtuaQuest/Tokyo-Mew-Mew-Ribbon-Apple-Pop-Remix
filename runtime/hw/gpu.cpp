@@ -11,6 +11,12 @@
 #include <cstdio>
 #include <cstring>
 #include <vector>
+#include <intrin.h>
+#include <atomic>
+#include <condition_variable>
+#include <functional>
+#include <mutex>
+#include <thread>
 
 namespace psx::gpu
 {
@@ -67,6 +73,10 @@ namespace psx::hw
         VramWriteHook g_uploadHook;
 
         uint32_t g_gpuReadLatch;
+
+        // Profiling (g_options.profile): TSC ticks per kind of command.
+        uint64_t g_profTicks[5];
+        int g_profKind;
 
         // Optional: which primitive of the frame last wrote each native pixel.
         bool g_trackIds;
@@ -146,52 +156,68 @@ namespace psx::hw
             }
         }
 
-        // Shades and writes one pixel at internal resolution coordinates. r, g, b: 8 bit shading color.
-        inline void Plot(const Shader& s, int px, int py, int r, int g, int b, uint32_t u, uint32_t v, bool dither)
+        // A pixel's color before it meets what is already there: the texel (if any) shaded by the vertex color.
+        struct Source
+        {
+            int r, g, b;
+            bool blend, dither;
+            uint32_t maskBit;
+        };
+
+        // False when the texel is transparent (nothing is drawn).
+        inline bool Shade(const Shader& s, int r, int g, int b, uint32_t u, uint32_t v, bool dither, Source& o)
+        {
+            o.blend = s.semi;
+            o.maskBit = g_maskSet ? 1 : 0;
+            o.dither = dither;
+            if (s.textured)
+            {
+                uint16_t t = FetchTexel(s, u, v);
+                if (t == 0)
+                    return false;
+                if (s.semi)
+                    o.blend = (t & 0x8000) != 0;
+                o.maskBit |= t >> 15;
+                int tr = t & 31, tg = (t >> 5) & 31, tb = (t >> 10) & 31;
+                if (s.raw)
+                {
+                    o.r = Expand5(tr);
+                    o.g = Expand5(tg);
+                    o.b = Expand5(tb);
+                    o.dither = false;
+                }
+                else if (g_trueColor)
+                {
+                    o.r = std::min(255, Expand5(tr) * r >> 7);
+                    o.g = std::min(255, Expand5(tg) * g >> 7);
+                    o.b = std::min(255, Expand5(tb) * b >> 7);
+                }
+                else
+                {
+                    o.r = std::min(255, tr * r >> 4);
+                    o.g = std::min(255, tg * g >> 4);
+                    o.b = std::min(255, tb * b >> 4);
+                }
+            }
+            else
+            {
+                o.r = r;
+                o.g = g;
+                o.b = b;
+            }
+            return true;
+        }
+
+        // Blends a shaded color into one pixel at internal resolution coordinates.
+        inline void Write(const Shader& s, int px, int py, const Source& src)
         {
             uint32_t* dst = &g_vram32[py * W32 + px];
             uint32_t d = *dst;
             if (g_maskCheck && (d & 0x01000000))
                 return;
-
-            bool blend = s.semi;
-            uint32_t maskBit = g_maskSet ? 1 : 0;
-            int cr, cg, cb;
-            if (s.textured)
-            {
-                uint16_t t = FetchTexel(s, u, v);
-                if (t == 0)
-                    return;
-                if (s.semi)
-                    blend = (t & 0x8000) != 0;
-                maskBit |= t >> 15;
-                int tr = t & 31, tg = (t >> 5) & 31, tb = (t >> 10) & 31;
-                if (s.raw)
-                {
-                    cr = Expand5(tr);
-                    cg = Expand5(tg);
-                    cb = Expand5(tb);
-                    dither = false;
-                }
-                else if (g_trueColor)
-                {
-                    cr = std::min(255, Expand5(tr) * r >> 7);
-                    cg = std::min(255, Expand5(tg) * g >> 7);
-                    cb = std::min(255, Expand5(tb) * b >> 7);
-                }
-                else
-                {
-                    cr = std::min(255, tr * r >> 4);
-                    cg = std::min(255, tg * g >> 4);
-                    cb = std::min(255, tb * b >> 4);
-                }
-            }
-            else
-            {
-                cr = r;
-                cg = g;
-                cb = b;
-            }
+            int cr = src.r, cg = src.g, cb = src.b;
+            bool blend = src.blend, dither = src.dither;
+            uint32_t maskBit = src.maskBit;
 
             if (!g_trueColor)
             {
@@ -243,6 +269,132 @@ namespace psx::hw
                 g_vram16[(py / S) * VRAM_W + px / S] = To16(out);
         }
 
+        // Shades and writes one pixel at internal resolution coordinates. r, g, b: 8 bit shading color.
+        inline void Plot(const Shader& s, int px, int py, int r, int g, int b, uint32_t u, uint32_t v, bool dither)
+        {
+            if (g_maskCheck && (g_vram32[py * W32 + px] & 0x01000000))
+                return;
+            Source src;
+            if (Shade(s, r, g, b, u, v, dither, src))
+                Write(s, px, py, src);
+        }
+
+        void ParallelRows(int a, int b, const std::function<void(int, int)>& fn);
+
+        // A screen-aligned block of texels mapped one to one (a sprite, or a quad drawn like one). Each texel is
+        // fetched and shaded once and then written to all its sub-pixels, which at higher scales is most of the
+        // work saved, and neighbouring texels can't bleed in at the edges.
+        void DrawSprite(const Shader& s, int x, int y, int w, int h, uint32_t u0, uint32_t v0, bool flipX, bool flipY,
+            int r, int g, int b, bool dither)
+        {
+            int nx0 = std::max(x, g_areaX1), nx1 = std::min(x + w, g_areaX2 + 1) - 1;
+            int ny0 = std::max(y, g_areaY1), ny1 = std::min(y + h, g_areaY2 + 1) - 1;
+            nx0 = std::max(nx0, 0);
+            ny0 = std::max(ny0, 0);
+            nx1 = std::min(nx1, VRAM_W - 1);
+            ny1 = std::min(ny1, VRAM_H - 1);
+            if (nx0 > nx1 || ny0 > ny1)
+                return;
+            bool opaqueFast = !g_maskCheck && !g_trackIds && !(dither && !g_trueColor);
+            auto rows = [&](int ra, int rb) {
+                for (int ny = ra; ny <= rb; ny++)
+                {
+                    int dy = ny - y;
+                    uint32_t v = flipY ? v0 - uint32_t(dy) : v0 + uint32_t(dy);
+                    for (int nx = nx0; nx <= nx1; nx++)
+                    {
+                        int dx = nx - x;
+                        uint32_t u = flipX ? u0 - uint32_t(dx) : u0 + uint32_t(dx);
+                        Source src;
+                        if (!Shade(s, r, g, b, u, v, dither, src))
+                            continue;
+                        if (opaqueFast && !src.blend)
+                        {
+                            // Not blended, no dithering, no mask test: the color doesn't depend on what is there, so
+                            // it is worked out once and the block filled.
+                            uint32_t out;
+                            if (g_trueColor)
+                                out = uint32_t(src.r) | uint32_t(src.g) << 8 | uint32_t(src.b) << 16 | src.maskBit << 24;
+                            else
+                                out = uint32_t(Expand5(uint32_t(src.r) >> 3)) | uint32_t(Expand5(uint32_t(src.g) >> 3)) << 8 |
+                                    uint32_t(Expand5(uint32_t(src.b) >> 3)) << 16 | src.maskBit << 24;
+                            uint32_t* row = &g_vram32[size_t(ny) * S * W32 + size_t(nx) * S];
+                            for (int sy = 0; sy < S; sy++, row += W32)
+                                for (int sx = 0; sx < S; sx++)
+                                    row[sx] = out;
+                            g_vram16[ny * VRAM_W + nx] = To16(out);
+                            continue;
+                        }
+                        for (int sy = 0; sy < S; sy++)
+                            for (int sx = 0; sx < S; sx++)
+                                Write(s, nx * S + sx, ny * S + sy, src);
+                    }
+                }
+            };
+            // Large sprites at higher scales are split among threads by native rows.
+            int64_t area = int64_t(nx1 - nx0 + 1) * (ny1 - ny0 + 1) * S * S;
+            if (S > 1 && area >= 60000 && g_options.threads > 1)
+                ParallelRows(ny0, ny1, rows);
+            else
+                rows(ny0, ny1);
+        }
+
+        // A quad that is really a sprite or a box: screen aligned, one color, and if textured, one texel per pixel. Fills the
+        // arguments for DrawSprite. The pixels covered and the texels read are the same as the polygon rules give.
+        struct QuadVertex
+        {
+            int x, y, u, v, r, g, b;
+        };
+        bool AsSprite(const QuadVertex* q, bool textured, int& x, int& y, int& w, int& h, int& u0, int& v0, bool& flipX, bool& flipY)
+        {
+            for (int k = 1; k < 4; k++)
+                if (q[k].r != q[0].r || q[k].g != q[0].g || q[k].b != q[0].b)
+                    return false;
+            int minX = std::min({ q[0].x, q[1].x, q[2].x, q[3].x }), maxX = std::max({ q[0].x, q[1].x, q[2].x, q[3].x });
+            int minY = std::min({ q[0].y, q[1].y, q[2].y, q[3].y }), maxY = std::max({ q[0].y, q[1].y, q[2].y, q[3].y });
+            if (maxX <= minX || maxY <= minY || maxX - minX >= 1024 || maxY - minY >= 512)
+                return false;
+            const QuadVertex *tl = nullptr, *tr = nullptr, *bl = nullptr, *br = nullptr;
+            for (int k = 0; k < 4; k++)
+            {
+                const QuadVertex& p = q[k];
+                if (p.x != minX && p.x != maxX)
+                    return false;
+                if (p.y != minY && p.y != maxY)
+                    return false;
+                const QuadVertex*& slot = p.y == minY ? (p.x == minX ? tl : tr) : (p.x == minX ? bl : br);
+                if (slot)
+                    return false;
+                slot = &p;
+            }
+            // The quad is split into triangles 0-1-2 and 1-2-3: together they must cover the rectangle, so the
+            // diagonal 1-2 must join opposite corners.
+            bool diag12 = (&q[1] == tl && &q[2] == br) || (&q[1] == br && &q[2] == tl) || (&q[1] == tr && &q[2] == bl) ||
+                (&q[1] == bl && &q[2] == tr);
+            if (!diag12)
+                return false;
+            int width = maxX - minX, height = maxY - minY;
+            x = minX;
+            y = minY;
+            w = width;
+            h = height;
+            if (!textured)
+            {
+                u0 = v0 = 0;
+                flipX = flipY = false;
+                return true;
+            }
+            if (tr->v != tl->v || bl->u != tl->u || br->u != tr->u || br->v != bl->v)
+                return false;
+            if (std::abs(tr->u - tl->u) != width || std::abs(bl->v - tl->v) != height)
+                return false;
+            u0 = tl->u;
+            v0 = tl->v;
+            flipX = tr->u < tl->u;
+            flipY = bl->v < tl->v;
+            return true;
+        }
+
         Shader MakeShader(bool textured, bool raw, bool semi, bool dither, uint32_t texpage, uint32_t clut)
         {
             Shader s{};
@@ -265,6 +417,95 @@ namespace psx::hw
             s.winAndV = ~(maskY * 8) & 0xFF;
             s.winOrV = (offY & maskY) * 8;
             return s;
+        }
+
+        // Draws rows [a, b] of a large primitive on several threads (the rows touch different pixels). The calling
+        // thread takes part and returns when all rows are done.
+        class RowPool
+        {
+        public:
+            explicit RowPool(int workers)
+            {
+                for (int i = 0; i < workers; i++)
+                    m_threads.emplace_back([this] { Work(); });
+            }
+            ~RowPool()
+            {
+                {
+                    std::lock_guard<std::mutex> lock(m_mutex);
+                    m_quit = true;
+                }
+                m_wake.notify_all();
+                for (auto& t : m_threads)
+                    t.join();
+            }
+            int Workers() const { return int(m_threads.size()); }
+            void Run(int a, int b, int chunk, const std::function<void(int, int)>& fn)
+            {
+                {
+                    std::lock_guard<std::mutex> lock(m_mutex);
+                    m_fn = &fn;
+                    m_a = a;
+                    m_b = b;
+                    m_chunk = chunk;
+                    m_next = a;
+                    m_busy = int(m_threads.size());
+                    m_generation++;
+                }
+                m_wake.notify_all();
+                Take();
+                std::unique_lock<std::mutex> lock(m_mutex);
+                m_done.wait(lock, [this] { return m_busy == 0; });
+                m_fn = nullptr;
+            }
+
+        private:
+            void Take()
+            {
+                for (;;)
+                {
+                    int start = m_next.fetch_add(m_chunk);
+                    if (start > m_b)
+                        return;
+                    (*m_fn)(start, std::min(start + m_chunk - 1, m_b));
+                }
+            }
+            void Work()
+            {
+                uint64_t seen = 0;
+                for (;;)
+                {
+                    {
+                        std::unique_lock<std::mutex> lock(m_mutex);
+                        m_wake.wait(lock, [&] { return m_quit || m_generation != seen; });
+                        if (m_quit)
+                            return;
+                        seen = m_generation;
+                    }
+                    Take();
+                    {
+                        std::lock_guard<std::mutex> lock(m_mutex);
+                        m_busy--;
+                    }
+                    m_done.notify_one();
+                }
+            }
+            std::vector<std::thread> m_threads;
+            std::mutex m_mutex;
+            std::condition_variable m_wake, m_done;
+            const std::function<void(int, int)>* m_fn = nullptr;
+            int m_a = 0, m_b = 0, m_chunk = 1, m_busy = 0;
+            std::atomic<int> m_next{ 0 };
+            uint64_t m_generation = 0;
+            bool m_quit = false;
+        };
+
+        void ParallelRows(int a, int b, const std::function<void(int, int)>& fn)
+        {
+            static RowPool pool(std::max(1, g_options.threads - 1));
+            int rows = b - a + 1;
+            int parts = (pool.Workers() + 1) * 3;
+            pool.Run(a, b, std::max(S, (rows + parts - 1) / parts), fn);
         }
 
         struct Vertex
@@ -315,8 +556,12 @@ namespace psx::hw
                 int64_t gx = (nx << 32) / det, gy = (ny << 32) / det;
                 gr.dx = gx / S;
                 gr.dy = gy / S;
-                // Value at internal pixel (x0, y0); rounding as the hardware does, half up.
-                gr.base = (int64_t(va) << 32) + (int64_t(1) << 31) + gx * (x0 - a.x * S) / S + gy * (y0 - a.y * S) / S;
+                // Value at internal pixel (x0, y0); rounding as the hardware does, half up. Above scale 1 each
+                // sub-pixel samples at its own centre within the native pixel (offsets -(S-1)/2S .. +(S-1)/2S), so
+                // rounding never reaches past the texels the native pixel would read: sampling at the sub-pixel's
+                // corner instead reaches the next texel at the far edge, which shows tile seams as lines.
+                gr.base = (int64_t(va) << 32) + (int64_t(1) << 31) + gx * (2 * (x0 - a.x * S) + 1 - S) / (2 * S) +
+                    gy * (2 * (y0 - a.y * S) + 1 - S) / (2 * S);
                 return gr;
             };
 
@@ -353,45 +598,75 @@ namespace psx::hw
             Edge e0 = edge(b, c), e1 = edge(c, a), e2 = edge(a, b);
 
             bool flatDither = s.dither && (gouraud || (s.textured && !s.raw));
-            for (int py = y0; py <= y1; py++)
-            {
-                int64_t w0 = e0.value, w1 = e1.value, w2 = e2.value;
-                int64_t r = gR.base, g = gG.base, bl = gB.base, u = gU.base, v = gV.base;
-                bool inside = false;
-                for (int px = x0; px <= x1; px++)
+            // Rows [ra, rb] of the triangle. Rows are independent, so large triangles are split among threads.
+            auto rows = [&](int ra, int rb) {
+                int64_t k = ra - y0;
+                Edge f0 = e0, f1 = e1, f2 = e2;
+                f0.value += f0.dy * k;
+                f1.value += f1.dy * k;
+                f2.value += f2.dy * k;
+                int64_t rBase = gR.base + gR.dy * k, gBase = gG.base + gG.dy * k, bBase = gB.base + gB.dy * k;
+                int64_t uBase = gU.base + gU.dy * k, vBase = gV.base + gV.dy * k;
+                for (int py = ra; py <= rb; py++)
                 {
-                    if ((w0 | w1 | w2) >= 0)
+                    int64_t w0 = f0.value, w1 = f1.value, w2 = f2.value;
+                    int64_t r = rBase, g = gBase, bl = bBase, u = uBase, v = vBase;
+                    bool inside = false;
+                    // At higher scales neighbouring sub-pixels usually read the same texel: shade it once.
+                    uint32_t lastU = ~0u, lastV = ~0u;
+                    bool lastShown = false;
+                    Source last{};
+                    for (int px = x0; px <= x1; px++)
                     {
-                        inside = true;
-                        int cr = a.r, cg = a.g, cb = a.b;
-                        if (gouraud)
+                        if ((w0 | w1 | w2) >= 0)
                         {
-                            cr = std::clamp(int(r >> 32), 0, 255);
-                            cg = std::clamp(int(g >> 32), 0, 255);
-                            cb = std::clamp(int(bl >> 32), 0, 255);
+                            inside = true;
+                            if (gouraud)
+                            {
+                                int cr = std::clamp(int(r >> 32), 0, 255);
+                                int cg = std::clamp(int(g >> 32), 0, 255);
+                                int cb = std::clamp(int(bl >> 32), 0, 255);
+                                Plot(s, px, py, cr, cg, cb, uint32_t(u >> 32), uint32_t(v >> 32), flatDither);
+                            }
+                            else
+                            {
+                                uint32_t tu = uint32_t(u >> 32), tv = uint32_t(v >> 32);
+                                if (tu != lastU || tv != lastV)
+                                {
+                                    lastU = tu;
+                                    lastV = tv;
+                                    lastShown = Shade(s, a.r, a.g, a.b, tu, tv, flatDither, last);
+                                }
+                                if (lastShown)
+                                    Write(s, px, py, last);
+                            }
                         }
-                        Plot(s, px, py, cr, cg, cb, uint32_t(u >> 32), uint32_t(v >> 32), flatDither);
+                        else if (inside)
+                            break; // Triangles are convex: once out again, the row is done.
+                        w0 += f0.dx;
+                        w1 += f1.dx;
+                        w2 += f2.dx;
+                        r += gR.dx;
+                        g += gG.dx;
+                        bl += gB.dx;
+                        u += gU.dx;
+                        v += gV.dx;
                     }
-                    else if (inside)
-                        break; // Triangles are convex: once out again, the row is done.
-                    w0 += e0.dx;
-                    w1 += e1.dx;
-                    w2 += e2.dx;
-                    r += gR.dx;
-                    g += gG.dx;
-                    bl += gB.dx;
-                    u += gU.dx;
-                    v += gV.dx;
+                    f0.value += f0.dy;
+                    f1.value += f1.dy;
+                    f2.value += f2.dy;
+                    rBase += gR.dy;
+                    gBase += gG.dy;
+                    bBase += gB.dy;
+                    uBase += gU.dy;
+                    vBase += gV.dy;
                 }
-                e0.value += e0.dy;
-                e1.value += e1.dy;
-                e2.value += e2.dy;
-                gR.base += gR.dy;
-                gG.base += gG.dy;
-                gB.base += gB.dy;
-                gU.base += gU.dy;
-                gV.base += gV.dy;
-            }
+            };
+            int64_t area = int64_t(x1 - x0 + 1) * (y1 - y0 + 1);
+            if (area >= 60000 && g_options.threads > 1)
+                ParallelRows(y0, y1, rows);
+            else
+                rows(y0, y1);
         }
 
         void Polygon()
@@ -436,6 +711,23 @@ namespace psx::hw
             if (!textured)
                 raw = false;
             Shader s = MakeShader(textured, raw, semi, dither, textured ? texpage : g_drawMode, clut);
+            if (quad && g_options.spriteQuads)
+            {
+                QuadVertex q[4];
+                for (int k = 0; k < 4; k++)
+                    q[k] = { v[k].x, v[k].y, v[k].u, v[k].v, v[k].r, v[k].g, v[k].b };
+                int x, y, w, h, u0, v0;
+                bool flipX, flipY;
+                if (AsSprite(q, textured, x, y, w, h, u0, v0, flipX, flipY))
+                {
+                    g_profKind = 1;
+                    g_drawCount++;
+                    // Dithering as the triangles would: Gouraud shading or a modulated texture.
+                    DrawSprite(s, x, y, w, h, uint32_t(u0), uint32_t(v0), flipX, flipY, v[0].r, v[0].g, v[0].b,
+                        s.dither && (gouraud || (textured && !s.raw)));
+                    return;
+                }
+            }
             DrawTriangle(s, v[0], v[1], v[2], gouraud);
             if (quad)
                 DrawTriangle(s, v[1], v[2], v[3], gouraud);
@@ -481,24 +773,7 @@ namespace psx::hw
             Shader s = MakeShader(textured, raw, semi, false, g_drawMode, clut);
             bool flipX = (g_drawMode >> 12) & 1, flipY = (g_drawMode >> 13) & 1;
             int r = c & 0xFF, g = (c >> 8) & 0xFF, b = (c >> 16) & 0xFF;
-
-            int x0 = std::max(x * S, g_areaX1 * S), x1 = std::min((x + w) * S, (g_areaX2 + 1) * S) - 1;
-            int y0 = std::max(y * S, g_areaY1 * S), y1 = std::min((y + h) * S, (g_areaY2 + 1) * S) - 1;
-            x0 = std::max(x0, 0);
-            y0 = std::max(y0, 0);
-            x1 = std::min(x1, W32 - 1);
-            y1 = std::min(y1, VRAM_H * S - 1);
-            for (int py = y0; py <= y1; py++)
-            {
-                int dy = py / S - y;
-                uint32_t v = flipY ? v0 - uint32_t(dy) : v0 + uint32_t(dy);
-                for (int px = x0; px <= x1; px++)
-                {
-                    int dx = px / S - x;
-                    uint32_t u = flipX ? u0 - uint32_t(dx) : u0 + uint32_t(dx);
-                    Plot(s, px, py, r, g, b, u, v, false);
-                }
-            }
+            DrawSprite(s, x, y, w, h, u0, v0, flipX, flipY, r, g, b, false);
         }
 
         void DrawLine(const Shader& s, Vertex a, Vertex b, bool gouraud)
@@ -653,6 +928,16 @@ namespace psx::hw
 
         void UploadPixel(uint16_t p)
         {
+            uint64_t t = g_options.profile ? __rdtsc() : 0;
+            struct Done
+            {
+                uint64_t t;
+                ~Done()
+                {
+                    if (t)
+                        g_profTicks[4] += __rdtsc() - t;
+                }
+            } done{ t };
             int x = (g_xX + g_xI % g_xW) & (VRAM_W - 1);
             int y = (g_xY + g_xI / g_xW) & (VRAM_H - 1);
             g_xI++;
@@ -703,7 +988,22 @@ namespace psx::hw
             return 1;
         }
 
+        void ExecuteCommand();
         void Execute()
+        {
+            if (!g_options.profile)
+            {
+                ExecuteCommand();
+                return;
+            }
+            uint32_t op = g_cmd[0] >> 24;
+            g_profKind = op < 0x40 ? 0 : op < 0x60 ? 0 : op < 0x80 ? 2 : 3;
+            uint64_t t = __rdtsc();
+            ExecuteCommand();
+            g_profTicks[g_profKind] += __rdtsc() - t;
+        }
+
+        void ExecuteCommand()
         {
             uint32_t c = g_cmd[0];
             uint32_t op = c >> 24;
@@ -1030,6 +1330,16 @@ namespace psx::gpu
     }
 
     void SetFrameCallback(FrameCallback cb) { g_frameCallback = cb; }
+
+    void TakeProfile(double out[5])
+    {
+        // The TSC runs at the base clock (about 2.8 GHz on this kind of CPU); good enough for comparing.
+        for (int i = 0; i < 5; i++)
+        {
+            out[i] = double(g_profTicks[i]) / 2.8e6;
+            g_profTicks[i] = 0;
+        }
+    }
 
     uint32_t TakeDrawCount()
     {

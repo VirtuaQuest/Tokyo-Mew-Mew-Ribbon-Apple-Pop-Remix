@@ -4,6 +4,8 @@
 //   --game <cue or bin>   The disc image.
 //   --settings <ini>      Settings file (default: settings.ini next to this program).
 //   --interpreter         Run the game's code in the interpreter only (for comparing with the recompiled code).
+//   --gpu-threads <n>     Threads for drawing large primitives (1: draw on the emulation thread only).
+//   --no-sprite-quads     Draw every quad as two triangles (to compare with the sprite path for screen aligned quads).
 //   --headless            No window or sound; runs as fast as it can (tests).
 //   --frames <n>          Quit after n frames.
 //   --shot <frame>[,...]  Save a screenshot at these frames (into --out, default "shots").
@@ -165,13 +167,14 @@ namespace
         SDL_PutAudioStreamData(g_audio, samples, frames * 4);
     }
 
-    // Keeps about 70 ms of sound queued by playing very slightly faster or slower.
+    // Keeps about 100 ms of sound queued by playing very slightly faster or slower: enough that a frame which takes
+    // longer than usual doesn't run the queue dry (which is heard as crackling).
     void AdjustAudioRate()
     {
         if (!g_audio)
             return;
         int queued = SDL_GetAudioStreamQueued(g_audio) / 4;
-        const int target = 44100 * 70 / 1000;
+        const int target = 44100 * 100 / 1000;
         if (queued > target * 4)
         {
             SDL_ClearAudioStream(g_audio);
@@ -317,9 +320,36 @@ namespace
     }
 
     // Called by the GPU at the start of each vblank: show the frame, read the controls, keep time.
+    // Headless runs: how long each frame took to emulate, to find frames too slow for real time.
+    Clock::time_point g_lastFrameAt;
+    double g_slowestFrameMs;
+    uint64_t g_slowFrames; // Slower than a frame at 59.8 Hz.
+
     void OnFrame()
     {
         g_frame++;
+        if (g_headless)
+        {
+            // MEW_SLOW_LOG: list the slow frames, with where the GPU's time went.
+            static const bool log = (psx::gpu::g_options.profile = getenv("MEW_SLOW_LOG") != nullptr);
+            double prof[5];
+            psx::gpu::TakeProfile(prof);
+            uint32_t draws = log ? psx::gpu::TakeDrawCount() : 0; // (--trace-pc counts draws itself otherwise)
+            auto t = Clock::now();
+            if (g_frame > 1)
+            {
+                double ms = std::chrono::duration<double, std::milli>(t - g_lastFrameAt).count();
+                g_slowestFrameMs = std::max(g_slowestFrameMs, ms);
+                if (ms > 16.7)
+                {
+                    g_slowFrames++;
+                    if (log)
+                        fprintf(stderr, "[slow] frame %llu %.1f ms, %u draws; gpu ms: poly %.1f sprite-quad %.1f rect %.1f copy/fill %.1f upload %.1f\n",
+                            (unsigned long long)g_frame, ms, draws, prof[0], prof[1], prof[2], prof[3], prof[4]);
+                }
+            }
+            g_lastFrameAt = t;
+        }
         if (!g_extractDir.empty())
         {
             host::assets::OnFrame(g_frame, g_extractDir);
@@ -435,6 +465,10 @@ int main(int argc, char** argv)
             gamePath = fs::u8path(next());
         else if (a == "--settings")
             settingsPath = fs::u8path(next());
+        else if (a == "--gpu-threads")
+            psx::gpu::g_options.threads = std::clamp(atoi(next().c_str()), 1, 16);
+        else if (a == "--no-sprite-quads")
+            psx::gpu::g_options.spriteQuads = false;
         else if (a == "--interpreter")
             psx::g_interpretOnly = true;
         else if (a == "--headless")
@@ -587,6 +621,9 @@ int main(int argc, char** argv)
     double seconds = std::chrono::duration<double>(Clock::now() - started).count();
     fprintf(stderr, "[main] %llu frames in %.1f s (%.1f fps), %llu blocks, %llu interpreter entries\n", (unsigned long long)g_frame, seconds,
         g_frame / std::max(seconds, 0.001), (unsigned long long)psx::g_statBlocks, (unsigned long long)psx::g_statInterpreted);
+    if (g_headless)
+        fprintf(stderr, "[main] slowest frame %.1f ms, %llu frames slower than real time\n", g_slowestFrameMs,
+            (unsigned long long)g_slowFrames);
 
     if (g_wav)
     {
