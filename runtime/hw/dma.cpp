@@ -259,8 +259,13 @@ namespace psx::hw
         if (o == 0x70)
         {
             g_dpcr = v;
+            // Enabling a channel starts a transfer that was waiting for it. Not one that has already run and only
+            // waits to report its end (its busy bit is still set until then): starting that again would send the
+            // rest of its memory (its block count is 0 now) and end it early, which upsets the libraries' queue of
+            // GPU transfers (the CD-ROM driver writes DPCR while one is finishing: the status screen broke).
             for (int ch = 0; ch < 7; ch++)
-                TryStart(ch);
+                if (!(g_pendingDone & (1u << ch)))
+                    TryStart(ch);
             return;
         }
         if (o == 0x74)

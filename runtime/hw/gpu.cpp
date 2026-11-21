@@ -944,6 +944,8 @@ namespace psx::hw
             uint16_t p16 = uint16_t((r >> 3) | (g >> 3) << 5 | (b >> 3) << 10);
             uint32_t p32 = g_trueColor ? (r | g << 8 | b << 16) : From16(p16);
             g_drawCount++;
+            if (g_dmaLog && w * h >= 4096)
+                fprintf(stderr, "[gpu] fill %d,%d %dx%d %04X (pc %08X)\n", x, y, w, h, p16, g_cpu.pc);
             for (int yy = 0; yy < h; yy++)
             {
                 int vy = (y + yy) & (VRAM_H - 1);
@@ -973,6 +975,8 @@ namespace psx::hw
             int dx = int(g_cmd[2] & 0x3FF), dy = int((g_cmd[2] >> 16) & 0x1FF);
             int w = int(((g_cmd[3] & 0xFFFF) - 1) & 0x3FF) + 1, h = int((((g_cmd[3] >> 16) & 0xFFFF) - 1) & 0x1FF) + 1;
             g_drawCount++;
+            if (g_dmaLog)
+                fprintf(stderr, "[gpu] copy %d,%d -> %d,%d %dx%d (pc %08X)\n", sx, sy, dx, dy, w, h, g_cpu.pc);
             // Through a buffer, so overlapping copies read the source as it was.
             std::vector<uint16_t> n(size_t(w) * h);
             std::vector<uint32_t> hi(size_t(w) * S * h * S);
