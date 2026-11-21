@@ -26,6 +26,7 @@ namespace game::images
             int scaleX = 1, scaleY = 1; // "2", or "1x2" for tall lettering.
             int dx = 0, dy = 0, dw = 0, dh = 0; // Where to draw the English, if not the box ("@x,y,w,h").
             int background = -1;                 // What erased pixels become, if one colour ("#n").
+            bool columns = false;                // Rebuild the background by columns ("v").
             std::string english;      // "|" breaks a line.
         };
 
@@ -137,34 +138,44 @@ namespace game::images
             // The colour put back is the commonest one the row has in the box apart from the writing (transparent
             // above a bar, the bar's colour along it); a row that is all writing takes the commonest colour of the
             // whole row outside it.
-            for (int y = y0; y < y1; y++)
+            // "v": by columns instead (backgrounds of vertical stripes).
+            auto commonest = [](const int* c) {
+                int best = -1, n = 0;
+                for (int v = 0; v < 256; v++)
+                    if (c[v] > n)
+                    {
+                        n = c[v];
+                        best = v;
+                    }
+                return best;
+            };
+            int lines = p.columns ? x1 - x0 : y1 - y0;
+            for (int l = 0; l < lines; l++)
             {
                 int counts[256] = {}, outside[256] = {};
-                for (int x = 0; x < im.w; x++)
+                // Only near the box: 24 pixels either side of it along the line.
+                int length = p.columns ? im.h : im.w;
+                int near0 = std::max(0, (p.columns ? y0 : x0) - 24), near1 = std::min(length, (p.columns ? y1 : x1) + 24);
+                for (int k = near0; k < near1; k++)
                 {
+                    int x = p.columns ? x0 + l : k, y = p.columns ? k : y0 + l;
                     if (marked[size_t(y) * im.w + x])
                         continue;
-                    int v = im.Get(x, y);
-                    (x >= x0 && x < x1 ? counts : outside)[v]++;
+                    bool in = p.columns ? (y >= y0 && y < y1) : (x >= x0 && x < x1);
+                    (in ? counts : outside)[im.Get(x, y)]++;
                 }
-                auto commonest = [](const int* c) {
-                    int best = -1, n = 0;
-                    for (int v = 0; v < 256; v++)
-                        if (c[v] > n)
-                        {
-                            n = c[v];
-                            best = v;
-                        }
-                    return best;
-                };
                 int value = p.background >= 0 ? p.background : commonest(counts);
                 if (value < 0)
                     value = commonest(outside);
                 if (value < 0)
                     value = 0;
-                for (int x = x0; x < x1; x++)
+                int from = p.columns ? y0 : x0, to = p.columns ? y1 : x1;
+                for (int k = from; k < to; k++)
+                {
+                    int x = p.columns ? x0 + l : k, y = p.columns ? k : y0 + l;
                     if (marked[size_t(y) * im.w + x])
                         im.Set(x, y, value);
+                }
             }
 
             // Draw: bold if it fits the box, centred on it; outlined all round.
@@ -232,6 +243,8 @@ namespace game::images
                     sscanf_s(extra.c_str() + 1, "%d,%d,%d,%d", &p.dx, &p.dy, &p.dw, &p.dh);
                 else if (extra.size() > 1 && extra[0] == '#')
                     p.background = atoi(extra.c_str() + 1);
+                else if (extra == "v")
+                    p.columns = true;
             }
             // "*": no particular indices, the whole box is cleared.
             std::stringstream list(text == "*" ? std::string() : text);
@@ -239,6 +252,10 @@ namespace game::images
             while (std::getline(list, item, ','))
                 p.text.push_back(atoi(item.c_str()));
             p.english = bar + 3 <= line.size() ? line.substr(bar + 3) : std::string();
+            // The font's own codes for the two symbols it has.
+            for (auto [utf8, code] : { std::pair<const char*, char>{ "âª", '' }, { "â¥", '' } })
+                for (size_t at; (at = p.english.find(utf8)) != std::string::npos;)
+                    p.english.replace(at, 3, 1, code);
             g_patches[strtoull(hash.c_str(), nullptr, 16)].push_back(p);
             g_count++;
         }

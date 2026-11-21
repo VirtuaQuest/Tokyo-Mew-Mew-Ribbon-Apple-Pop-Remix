@@ -81,6 +81,31 @@ def analyse(px, w, h, box, text, given=()):
     elif text == 'inside':
         # Writing among decorations: the colours found (nearly) only in the middle of the picture.
         tset = [v for v, n in counts.items() if n >= 0.9 * total[v] and n >= 6]
+    elif text.startswith('notregion:'):
+        # Background sampled from a clean part of the picture: text=notregion:x0,y0,x1,y1 keeps the colours found
+        # there (3 pixels or more); everything else in the box is the writing.
+        x0, y0, x1, y1 = (int(v) for v in text[10:].split(','))
+        found = collections.Counter(px[y * w + x] for y in range(y0, y1) for x in range(x0, x1))
+        tset = sorted(v for v in counts if found[v] < 3)
+    elif text.startswith('not:'):
+        # Colours of an 8 bit picture's background: text=not:R,G,B;... makes everything else in the box the writing
+        # (entries within 10 of a background colour are kept).
+        n = len(entries(PACK)); po = 4 + n * 16 + 4
+        pal = [struct.unpack_from('<H', PACK, po + i * 2)[0] for i in range(256)]
+        keep = [tuple(int(v) for v in c.split(',')) for c in text[4:].split(';')]
+        def bgc(i):
+            r, g, b = (pal[i] & 31) * 8, ((pal[i] >> 5) & 31) * 8, ((pal[i] >> 10) & 31) * 8
+            return any(abs(r - R) + abs(g - G) + abs(b - B) <= 10 for R, G, B in keep)
+        tset = sorted(v for v in counts if not bgc(v))
+    elif text.startswith('rgb'):
+        # Colours of an 8 bit picture: text=rgb:R,G,B;R,G,B... takes the palette entries within 48 of any of them.
+        n = len(entries(PACK)); po = 4 + n * 16 + 4
+        pal = [struct.unpack_from('<H', PACK, po + i * 2)[0] for i in range(256)]
+        want = [tuple(int(v) for v in c.split(',')) for c in text[4:].split(';')]
+        def near(i):
+            r, g, b = (pal[i] & 31) * 8, ((pal[i] >> 5) & 31) * 8, ((pal[i] >> 10) & 31) * 8
+            return any(abs(r - R) + abs(g - G) + abs(b - B) <= 48 for R, G, B in want)
+        tset = sorted(v for v in counts if near(v))
     elif text == '*':
         tset = []
     else:
@@ -139,8 +164,18 @@ def main():
         px = pixels(pack, e, four)
         w, h = e[1], e[2]
         box = tuple(int(v) for v in opts['box'].split(',')) if 'box' in opts else None
+        global PACK
+        PACK = pack
         box, tset, fill, outline = analyse(px, w, h, box, opts.get('text', 'auto'), opts)
-        fill = int(opts.get('fill', fill)); outline = int(opts.get('outline', outline))
+        def colour(spec, default):
+            # A colour index, or rgb:R,G,B for the nearest entry of an 8 bit picture's palette.
+            if spec is None: return default
+            if not spec.startswith('rgb:'): return int(spec)
+            r, g, b = (int(v) for v in spec[4:].split(','))
+            n = len(entries(pack)); po = 4 + n * 16 + 4
+            pal = [struct.unpack_from('<H', pack, po + i * 2)[0] for i in range(256)]
+            return min(range(1, 256), key=lambda i: ((pal[i] & 31) * 8 - r) ** 2 + (((pal[i] >> 5) & 31) * 8 - g) ** 2 + (((pal[i] >> 10) & 31) * 8 - b) ** 2)
+        fill = colour(opts.get('fill'), fill); outline = colour(opts.get('outline'), outline)
         scale = opts.get('scale', 'auto')
         if scale == 'auto':
             # Double size when it fits; tall letters (double height) when only the width is short; else normal.
@@ -152,7 +187,7 @@ def main():
             else:
                 scale = '1'
         lines.append('%016x %d %d %d %d %d %d %d %s %s | %s' % (fnv(pack), index, box[0], box[1], box[2], box[3], fill, outline,
-                     ','.join(map(str, tset)) if tset else '*', scale + (' @' + opts['draw'] if 'draw' in opts else '') + (' #' + opts['bg'] if 'bg' in opts else ''), english))
+                     ','.join(map(str, tset)) if tset else '*', scale + (' @' + opts['draw'] if 'draw' in opts else '') + (' #' + opts['bg'] if 'bg' in opts else '') + (' v' if opts.get('dir') == 'v' else ''), english))
         if previews:
             preview(previews, f, offset, index, pack, e, four, px, box)
     open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
