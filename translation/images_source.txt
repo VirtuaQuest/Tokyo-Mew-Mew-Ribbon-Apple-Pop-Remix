@@ -159,3 +159,6 @@ D_SYSTEM.BIN 1215948 4 | Item Exchange
 # The notice at start-up (8 bit picture).
 D_SYSTEM.BIN 1194300 0 box=160,126,80,84 bg=251 text=47,48,49,50,52,56,57,58,59,60,61,62,63,97,98,99,100,101,102,103,104,105,106,107,109,110,120,121,137,144,146,147,148,149,165,166,167,168,197,198,199,212,213,219,225,226,229,231,232,233,234,235,237,239,240,241,242,243,244,245 scale=1 |
 D_SYSTEM.BIN 1194300 0 box=2,128,160,76 text=* fill=232 outline=168 scale=1x2 | When you play,|keep your room|bright, nya!
+
+# The caption in the opening (a pack that only unpacks right in place: made from a dump of it, see images.py).
+dump:dumps/9e4b6991e02bbcc5.bin 0 0 | It happened...|one summer day.

@@ -1,6 +1,7 @@
 # images.py DISC_FOLDER SOURCE OUT [PREVIEWS]: writes translation/images.txt from a list of the pictures to change.
 #
-# SOURCE lines: FILE OFFSET INDEX [box=x,y,w,h] [text=auto|*|i,j,...] [fill=n] [outline=n] [scale=n] | English
+# SOURCE lines: FILE OFFSET INDEX (FILE "dump:dumps/<hash>.bin" reads a pack dumped by MewMewCli --dump-text from
+# the folder, OFFSET then unused) [box=x,y,w,h] [text=auto|*|i,j,...] [fill=n] [outline=n] [scale=n] | English
 #   FILE OFFSET: where the LZSS stream of the pack starts in the game's data file (the folder holds the files copied
 #   from the disc). INDEX: the image in the pack. Without box=, the box is found from the text indices.
 #   text=auto finds the indices that are the writing: those that occur (nearly) only inside the box. text=* clears
@@ -126,8 +127,13 @@ def main():
         parts = spec.split()
         f, offset, index = parts[0], int(parts[1]), int(parts[2])
         opts = dict(p.split('=', 1) for p in parts[3:])
-        data = files.setdefault(f, open(os.path.join(folder, f), 'rb').read())
-        pack = unpack(data, offset)
+        if f.startswith('dump:'):
+            # A pack as the game unpacked it (MewMewCli --dump-text writes <hash>.bin): for packs that only unpack
+            # correctly in place (their matches reach into what the buffer held before).
+            pack = open(os.path.join(folder, f[5:]), 'rb').read()
+        else:
+            data = files.setdefault(f, open(os.path.join(folder, f), 'rb').read())
+            pack = unpack(data, offset)
         four = pack[0:1] == b'q'
         e = entries(pack)[index]
         px = pixels(pack, e, four)
