@@ -28,6 +28,9 @@ namespace game::images
             int background = -1;                 // What erased pixels become, if one colour ("#n").
             bool columns = false;                // Rebuild the background by columns ("v").
             bool mini = false;                   // Scale "m": 3x5 capitals, for labels only 8 pixels tall.
+            bool bold8 = false;                  // Scale "b": 6 pixel letters with an edge all round, as the game's
+                                                 // 8 pixel labels: "^n" above and left, the outline below and right.
+            int highlight = -1;
             std::string english;      // "|" breaks a line.
         };
 
@@ -157,6 +160,70 @@ namespace game::images
             return it == glyphs.end() ? nullptr : it->second;
         }
 
+        // Letters for the game's 8 pixel labels (battle: "tairyoku", "reberu"): strokes one pixel wide, six rows, drawn
+        // with an edge all round as the game's kana are (6 + 2 rows).
+        const char* LabelGlyph(char c, int& width)
+        {
+            struct Glyph
+            {
+                char c;
+                int width;
+                const char* rows; // 6 rows of 'width' each.
+            };
+            static const Glyph glyphs[] = {
+                { 'S', 5, ".####" "#...." ".###." "....#" "....#" "####." },
+                { 'T', 5, "#####" "..#.." "..#.." "..#.." "..#.." "..#.." },
+                { 'P', 5, "####." "#...#" "#...#" "####." "#...." "#...." },
+                { 'L', 4, "#..." "#..." "#..." "#..." "#..." "####" },
+                { 'H', 5, "#...#" "#...#" "#####" "#...#" "#...#" "#...#" },
+                { 'E', 4, "####" "#..." "###." "#..." "#..." "####" },
+                { 'X', 5, "#...#" ".#.#." "..#.." "..#.." ".#.#." "#...#" },
+                { 'M', 5, "#...#" "##.##" "#.#.#" "#...#" "#...#" "#...#" },
+                { 'A', 5, ".###." "#...#" "#...#" "#####" "#...#" "#...#" },
+                { 'V', 5, "#...#" "#...#" "#...#" ".#.#." ".#.#." "..#.." },
+                { 'v', 5, "....." "....." "#...#" "#...#" ".#.#." "..#.." },
+                { 'p', 4, "...." "###." "#..#" "###." "#..." "#..." },
+                { '.', 1, "." "." "." "." "." "#" },
+            };
+            for (const Glyph& g : glyphs)
+                if (g.c == c)
+                {
+                    width = g.width;
+                    return g.rows;
+                }
+            if (c >= 'a' && c <= 'z')
+                return LabelGlyph(char(c - 'a' + 'A'), width);
+            return nullptr;
+        }
+
+        Bitmap RenderLabel(const std::string& english)
+        {
+            Bitmap b;
+            b.h = 6;
+            for (char ch : english)
+            {
+                int w = 2;
+                if (ch != ' ')
+                    LabelGlyph(ch, w);
+                b.w += w + 1;
+            }
+            b.w = std::max(1, b.w - 1);
+            b.ink.assign(size_t(b.w) * b.h, 0);
+            int x = 0;
+            for (char ch : english)
+            {
+                int w = 2;
+                const char* g = ch == ' ' ? nullptr : LabelGlyph(ch, w);
+                if (g)
+                    for (int r = 0; r < 6; r++)
+                        for (int c = 0; c < w; c++)
+                            if (g[r * w + c] == '#')
+                                b.ink[size_t(r) * b.w + x + c] = 1;
+                x += w + 1;
+            }
+            return b;
+        }
+
         Bitmap RenderMini(const std::string& english)
         {
             Bitmap b;
@@ -253,6 +320,30 @@ namespace game::images
                 ah = p.dh;
             }
             Bitmap b;
+            if (p.bold8)
+            {
+                // From the drawing box's top left, an edge all round: the light colour above and left of the
+                // letters, the shadow below and right (the game's labels: dark, yellow, red in battle).
+                b = RenderLabel(p.english);
+                auto ink = [&](int xx, int yy) {
+                    return xx >= 0 && yy >= 0 && xx < b.w && yy < b.h && b.ink[size_t(yy) * b.w + xx];
+                };
+                int edge = p.highlight >= 0 ? p.highlight : p.outline;
+                for (int y = -1; y <= b.h; y++)
+                    for (int x = -1; x <= b.w; x++)
+                    {
+                        int at = 0;
+                        if (ink(x, y))
+                            at = p.fill;
+                        else if (ink(x - 1, y) || ink(x, y - 1) || ink(x - 1, y - 1) || ink(x + 1, y - 1))
+                            at = p.outline;
+                        else if (ink(x + 1, y) || ink(x, y + 1) || ink(x + 1, y + 1) || ink(x - 1, y + 1))
+                            at = edge;
+                        if (at)
+                            im.Set(ax + 1 + x, ay + 1 + y, at);
+                    }
+                return;
+            }
             if (p.mini)
                 b = RenderMini(p.english);
             else
@@ -302,6 +393,7 @@ namespace game::images
             if (!fields)
                 continue;
             p.mini = scale == "m";
+            p.bold8 = scale == "b";
             p.scaleX = std::max(1, atoi(scale.c_str()));
             size_t cross = scale.find('x');
             p.scaleY = cross == std::string::npos ? p.scaleX : std::max(1, atoi(scale.c_str() + cross + 1));
@@ -314,6 +406,8 @@ namespace game::images
                     p.background = atoi(extra.c_str() + 1);
                 else if (extra == "v")
                     p.columns = true;
+                else if (extra.size() > 1 && extra[0] == '^')
+                    p.highlight = atoi(extra.c_str() + 1);
             }
             // "*": no particular indices, the whole box is cleared.
             std::stringstream list(text == "*" ? std::string() : text);

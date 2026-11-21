@@ -2,6 +2,8 @@
 #
 # SOURCE lines: FILE OFFSET INDEX (FILE "dump:dumps/<hash>.bin" reads a pack dumped by MewMewCli --dump-text from
 # the folder, OFFSET then unused) [box=x,y,w,h] [text=auto|*|i,j,...] [fill=n] [outline=n] [scale=n] | English
+#   scale=m: 3x5 capitals for 8 pixel labels; scale=b: letters with an edge all round for 8 pixel labels (fill = letters,
+#   outline = edge below and right, hl=n the edge above and left).
 #   FILE OFFSET: where the LZSS stream of the pack starts in the game's data file (the folder holds the files copied
 #   from the disc). INDEX: the image in the pack. Without box=, the box is found from the text indices.
 #   text=auto finds the indices that are the writing: those that occur (nearly) only inside the box. text=* clears
@@ -187,7 +189,7 @@ def main():
             else:
                 scale = '1'
         lines.append('%016x %d %d %d %d %d %d %d %s %s | %s' % (fnv(pack), index, box[0], box[1], box[2], box[3], fill, outline,
-                     ','.join(map(str, tset)) if tset else '*', scale + (' @' + opts['draw'] if 'draw' in opts else '') + (' #' + opts['bg'] if 'bg' in opts else '') + (' v' if opts.get('dir') == 'v' else ''), english))
+                     ','.join(map(str, tset)) if tset else '*', scale + (' @' + opts['draw'] if 'draw' in opts else '') + (' #' + opts['bg'] if 'bg' in opts else '') + (' v' if opts.get('dir') == 'v' else '') + (' ^' + opts['hl'] if 'hl' in opts else ''), english))
         if previews:
             preview(previews, f, offset, index, pack, e, four, px, box)
     open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')

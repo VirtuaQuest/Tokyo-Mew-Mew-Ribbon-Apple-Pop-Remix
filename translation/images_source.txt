@@ -254,6 +254,16 @@ D_SYSTEM.BIN 452 178 scale=m | Back
 D_SYSTEM.BIN 452 221 scale=m | Attacks
 D_SYSTEM.BIN 452 222 scale=m | Skills
 
+# Battle status labels next to the numbers (yellow in battle): the game's own shading, bold letters.
+# "tairyoku" (two pictures) = Stamina, "seishin" = Spirit, "reberu" = Level.
+D_SYSTEM.BIN 452 66 box=0,0,24,8 text=* bg=0 fill=11 outline=10 hl=14 scale=b | ST
+D_SYSTEM.BIN 452 101 box=0,0,24,8 text=* bg=0 fill=11 outline=10 hl=14 scale=b | ST
+D_SYSTEM.BIN 452 100 box=0,0,20,8 text=* bg=0 fill=11 outline=10 hl=14 scale=b | SP
+D_SYSTEM.BIN 452 212 box=0,0,20,8 text=* bg=0 fill=11 outline=10 hl=14 scale=b | Lv
+
+# The "getto!" (Get!) burst.
+D_SYSTEM.BIN 452 223 box=7,6,27,16 text=14,10 bg=1 fill=14 outline=1 scale=1 | Get!
+
 # Battle sound effects (D_EFFECT).
 D_EFFECT.BIN 5168 0 scale=3 | Smack!
 D_EFFECT.BIN 43984 9 | Wham!
