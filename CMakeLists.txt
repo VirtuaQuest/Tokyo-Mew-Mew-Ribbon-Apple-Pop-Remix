@@ -129,3 +129,7 @@ add_executable(MewLauncher WIN32
 target_include_directories(MewLauncher PRIVATE ui common runtime)
 target_link_libraries(MewLauncher PRIVATE comctl32 comdlg32 shell32 ole32 gdiplus msimg32)
 set_target_properties(MewLauncher PROPERTIES OUTPUT_NAME "TokyoMewMewLauncher")
+
+# The English goes next to the game.
+add_custom_command(TARGET MewMew POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/translation $<TARGET_FILE_DIR:MewMew>/translation)

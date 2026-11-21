@@ -401,6 +401,9 @@ namespace game::text
         {
             std::vector<std::vector<uint8_t>> lines(1);
             size_t i = 0;
+            // A leading space stays: fragments follow a number the game draws itself ("3" + " or more").
+            while (i < text.size() && text[i] == ' ')
+                lines.back().push_back(text[i++]);
             while (i < text.size())
             {
                 size_t j = i;
@@ -446,6 +449,28 @@ namespace game::text
                 std::vector<uint8_t> bytes;
                 for (size_t p = 0; p < line.size();)
                 {
+                    // {X n}: spaces up to n pixels from the start of the line, to line up with the original's columns
+                    // (menus whose cursor sits at fixed places).
+                    if (line.compare(p, 3, "{X ") == 0 && line.find('}', p) != std::string::npos)
+                    {
+                        size_t close = line.find('}', p);
+                        int to = atoi(line.substr(p + 3, close - p - 3).c_str());
+                        int w = 0;
+                        for (size_t k = 0; k < bytes.size(); k++)
+                        {
+                            if (bytes[k] == 0xFC)
+                                k += 2;
+                            else
+                                w += font::Advance(char(bytes[k]));
+                        }
+                        while (w < to)
+                        {
+                            bytes.push_back(' ');
+                            w += font::Advance(' ');
+                        }
+                        p = close + 1;
+                        continue;
+                    }
                     if (line.compare(p, 4, "{FC ") == 0 && p + 9 <= line.size() && line[p + 8] == '}')
                     {
                         unsigned v = unsigned(strtoul(line.substr(p + 4, 4).c_str(), nullptr, 16));
@@ -455,13 +480,13 @@ namespace game::text
                         p += 9;
                         continue;
                     }
-                    size_t q = line.find("{FC ", p);
+                    size_t q = std::min(line.find("{FC ", p), line.find("{X ", p));
                     std::string chunk = line.substr(p, q == std::string::npos ? std::string::npos : q - p);
                     auto encoded = EncodeLine(chunk);
                     bytes.insert(bytes.end(), encoded.begin(), encoded.end());
                     p += chunk.size();
                 }
-                bool hasInsert = std::find(bytes.begin(), bytes.end(), uint8_t(0xFC)) != bytes.end();
+                bool hasInsert = std::find(bytes.begin(), bytes.end(), uint8_t(0xFC)) != bytes.end() || line.find("{X ") != std::string::npos;
                 std::vector<std::vector<uint8_t>> lines = hasInsert ? std::vector<std::vector<uint8_t>>{ bytes } : Wrap(bytes, width);
                 for (auto& l : lines)
                 {
@@ -508,7 +533,29 @@ namespace game::text
             if (!inArena && (g_english.size() || g_testMode || g_stringLog))
             {
                 std::vector<uint8_t> bytes = ReadString(string);
-                uint64_t h = Hash(bytes.data(), bytes.size());
+                // The key ignores the typing pauses the game adds to dialogue when it shows it (FC 00 3E): with them
+                // removed, the bytes are the message as stored on the disc.
+                // Leading one-byte codes are left out too, so the key starts where an extractor finds the string.
+                std::vector<uint8_t> key;
+                size_t first = 0;
+                while (first < bytes.size() && bytes[first] < 0xF0)
+                    first++;
+                for (size_t i = first; i < bytes.size(); i++)
+                {
+                    if (bytes[i] == 0xFC && i + 2 < bytes.size() && bytes[i + 1] == 0x00 && bytes[i + 2] == 0x3E)
+                    {
+                        i += 2;
+                        continue;
+                    }
+                    key.push_back(bytes[i]);
+                    if (bytes[i] >= 0xF0 && bytes[i] <= 0xFC && i + 1 < bytes.size())
+                    {
+                        key.push_back(bytes[++i]);
+                        if (bytes[i - 1] == 0xFC && i + 1 < bytes.size())
+                            key.push_back(bytes[++i]);
+                    }
+                }
+                uint64_t h = Hash(key.data(), key.size());
                 if (g_stringLog)
                 {
                     fprintf(g_stringLog, "%016llx ra %08X cell %u x %u y %u flags %02X chain %d |", (unsigned long long)h, c->r[psx::RA], c->r[psx::A0] & 0xFF,
@@ -536,9 +583,9 @@ namespace game::text
                     int x = int(c->r[psx::A2] & 0xFFFF);
                     Original original = Measure(bytes);
                     int chain = RowWidth(a, 0, x);
-                    // As wide as the original's widest line at least, and the usual dialogue width when it is the
-                    // dialogue box; never past the canvas.
-                    int width = std::max(original.widestLine, original.lines > 1 || original.typed ? 240 : 0);
+                    // Text of several lines (and dialogue) wraps at the original's widest line, at least the usual
+                    // dialogue width; a one-line label is never wrapped, only kept within the canvas.
+                    int width = original.lines > 1 || original.typed ? std::max(original.widestLine, 240) : chain;
                     width = std::min(std::max(width, 24), chain);
                     std::vector<uint8_t> encoded = Encode(english, (flags & 0x40) != 0, width, original);
                     string = Store(encoded);

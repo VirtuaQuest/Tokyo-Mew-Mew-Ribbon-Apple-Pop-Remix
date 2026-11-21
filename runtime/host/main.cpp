@@ -571,7 +571,7 @@ int main(int argc, char** argv)
     std::string error;
     if (!psx::bios::Boot(image, error))
         return Fail(error);
-    game::Install(image);
+    game::Install(image, g_exeDir / "translation");
 
     g_nextFrame = Clock::now();
     g_fpsStart = g_nextFrame;

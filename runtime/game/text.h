@@ -1,14 +1,15 @@
 #pragma once
-// The game's message text. Every message is a picture: a compressed 4 bit image of its lines, unpacked by the game's
-// LZSS routine at 0x8003FB0C into the text canvas. This replaces that routine: it unpacks the same way, and when a
-// translation exists for the picture (recognised by a hash of the unpacked bytes), draws the English in its place.
+// The game's text. DrawString (0x8005BC00) draws a string of the game's own encoding into a text canvas, a glyph at a
+// time through DrawChar (0x8005C3EC). Both run as native code here: when translation/english.txt has the string (found
+// by a hash of its bytes), DrawString draws the English instead, in a small proportional font, in the same place.
+// The game's LZSS routine (0x8003FB0C) is native too, for speed and for dumping what it unpacks.
 #include <cstdint>
 #include <filesystem>
 
 namespace game::text
 {
     void Install();
-    // Loads the translation (translation/english.txt and the font).
+    // Loads translation/english.txt from the folder.
     bool LoadTranslation(const std::filesystem::path& folder);
     // Writes each unpacked picture to a folder as it happens (for translating).
     void SetDumpFolder(const std::filesystem::path& folder);
