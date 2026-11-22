@@ -21,6 +21,7 @@
 #include "assets.h"
 #include "input.h"
 #include "backlog.h"
+#include "stretch.h"
 #include "../bios/bios.h"
 #include "../bios/memcard.h"
 #include "../core/exec.h"
@@ -37,6 +38,7 @@
 #include "../game/text.h"
 #include "../game/images.h"
 #include "../game/dialogue.h"
+#include "../game/battle.h"
 #include "../../common/disc.h"
 #include "../../common/ini.h"
 #include <SDL3/SDL.h>
@@ -78,6 +80,13 @@ namespace
     bool g_hotkeysHeld[controls::HOTKEY_COUNT];
     int g_speed = 100;     // Percent of the console's speed (the speed up hotkey).
     int g_speedBeforeSkip = 100;
+    // This frame's: the speed (battles go at most twice as fast), fast forward (not in battles), and whether the
+    // sound is stretched to keep its pitch (battles).
+    int g_runSpeed = 100;
+    bool g_fastForwardNow;
+    bool g_stretch;
+    host::TimeStretch g_stretcher;
+    std::vector<int16_t> g_stretched;
     bool g_openLog;        // The dialogue log asked for: opens once the frame is done.
     int g_stateSlot = 1;   // 1-9.
     bool g_stateBusy;      // A save or load waits for the dispatcher.
@@ -163,8 +172,27 @@ namespace
             fwrite(samples, 4, size_t(frames), g_wav);
             g_wavFrames += uint32_t(frames);
         }
-        if (!g_audio || g_fastForward)
+        if (!g_audio || g_fastForwardNow)
             return;
+        // Into or out of stretching, the queue (as long as the other rate wanted) starts again, so the sound neither
+        // lags behind nor runs dry.
+        static bool stretching;
+        if (g_stretch != stretching)
+        {
+            stretching = g_stretch;
+            g_stretcher.Reset();
+            SDL_ClearAudioStream(g_audio);
+            std::vector<int16_t> zero(size_t(4410 * (g_stretch ? 100 : g_runSpeed) / 100) * 2, 0);
+            SDL_PutAudioStreamData(g_audio, zero.data(), int(zero.size() * 2));
+        }
+        if (g_stretch)
+        {
+            g_stretched.clear();
+            g_stretcher.Process(samples, frames, g_runSpeed / 100.0, g_stretched);
+            if (!g_stretched.empty())
+                SDL_PutAudioStreamData(g_audio, g_stretched.data(), int(g_stretched.size() * 2));
+            return;
+        }
         SDL_PutAudioStreamData(g_audio, samples, frames * 4);
         static const bool stats = getenv("MEW_AUDIO_STATS") != nullptr;
         if (stats)
@@ -202,7 +230,9 @@ namespace
         if (!g_audio)
             return;
         int queued = SDL_GetAudioStreamQueued(g_audio) / 4;
-        const int target = 44100 * 100 / 1000 * g_speed / 100;
+        // Stretched sound comes at the usual rate.
+        const int audioSpeed = g_stretch ? 100 : g_runSpeed;
+        const int target = 44100 * 100 / 1000 * audioSpeed / 100;
         // MEW_AUDIO_STATS: report when the queue runs (nearly) dry or is flushed, which is heard as stutter.
         static const bool stats = getenv("MEW_AUDIO_STATS") != nullptr;
         if (stats && g_frame % 10 == 0)
@@ -222,7 +252,7 @@ namespace
             SDL_ClearAudioStream(g_audio);
             return;
         }
-        if (queued < target / 4 && !g_fastForward)
+        if (queued < target / 4 && !g_fastForwardNow)
         {
             if (stats)
                 fprintf(stderr, "[audio] frame %llu: %d samples queued, filled with silence\n", (unsigned long long)g_frame, queued);
@@ -231,7 +261,7 @@ namespace
         }
         float error = float(queued - target) / target;
         float ratio = 1.0f + std::clamp(error * 0.01f, -0.006f, 0.006f);
-        SDL_SetAudioStreamFrequencyRatio(g_audio, ratio * float(g_speed) / 100.0f);
+        SDL_SetAudioStreamFrequencyRatio(g_audio, ratio * float(audioSpeed) / 100.0f);
     }
 
     // ---- Save states ----
@@ -321,12 +351,13 @@ namespace
                 g_speed = g_speedBeforeSkip;
             host::backlog::Reset();
             game::dialogue::Reset();
+            game::battle::Reset();
         }
         if (ok && g_audio)
         {
             // The sound queued before is from the old moment: drop it, and start again with the usual cushion.
             SDL_ClearAudioStream(g_audio);
-            QueueSilence(44100 * 100 / 1000 * g_speed / 100);
+            QueueSilence(44100 * 100 / 1000 * g_runSpeed / 100);
         }
         Message(ok ? "Loaded state " + std::to_string(g_stateSlot) : "State " + std::to_string(g_stateSlot) + " is from another version of the game program");
     }
@@ -372,9 +403,18 @@ namespace
     void UpdatePrompts()
     {
         controls::Style style = host::input::ActiveStyle(g_gamepads);
-        if (style == g_promptStyle)
+        // With no controller connected, text names the keys.
+        const bool keyboard = g_gamepads.empty() && !g_headless;
+        static bool s_keyboard;
+        if (style == g_promptStyle && keyboard == s_keyboard)
             return;
         g_promptStyle = style;
+        s_keyboard = keyboard;
+        std::string names[16];
+        for (int b = 0; b < 16; b++)
+            names[b] = host::input::ButtonName(b, style, keyboard);
+        game::text::SetButtonNames(names);
+        host::backlog::SetButtonNames(names);
         using psx::input::Button;
         auto bit = [](uint16_t b) { int n = 0; while (!(b & 1)) { b >>= 1; n++; } return n; };
         game::images::Prompts p;
@@ -636,19 +676,24 @@ namespace
         ReadInput();
         if (g_openLog)
             RunBacklog();
+        // Battles go at most twice as fast (fast forward too), with the sound stretched rather than raised.
+        const bool battle = game::battle::InBattle();
+        g_runSpeed = battle ? (g_fastForward ? 200 : std::min(g_speed, 200)) : g_speed;
+        g_fastForwardNow = g_fastForward && !battle;
+        g_stretch = battle && g_runSpeed > 100;
         // Speed up: k frames for each one shown, so a display at 60 Hz still paces it.
-        int every = g_speed > 100 ? (g_speed + 99) / 100 : 1;
-        bool show = g_fastForward ? (g_frame % 4) == 0 : (g_frame % every) == 0;
+        int every = g_runSpeed > 100 ? (g_runSpeed + 99) / 100 : 1;
+        bool show = g_fastForwardNow ? (g_frame % 4) == 0 : (g_frame % every) == 0;
         if (show)
             host::video::Present();
         AdjustAudioRate();
 
         // Pace to the console's frame rate (times the speed up) unless vsync at about 60 Hz already does it.
-        const auto frameTime = std::chrono::nanoseconds(16715000LL * 100 / g_speed); // 59.826 Hz at 100%
+        const auto frameTime = std::chrono::nanoseconds(16715000LL * 100 / g_runSpeed); // 59.826 Hz at 100%
         auto now = Clock::now();
-        if (g_fastForward)
+        if (g_fastForwardNow)
             g_nextFrame = now;
-        else if (!g_paceByVsync || (g_speed % 100) != 0)
+        else if (!g_paceByVsync || (g_runSpeed % 100) != 0)
         {
             g_nextFrame += frameTime;
             if (g_nextFrame < now - std::chrono::milliseconds(100))

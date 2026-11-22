@@ -75,7 +75,7 @@
 314	Got {FC FFFF} item points!
 315	Is this okay?
 316	There's no one in your active party!|Please choose at least one person.
-317	Item Points {FC FFFF}
+317	{LEAD}Item Points {FC FFFF}
 318	You can't start Explore Mode|from this data.
 319	Snapshot {FC FFFF}|Delete it?|--|{PAD 36}Yes  /  No
 320	Snapshot {FC FFFF}|Overwrite it?|--|{PAD 48}Yes  /  No
@@ -109,7 +109,7 @@
 348	View the profiles of Ichigo, Mint, Lettuce, Pudding, Zakuro and Ringo.
 349	Read about the characters in the game other than Ichigo and friends.
 350	Read about all sorts of words from the game and the manga.
-351	Choose an item to use or equip. Press L1 or R1 to switch characters.
+351	Choose an item to use or equip. Press {BTN L1} or {BTN R1} to switch characters.
 352	Ope~ning
 353	Purification
 354	Goodbye, Everyone

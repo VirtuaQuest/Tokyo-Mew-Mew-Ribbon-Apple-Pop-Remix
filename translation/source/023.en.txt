@@ -59,8 +59,8 @@
 2818	"It's easier to understand by trying than by listening. Ichigo, would you like to give it a try?"
 2819	{X 24}"Sure!"|{X 24}"Maybe later."
 2820	"Well then, try walking up to the machine."
-2821	"Press the Circle button there to open the menu."
-2822	"Besides saving, the machine can also help you travel. When you're near it, try pressing the Triangle button.
+2821	"Press {BTN Circle} there to open the menu."
+2822	"Besides saving, the machine can also help you travel. When you're near it, try pressing {BTN Triangle}.
 2823	Choose "Map" there, and you can easily travel to anywhere you've been before."
 2824	"Well then, with that Chimera Anima earlier and all, please be careful."
 2825	"Got it."

@@ -397,9 +397,15 @@ namespace psx::bios
             OpenFile& f = g_files[fd];
             memcard::Card& card = memcard::g_cards[f.port];
             uint32_t done = 0;
-            while (done < length && f.pos < f.size)
+            // A transfer that starts in the file and runs past its end goes on from the file's start (reads) or is
+            // dropped (writes). The game saves and checks its 8192 byte file with 8320 byte transfers, then compares
+            // the 8320 bytes: the check passes only if the extra frame read is the file's first frame again, and
+            // stopping at the end made every save report "Saving the data failed" although it was written.
+            const bool overrun = f.pos < f.size;
+            while (done < length && (f.pos < f.size || overrun))
             {
-                int64_t o = card.Offset(f.firstBlock, f.pos);
+                const bool past = f.pos >= f.size;
+                int64_t o = card.Offset(f.firstBlock, past ? f.pos % std::max<uint32_t>(f.size, 1) : f.pos);
                 if (o < 0)
                     break;
                 uint8_t* p = RamPtr(addr + done);
@@ -407,8 +413,11 @@ namespace psx::bios
                     break;
                 if (write)
                 {
-                    card.data[size_t(o)] = *p;
-                    card.dirty = true;
+                    if (!past)
+                    {
+                        card.data[size_t(o)] = *p;
+                        card.dirty = true;
+                    }
                 }
                 else
                 {

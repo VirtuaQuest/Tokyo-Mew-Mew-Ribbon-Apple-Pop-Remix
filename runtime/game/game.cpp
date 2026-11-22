@@ -3,6 +3,7 @@
 #include "text.h"
 #include "images.h"
 #include "dialogue.h"
+#include "battle.h"
 #include "../../common/disc.h"
 #include "../core/state.h"
 #include "../core/mem.h"
@@ -24,11 +25,13 @@ namespace game
             fprintf(stderr, "[text] no translation in %s\n", translation.u8string().c_str());
         images::Load(translation);
         dialogue::Install();
+        battle::Install();
     }
 
     void OnFrame(uint64_t frame)
     {
         dialogue::OnFrame();
+        battle::OnFrame();
         // Debugging: MEW_TRACE_RAM=addr:bytes,... prints those values whenever they change, with the frame.
         static const char* trace = getenv("MEW_TRACE_RAM");
         if (!trace)

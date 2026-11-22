@@ -41,7 +41,6 @@ namespace host::backlog
         bool g_closing;
         int g_fade;               // 0..FADE: how far the screen has come in (or gone out).
         constexpr int FADE = 8;
-        controls::Style g_style;
         // The bottom face button (A) plays a voice, the right one (B) or Triangle closes: Cross and Circle, or the
         // other way round with the confirm button swapped.
         uint16_t g_playButton = CROSS, g_closeButton = CIRCLE;
@@ -51,6 +50,8 @@ namespace host::backlog
         uint16_t g_held;
         int g_repeat;
         int g_tick;
+        std::string g_names[16]; // What the player presses for each of the game's buttons.
+        bool g_used;              // The conversation buttons are on (Filter is called).
         int g_playing = -1;       // Entry whose voice plays.
         std::vector<Sound> g_sounds;
         std::vector<int16_t> g_sfxOpen, g_sfxCursor, g_sfxConfirm, g_sfxClose;
@@ -311,8 +312,7 @@ namespace host::backlog
 
         std::string ButtonName(int bit, const char* fallback)
         {
-            int in = host::input::PadInputFor(bit);
-            std::string n = in >= 0 ? controls::PadInputName(in, g_style) : std::string();
+            const std::string& n = g_names[bit & 15];
             return n.empty() ? fallback : n;
         }
 
@@ -369,25 +369,46 @@ namespace host::backlog
             return c;
         }
 
-        // The small tag while auto or skip is on: above the message box on the right, across from the speaker's name.
+        // Above the message box on the right, across from the speaker's name: the buttons for the log, skip and auto,
+        // with skip and auto lit (and pulsing, so they read as running) while they are on.
         void DrawMarks(uint32_t* px, int w, int h)
         {
-            if (!g_skip && !(g_auto && dialogue::InDialogue()))
+            if (!g_used || (!dialogue::InDialogue() && !g_skip))
                 return;
             Canvas c = MakeCanvas(px, w, h);
-            std::string label = g_skip ? "Skip >>" : "Auto";
-            int tw = TextWidth(label) + 16;
-            int x = 320 - tw - 4, y = std::max(0, g_rows - 87);
-            Box(c, x, y, tw, 21, 1.0f, { 64, 40, 54 }, 0.75f, false);
-            // A gentle pulse, so it reads as running.
+            struct Item
+            {
+                std::string button, label;
+                bool on;
+            };
+            const Item items[3] = {
+                { ButtonName(12, "Triangle"), "Log", false },
+                { ButtonName(3, "Start"), g_skip ? "Skip >>" : "Skip", g_skip },
+                { ButtonName(0, "Select"), "Auto", g_auto },
+            };
+            constexpr int GAP = 9, SPACE = 3;
+            int width = 0;
+            for (const Item& it : items)
+                width += TextWidth(it.button) + SPACE + TextWidth(it.label) + GAP;
+            width += 16 - GAP;
+            int x = 320 - width - 4, y = std::max(0, g_rows - 87);
+            Box(c, x, y, width, 21, 1.0f, { 64, 40, 54 }, 0.75f, false);
             float pulse = 0.75f + 0.25f * std::sin(float(g_tick) * 0.12f);
-            Text(c, x + 8, y + 5, label, Scale({ 255, 236, 244 }, pulse));
+            int pen = x + 8;
+            for (const Item& it : items)
+            {
+                Text(c, pen, y + 5, it.button, it.on ? Rgb{ 255, 214, 90 } : Rgb{ 214, 178, 96 });
+                pen += TextWidth(it.button) + SPACE;
+                Text(c, pen, y + 5, it.label, it.on ? Scale({ 255, 236, 244 }, pulse) : Rgb{ 168, 150, 160 });
+                pen += TextWidth(it.label) + GAP;
+            }
             g_tick++;
         }
     }
 
     Events Filter(uint16_t& buttons)
     {
+        g_used = true;
         Events ev;
         uint16_t pressed = buttons & ~g_previous;
         g_previous = buttons;
@@ -466,6 +487,12 @@ namespace host::backlog
         return ev;
     }
 
+    void SetButtonNames(const std::string names[16])
+    {
+        for (int i = 0; i < 16; i++)
+            g_names[i] = names[i];
+    }
+
     bool AutoOn() { return g_auto; }
     bool Skipping() { return g_skip; }
 
@@ -483,7 +510,7 @@ namespace host::backlog
         g_open = true;
         g_closing = false;
         g_fade = 0;
-        g_style = style;
+        (void)style; // The hints use the names the host gives (SetButtonNames).
         g_entries = dialogue::Log();
         g_selected = std::max(0, int(g_entries.size()) - 1);
         g_scroll = g_scrollTarget = 0;

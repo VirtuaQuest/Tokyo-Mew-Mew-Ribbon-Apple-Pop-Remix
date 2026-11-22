@@ -203,6 +203,17 @@ namespace host::input
         return -1;
     }
 
+    std::string ButtonName(int bit, controls::Style style, bool keyboard)
+    {
+        if (keyboard)
+        {
+            const Binding& b = g_buttons[bit & 15];
+            return b.keyCount ? SDL_GetScancodeName(b.keys[0]) : "";
+        }
+        int in = PadInputFor(bit);
+        return in >= 0 ? controls::PadInputName(in, style) : "";
+    }
+
     controls::Style ActiveStyle(const std::vector<SDL_Gamepad*>& gamepads)
     {
         if (g_style != controls::Style::Auto)

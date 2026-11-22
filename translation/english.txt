@@ -435,7 +435,7 @@ formatted.
 
 @b1110d15aa39d69f
 Continue the game?
-(Press {FC 0820}x{FC 0020} to go back
+(Press {FC 0820}{BTN Cross}{FC 0020} to go back
 to the save screen.)
 {FC 0420}{X 8}Keep Playing{X 92}Back to Title{FC 0020}
 
@@ -1160,7 +1160,7 @@ There's no one in your active party!
 Please choose at least one person.
 
 @769262f2e35dadb7
-Item Points {FC FFFF}
+{LEAD}Item Points {FC FFFF}
 
 @74e9c3083e602683
 You can't start Explore Mode
@@ -1269,7 +1269,7 @@ Read about the characters in the game other than Ichigo and friends.
 Read about all sorts of words from the game and the manga.
 
 @313092b850dbec7a
-Choose an item to use or equip. Press L1 or R1 to switch characters.
+Choose an item to use or equip. Press {BTN L1} or {BTN R1} to switch characters.
 
 @c71cc5c34086a4c3
 Ope~ning
@@ -8823,10 +8823,10 @@ and communication, but if you connect R-2000, you can save somewhere other than 
 "Well then, try walking up to the machine."
 
 @15758331fd9af0ac
-"Press the Circle button there to open the menu."
+"Press {BTN Circle} there to open the menu."
 
 @daaed7f61f67c658
-"Besides saving, the machine can also help you travel. When you're near it, try pressing the Triangle button.
+"Besides saving, the machine can also help you travel. When you're near it, try pressing {BTN Triangle}.
 
 @74caf5b06a9b662a
 Choose "Map" there, and you can easily travel to anywhere you've been before."
@@ -11579,7 +11579,7 @@ The two of you cleaned up. The room is sparkling.
 "Set?"
 
 @99e37edf5b9c759c
-"It's like equipping a weapon. Later, press the Triangle button and pick "Skills" from the menu that comes up.
+"It's like equipping a weapon. Later, press {BTN Triangle} and pick "Skills" from the menu that comes up.
 
 @d65b0d0fe051d639
 You can set them there. Anyway, once they're set, you can use them."

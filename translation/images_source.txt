@@ -167,8 +167,10 @@ D_SYSTEM.BIN 1215948 3 | Owned
 D_SYSTEM.BIN 1215948 4 | Item Exchange
 
 # The notice at start-up (8 bit picture).
-D_SYSTEM.BIN 1194300 0 box=160,126,80,84 bg=251 text=47,48,49,50,52,56,57,58,59,60,61,62,63,97,98,99,100,101,102,103,104,105,106,107,109,110,120,121,137,144,146,147,148,149,165,166,167,168,197,198,199,212,213,219,225,226,229,231,232,233,234,235,237,239,240,241,242,243,244,245 scale=1 |
-D_SYSTEM.BIN 1194300 0 box=2,128,160,76 text=* fill=232 outline=168 scale=1x2 | When you play,|keep your room|bright, nya!
+# The caption runs over Ichigo's skirt and boot: only its own colours (and its white near them) are erased, and
+# filled in from around (sure=), then the English is drawn on the left without clearing anything.
+D_SYSTEM.BIN 1194300 0 box=0,112,250,103 text=156,172,173,174,175,208,1,2,3,4,5,6,7,8,9,10,53,54,55,122,123,124,125,126,127,128,150,171,202,203,236,108,118,169,188,189,190,221,222,211,220,228,230,47,48,49,50,52,56,57,58,59,60,61,62,63,97,98,99,100,101,102,103,104,105,106,107,109,110,120,121,137,144,146,147,148,149,165,166,167,168,197,198,199,212,213,219,225,226,229,231,232,233,234,235,237,239,240,241,242,243,244,245 sure=156,172,173,174,175,208,169,188,189,190,221,222,49,50,56,57,58,59,60,97,98,99,100,101,102,103,104,105,106,107,109,147,165,166,167,168,212,219,231,239,243 scale=1 |
+D_SYSTEM.BIN 1194300 0 box=2,128,0,76 draw=2,128,160,76 text=* fill=232 outline=168 scale=1x2 | When you play,|keep your room|bright, nya!
 
 # The caption in the opening (a pack that only unpacks right in place: made from a dump of it, see images.py).
 dump:dumps/9e4b6991e02bbcc5.bin 0 0 | It happened...|one summer day.

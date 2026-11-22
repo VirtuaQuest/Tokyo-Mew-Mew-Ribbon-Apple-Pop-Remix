@@ -12,7 +12,7 @@
 3731	"Meaningless?"
 3732	"Meaning you can't use them. To make them usable, you "set" them."
 3733	"Set?"
-3734	"It's like equipping a weapon. Later, press the Triangle button and pick "Skills" from the menu that comes up.
+3734	"It's like equipping a weapon. Later, press {BTN Triangle} and pick "Skills" from the menu that comes up.
 3735	You can set them there. Anyway, once they're set, you can use them."
 3736	"Oh, right. You can set up to three skills. Try all sorts and find the ones that suit you."
 3737	"Apart from the skills you start with, the only way to learn them is to be taught by someone else."

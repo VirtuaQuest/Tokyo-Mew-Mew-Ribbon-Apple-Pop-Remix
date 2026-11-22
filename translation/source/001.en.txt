@@ -1,5 +1,5 @@
 120	{LEAD}:|The memory card has been|formatted.
-121	Continue the game?|(Press {FC 0820}x{FC 0020} to go back|to the save screen.)|{FC 0420}{X 8}Keep Playing{X 92}Back to Title{FC 0020}
+121	Continue the game?|(Press {FC 0820}{BTN Cross}{FC 0020} to go back|to the save screen.)|{FC 0420}{X 8}Keep Playing{X 92}Back to Title{FC 0020}
 122	Start the game without|creating system data?|{FC 0420}{X 34}Yes{X 128}No{FC 0020}
 123	{LEAD}:|The Photo Shoot pictures saved on|this memory card will be erased.|Overwrite the system data?||{FC 0420}{X 34}Yes{X 128}No{FC 0020}
 124	Choose the data to explore with.

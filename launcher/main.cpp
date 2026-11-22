@@ -271,8 +271,8 @@ namespace
         y += 40;
         g_form.AddButton(ID_REMAP, col1, y, 190, 30, L"Remap buttons...");
         g_form.AddLabel(col1 + 204, y - 4, col2 + colW - col1 - 204, 58,
-            L"In the game: F5 saves a state and F8 loads it (F6/F7 pick the slot), Space speeds up battles, Tab fast forwards, F11 is full screen, F12 takes a screenshot. "
-            L"In conversations: Y (Triangle) shows the dialogue log, Select turns auto on and off, Start skips.",
+            L"In the game: F5/F8 save and load a state (F6/F7 pick the slot), Space or R3 speeds up (battles at most 2x), Tab or L3 fast forwards, "
+            L"F11 is full screen, F12 takes a screenshot. In conversations: Y (Triangle) shows the log, Select turns auto on and off, Start skips.",
             theme::DIM, theme::Font::Small, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
         int rows = 0;
         int keysTop = controlsTop;

@@ -8,6 +8,7 @@
 // These buttons do nothing in the game's conversations, so they are only taken while one is up.
 #include "../../common/controls.h"
 #include <cstdint>
+#include <string>
 
 namespace host::backlog
 {
@@ -20,6 +21,8 @@ namespace host::backlog
     // Each emulated frame, with the game's buttons (the player's bindings applied): takes the log, auto and skip
     // buttons out during a conversation, and adds the confirm presses that auto and skip make.
     Events Filter(uint16_t& buttons);
+    // What the player presses for each of the game's buttons (bit number), for the hints and the log's help.
+    void SetButtonNames(const std::string names[16]);
     bool AutoOn();
     bool Skipping();
     // A save state was loaded.

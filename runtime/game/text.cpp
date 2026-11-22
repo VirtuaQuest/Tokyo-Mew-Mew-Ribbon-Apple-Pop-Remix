@@ -48,6 +48,7 @@ namespace game::text
         std::vector<uint8_t> g_packedCopy;
 
         std::unordered_map<uint64_t, std::string> g_english;
+        std::string WithButtonNames(std::string text);
         uint32_t g_arenaNext = ARENA;
         bool g_testMode; // MEW_TEXT_TEST: every string shows its hash (to check the drawing).
         bool g_drawingEnglish; // The string DrawString is drawing is one of ours (each call can be a piece of it).
@@ -764,7 +765,7 @@ namespace game::text
                     {
                         if (depth == 0) // (Not a name inserted into it.)
                             g_lastMessage = KeyOf(ReadString(at));
-                        std::string text = *e;
+                        std::string text = WithButtonNames(*e);
                         for (size_t p; (p = text.find("{LEAD}")) != std::string::npos;)
                             text.replace(p, 6, LeadOf(ReadString(at)));
                         std::vector<uint8_t> inner = Encode(text, true, 100000, Original{});
@@ -924,6 +925,92 @@ namespace game::text
                         PutPixel(a, 0, x + col, y + l * 16 + row, 0, false);
         }
 
+        // ---- Button names ----
+        std::string g_buttonNames[16] = { "Select", "L3", "R3", "Start", "Up", "Right", "Down", "Left", "L2", "R2", "L1", "R1",
+            "Triangle", "Circle", "Cross", "Square" };
+        const char* const PS_BUTTONS[16] = { "Select", "L3", "R3", "Start", "Up", "Right", "Down", "Left", "L2", "R2", "L1", "R1",
+            "Triangle", "Circle", "Cross", "Square" };
+
+        // "{BTN Circle}" in the English as the name of the button the player presses for it.
+        std::string WithButtonNames(std::string text)
+        {
+            for (size_t at; (at = text.find("{BTN ")) != std::string::npos;)
+            {
+                size_t close = text.find('}', at);
+                if (close == std::string::npos)
+                    break;
+                std::string which = text.substr(at + 5, close - at - 5), name = which;
+                for (int bit = 0; bit < 16; bit++)
+                    if (which == PS_BUTTONS[bit] && !g_buttonNames[bit].empty())
+                        name = g_buttonNames[bit];
+                text.replace(at, close + 1 - at, name);
+            }
+            return text;
+        }
+
+        // ---- Text shown a few lines at a time (the animal encyclopedia's descriptions and the like) ----
+        //
+        // The game copies lines [a0, a0 + a1) of the whole text at a3 into the buffer at a2, and draws the buffer. It
+        // returns 1 if more lines follow (the arrow, and scrolling on), 0 if the text ended in them, -1 if none were
+        // left. The copy is no string of the translation, so with English for the whole text the lines are the
+        // English's, wrapped to the box, and the answer counts them.
+        constexpr uint32_t COPY_LINES = 0x8005D53C; // First instruction: addiu sp, sp, -0x28
+
+        struct Page
+        {
+            uint32_t buffer = 0;
+            std::string english; // Its lines, "\n" between them.
+        };
+        Page g_page;
+
+        void CopyLinesHook(psx::CpuState* c)
+        {
+            uint32_t skip = c->r[psx::A0] & 0xFF, count = c->r[psx::A1] & 0xFF, buffer = c->r[psx::A2], text = c->r[psx::A3];
+            g_page = Page{};
+            if (g_english_enabled() && count > 0)
+            {
+                std::vector<uint8_t> whole = ReadString(text);
+                auto it = g_english.find(KeyOf(whole));
+                // (With an insertion the lines could not be told apart from the game's own; none of these texts has one.)
+                if (it != g_english.end() && it->second.find("{FC") == std::string::npos)
+                {
+                    std::vector<uint8_t> encoded = Encode(WithButtonNames(it->second), true, std::max(Measure(whole).widestLine, 240), Original{});
+                    std::vector<std::string> lines(1);
+                    for (uint8_t b : encoded)
+                    {
+                        if (b == 0xFF)
+                            break;
+                        if (b == 0xFD || b == 0xFE)
+                            lines.emplace_back();
+                        else
+                            lines.back() += char(b);
+                    }
+                    int32_t result;
+                    if (skip >= lines.size())
+                    {
+                        psx::Write8(buffer, 0xFF);
+                        result = -1;
+                    }
+                    else
+                    {
+                        for (size_t i = skip; i < std::min<size_t>(skip + count, lines.size()); i++)
+                            g_page.english += (i > skip ? "\n" : "") + (lines[i].empty() ? std::string(" ") : lines[i]);
+                        g_page.buffer = buffer;
+                        // Something for the game to draw, replaced as it is drawn.
+                        psx::Write8(buffer, 0xF1);
+                        psx::Write8(buffer + 1, 0x03);
+                        psx::Write8(buffer + 2, 0xFF);
+                        result = skip + count < lines.size() ? 1 : 0;
+                    }
+                    c->r[psx::V0] = uint32_t(result);
+                    c->pc = c->r[psx::RA];
+                    return;
+                }
+            }
+            c->r[psx::SP] -= 0x28;
+            c->pc = COPY_LINES + 4;
+        }
+
         // A drawn string as plain text for the dialogue log, in the font's codes: our English (ASCII mode in the
         // arena) as it is, line breaks as spaces, insertions and the typing pauses left out.
         std::string PlainText(uint32_t string)
@@ -990,6 +1077,8 @@ namespace game::text
                 auto it = g_english.find(h);
                 if (it != g_english.end() && g_english_enabled())
                     english = it->second;
+                if (english.empty() && g_page.buffer == string && !g_page.english.empty() && g_english_enabled())
+                    english = g_page.english;
                 // The save screen, after "Saving your game and system data...": the game draws its next message
                 // from the insertion queue without putting anything in it, which leaves an empty box waiting for a
                 // button. It is the end of the save, so it says so.
@@ -1012,6 +1101,7 @@ namespace game::text
                 // rest then comes from the English the game keeps reading.
                 if (!english.empty() && !(flags & 0x20))
                 {
+                    english = WithButtonNames(english);
                     for (size_t at; (at = english.find("{LEAD}")) != std::string::npos;)
                         english.replace(at, 6, LeadOf(bytes));
                     uint32_t a = c->r[psx::A0] & 0xFF;
@@ -1083,6 +1173,12 @@ namespace game::text
 
     void SetDumpFolder(const fs::path& folder) { g_dumpFolder = folder; }
 
+    void SetButtonNames(const std::string names[16])
+    {
+        for (int i = 0; i < 16; i++)
+            g_buttonNames[i] = names[i];
+    }
+
     void State(psx::state::Stream& s)
     {
         s.Section(psx::state::Tag("TEXT"));
@@ -1140,6 +1236,7 @@ namespace game::text
         psx::ExecSetNative(DRAW_STRING, DrawStringHook);
         psx::ExecSetNative(MEASURE_MESSAGE, MeasureMessageHook);
         psx::ExecSetNative(DRAW_CHAR, DrawCharHook);
+        psx::ExecSetNative(COPY_LINES, CopyLinesHook);
         g_testMode = getenv("MEW_TEXT_TEST") != nullptr;
         if (const char* log = getenv("MEW_TEXT_LOG"))
             fopen_s(&g_stringLog, log, "a");

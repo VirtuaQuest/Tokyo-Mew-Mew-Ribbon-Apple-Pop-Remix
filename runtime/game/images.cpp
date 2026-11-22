@@ -31,6 +31,9 @@ namespace game::images
             bool bold8 = false;                  // Scale "b": 6 pixel letters with an edge all round, as the game's
                                                  // 8 pixel labels: "^n" above and left, the outline below and right.
             int highlight = -1;
+            // "~i,j": the indices only the writing has, for writing over a figure: the writing is those and the other
+            // text indices next to them (a few steps out); it is filled in from the pixels around it.
+            std::vector<int> sure;
             std::string english;      // "|" breaks a line.
         };
 
@@ -250,6 +253,91 @@ namespace game::images
             return b;
         }
 
+        // Writing over a figure (the start-up notice's caption over Ichigo): the writing is the pixels of the indices
+        // only it has, and those of its other indices reached from them in a few steps (its fill, which the figure
+        // shares); each is then filled with the commonest of the pixels around it that aren't writing, from the edges in, so
+        // the background, the stars and the figure's colours close over it.
+        void EraseOverFigure(Image& im, const Patch& p, int x0, int y0, int x1, int y1)
+        {
+            auto in = [&](const std::vector<int>& list, int v) { return std::find(list.begin(), list.end(), v) != list.end(); };
+            const int w = x1 - x0, h = y1 - y0;
+            if (w <= 0 || h <= 0)
+                return;
+            std::vector<uint8_t> sure(size_t(w) * h), marked(size_t(w) * h);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    sure[size_t(y) * w + x] = in(p.sure, im.Get(x0 + x, y0 + y));
+            // From the sure pixels outwards through the other text indices, a few steps (the strokes' width): far
+            // enough for the writing's fill, not into the figure beyond where the writing touches it.
+            constexpr int STEPS = 8;
+            std::vector<size_t> front;
+            for (size_t i = 0; i < sure.size(); i++)
+                if (sure[i])
+                {
+                    marked[i] = 1;
+                    front.push_back(i);
+                }
+            for (int step = 0; step < STEPS && !front.empty(); step++)
+            {
+                std::vector<size_t> next;
+                for (size_t i : front)
+                {
+                    int x = int(i % w), y = int(i / w);
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            int xx = x + dx, yy = y + dy;
+                            if (xx < 0 || yy < 0 || xx >= w || yy >= h)
+                                continue;
+                            size_t j = size_t(yy) * w + xx;
+                            if (!marked[j] && in(p.text, im.Get(x0 + xx, y0 + yy)))
+                            {
+                                marked[j] = 1;
+                                next.push_back(j);
+                            }
+                        }
+                }
+                front = std::move(next);
+            }
+            for (int pass = 0; pass < 256; pass++)
+            {
+                std::vector<std::pair<size_t, int>> filled;
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                    {
+                        if (!marked[size_t(y) * w + x])
+                            continue;
+                        int counts[256] = {}, best = -1, n = 0;
+                        for (int dy = -1; dy <= 1; dy++)
+                            for (int dx = -1; dx <= 1; dx++)
+                            {
+                                int xx = x0 + x + dx, yy = y0 + y + dy;
+                                if ((dx || dy) && xx >= 0 && yy >= 0 && xx < im.w && yy < im.h)
+                                {
+                                    bool inside = xx >= x0 && yy >= y0 && xx < x1 && yy < y1;
+                                    if (inside && marked[size_t(yy - y0) * w + (xx - x0)])
+                                        continue;
+                                    int v = im.Get(xx, yy);
+                                    if (++counts[v] > n)
+                                    {
+                                        n = counts[v];
+                                        best = v;
+                                    }
+                                }
+                            }
+                        if (best >= 0)
+                            filled.push_back({ size_t(y) * w + x, best });
+                    }
+                if (filled.empty())
+                    break;
+                for (auto& f : filled)
+                {
+                    im.Set(x0 + int(f.first % w), y0 + int(f.first / w), f.second);
+                    marked[f.first] = 0;
+                }
+            }
+        }
+
         void Apply(Image& im, const Patch& p)
         {
             int x0 = std::clamp(p.x, 0, im.w), y0 = std::clamp(p.y, 0, im.h);
@@ -260,6 +348,11 @@ namespace game::images
             // rebuilds bars and plain backgrounds behind the writing.
             // With no text indices listed, the whole box is cleared that way.
             std::vector<uint8_t> marked(size_t(im.w) * im.h, 0);
+            if (!p.sure.empty())
+            {
+                EraseOverFigure(im, p, x0, y0, x1, y1);
+                x1 = x0; // Nothing left for the rows.
+            }
             for (int y = y0; y < y1; y++)
                 for (int x = x0; x < x1; x++)
                     if (p.text.empty() || isText(im.Get(x, y)))
@@ -408,6 +501,13 @@ namespace game::images
                     p.columns = true;
                 else if (extra.size() > 1 && extra[0] == '^')
                     p.highlight = atoi(extra.c_str() + 1);
+                else if (extra.size() > 1 && extra[0] == '~')
+                {
+                    std::stringstream sure(extra.substr(1));
+                    std::string v;
+                    while (std::getline(sure, v, ','))
+                        p.sure.push_back(atoi(v.c_str()));
+                }
             }
             // "*": no particular indices, the whole box is cleared.
             std::stringstream list(text == "*" ? std::string() : text);

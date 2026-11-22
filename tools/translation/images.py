@@ -6,6 +6,8 @@
 #   outline = edge below and right, hl=n the edge above and left).
 #   FILE OFFSET: where the LZSS stream of the pack starts in the game's data file (the folder holds the files copied
 #   from the disc). INDEX: the image in the pack. Without box=, the box is found from the text indices.
+#   sure=i,j,...: the indices only the writing has, for writing over a figure: then the writing is those and the other
+#   text indices joined to them (up to 8 pixels out), and it is filled in from the pixels around it (not by rows).
 #   text=auto finds the indices that are the writing: those that occur (nearly) only inside the box. text=* clears
 #   the whole box (busy backgrounds).
 # OUT gets one line per picture: hash of the unpacked pack, index, box, fill, outline, text indices, scale, English.
@@ -189,7 +191,7 @@ def main():
             else:
                 scale = '1'
         lines.append('%016x %d %d %d %d %d %d %d %s %s | %s' % (fnv(pack), index, box[0], box[1], box[2], box[3], fill, outline,
-                     ','.join(map(str, tset)) if tset else '*', scale + (' @' + opts['draw'] if 'draw' in opts else '') + (' #' + opts['bg'] if 'bg' in opts else '') + (' v' if opts.get('dir') == 'v' else '') + (' ^' + opts['hl'] if 'hl' in opts else ''), english))
+                     ','.join(map(str, tset)) if tset else '*', scale + (' @' + opts['draw'] if 'draw' in opts else '') + (' #' + opts['bg'] if 'bg' in opts else '') + (' v' if opts.get('dir') == 'v' else '') + (' ^' + opts['hl'] if 'hl' in opts else '') + (' ~' + opts['sure'] if 'sure' in opts else ''), english))
         if previews:
             preview(previews, f, offset, index, pack, e, four, px, box)
     open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')

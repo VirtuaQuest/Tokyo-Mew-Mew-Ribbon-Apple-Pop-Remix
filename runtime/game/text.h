@@ -5,6 +5,7 @@
 // The game's LZSS routine (0x8003FB0C) is native too, for speed and for dumping what it unpacks.
 #include <cstdint>
 #include <filesystem>
+#include <string>
 
 namespace psx::state { class Stream; }
 
@@ -18,4 +19,7 @@ namespace game::text
     void SetDumpFolder(const std::filesystem::path& folder);
 
     uint64_t Hash(const uint8_t* data, size_t size);
+    // What the English calls the game's buttons: "{BTN Circle}" (the button's name as in controls::PsButtonName) is
+    // drawn as names[bit], the button the player presses for it ("A" on an Xbox controller with the confirm swap).
+    void SetButtonNames(const std::string names[16]);
 }

@@ -66,7 +66,7 @@ namespace controls
             "Speed up (on/off)", "Fast forward (hold)" };
         const char* HOTKEY_IDS[HOTKEY_COUNT] = { "SaveState", "LoadState", "NextSlot", "PreviousSlot", "SpeedUp", "FastForward" };
         const char* HOTKEY_KEYS[HOTKEY_COUNT] = { "F5", "F8", "F7", "F6", "Space", "Tab" };
-        const char* HOTKEY_PAD[HOTKEY_COUNT] = { "", "", "", "", "rightstick", "" };
+        const char* HOTKEY_PAD[HOTKEY_COUNT] = { "", "", "", "", "rightstick", "leftstick" };
     }
 
     const char* StyleName(Style s)
