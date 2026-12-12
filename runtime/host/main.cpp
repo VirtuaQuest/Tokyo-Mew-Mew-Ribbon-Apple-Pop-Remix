@@ -43,12 +43,13 @@
 #include "../../common/ini.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <windows.h>
+#include "../../common/lz.h"
+#include "../../common/portable.h"
+#ifdef _WIN32
+#include <compressapi.h>
+#endif
 #include <algorithm>
 #include <chrono>
-#include <compressapi.h>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -107,11 +108,37 @@ namespace
     int g_fpsFrames;
     Clock::time_point g_fpsStart;
 
-    fs::path ExeDir()
+    fs::path ExeDir() { return portable::ExeDir(); }
+
+    // The disc when the settings don't name one that is there (the Steam Deck has no launcher): a relative path is
+    // taken from the game's folder; failing that, the first .cue (else .bin) in the game's folder or its "disc" folder.
+    fs::path FindDisc(const fs::path& given)
     {
-        wchar_t path[MAX_PATH];
-        GetModuleFileNameW(nullptr, path, MAX_PATH);
-        return fs::path(path).parent_path();
+        std::error_code ec;
+        if (!given.empty())
+        {
+            if (fs::exists(disc::LongPath(given), ec))
+                return given;
+            if (given.is_relative() && fs::exists(g_exeDir / given, ec))
+                return g_exeDir / given;
+        }
+        for (const char* ext : { ".cue", ".bin" })
+            for (const fs::path& dir : { g_exeDir, g_exeDir / "disc", g_exeDir / "Disc" })
+            {
+                std::vector<fs::path> found;
+                for (const auto& e : fs::directory_iterator(dir, ec))
+                {
+                    std::string x = e.path().extension().string();
+                    for (char& c : x)
+                        c = char(tolower(uint8_t(c)));
+                    if (e.is_regular_file(ec) && x == ext)
+                        found.push_back(e.path());
+                }
+                std::sort(found.begin(), found.end());
+                if (!found.empty())
+                    return found.front();
+            }
+        return given;
     }
 
     uint16_t ButtonByName(const std::string& n)
@@ -281,18 +308,9 @@ namespace
         g_stateBusy = false;
         std::vector<uint8_t> raw;
         psx::state::SaveAll(raw);
-        COMPRESSOR_HANDLE compressor = nullptr;
-        std::vector<uint8_t> packed;
-        SIZE_T size = 0;
-        bool ok = CreateCompressor(COMPRESS_ALGORITHM_XPRESS_HUFF, nullptr, &compressor);
-        if (ok)
-        {
-            Compress(compressor, raw.data(), raw.size(), nullptr, 0, &size);
-            packed.resize(size);
-            ok = Compress(compressor, raw.data(), raw.size(), packed.data(), packed.size(), &size);
-            packed.resize(size);
-            CloseCompressor(compressor);
-        }
+        // "MEWL": the same on Windows and Linux, so states go between the PC and a Steam Deck.
+        std::vector<uint8_t> packed = lz::Compress(raw.data(), raw.size());
+        bool ok = true;
         std::error_code ec;
         fs::create_directories(StatePath(g_stateSlot).parent_path(), ec);
         fs::path temp = StatePath(g_stateSlot);
@@ -301,7 +319,7 @@ namespace
         {
             std::ofstream out(temp, std::ios::binary | std::ios::trunc);
             uint64_t rawSize = raw.size();
-            out.write("MEWZ", 4);
+            out.write("MEWL", 4);
             out.write(reinterpret_cast<const char*>(&rawSize), 8);
             out.write(reinterpret_cast<const char*>(packed.data()), std::streamsize(packed.size()));
             ok = bool(out);
@@ -325,7 +343,9 @@ namespace
         }
         std::vector<uint8_t> file((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
         uint64_t rawSize = 0;
-        bool ok = file.size() > 12 && memcmp(file.data(), "MEWZ", 4) == 0;
+        // "MEWL" (portable), or "MEWZ" from earlier Windows builds (Windows' own XPRESS compression).
+        const bool portableFormat = file.size() > 12 && memcmp(file.data(), "MEWL", 4) == 0;
+        bool ok = file.size() > 12 && (portableFormat || memcmp(file.data(), "MEWZ", 4) == 0);
         std::vector<uint8_t> raw;
         if (ok)
         {
@@ -334,13 +354,22 @@ namespace
         }
         if (ok)
         {
-            DECOMPRESSOR_HANDLE decompressor = nullptr;
             raw.resize(size_t(rawSize));
-            SIZE_T size = 0;
-            ok = CreateDecompressor(COMPRESS_ALGORITHM_XPRESS_HUFF, nullptr, &decompressor) &&
-                Decompress(decompressor, file.data() + 12, file.size() - 12, raw.data(), raw.size(), &size) && size == rawSize;
-            if (decompressor)
-                CloseDecompressor(decompressor);
+            if (portableFormat)
+                ok = lz::Decompress(file.data() + 12, file.size() - 12, raw.data(), raw.size());
+            else
+            {
+#ifdef _WIN32
+                DECOMPRESSOR_HANDLE decompressor = nullptr;
+                SIZE_T size = 0;
+                ok = CreateDecompressor(COMPRESS_ALGORITHM_XPRESS_HUFF, nullptr, &decompressor) &&
+                    Decompress(decompressor, file.data() + 12, file.size() - 12, raw.data(), raw.size(), &size) && size == rawSize;
+                if (decompressor)
+                    CloseDecompressor(decompressor);
+#else
+                ok = false; // Made by an earlier Windows build: only Windows can unpack it.
+#endif
+            }
         }
         if (ok)
             ok = psx::state::LoadAll(raw);
@@ -799,7 +828,7 @@ int main(int argc, char** argv)
         }
         else if (a == "--wav")
         {
-            _wfopen_s(&g_wav, fs::u8path(next()).c_str(), L"wb");
+            g_wav = portable::Open(fs::u8path(next()), "wb");
             if (g_wav)
                 WavHeader(g_wav, 0);
         }
@@ -868,9 +897,13 @@ int main(int argc, char** argv)
     if (!SDL_Init(g_headless ? 0 : (SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)))
         return Fail(std::string("SDL: ") + SDL_GetError());
 
+    gamePath = FindDisc(gamePath);
     disc::Image image;
     if (gamePath.empty() || !image.Open(gamePath))
-        return Fail("Can't open the game's disc image" + (gamePath.empty() ? std::string(": none was given (--game)") : ": " + image.error()));
+        return Fail("Can't open the game's disc image" + (gamePath.empty()
+            ? std::string(": none was found. Put the disc's .cue and .bin files in the game's folder (or a folder named disc in it), "
+                          "or name it as Disc= in settings.ini.")
+            : ": " + image.error()));
 
     if (!g_headless)
     {
@@ -882,8 +915,16 @@ int main(int argc, char** argv)
             (hidden ? SDL_WINDOW_HIDDEN : (g_settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0)));
         if (!g_window)
             return Fail(std::string("Can't open a window: ") + SDL_GetError());
+#ifndef _WIN32
+        // The window's icon (on Windows it comes from the program's resources): the one Setup took from the game.
+        if (SDL_Surface* icon = SDL_LoadPNG((g_exeDir / "assets" / "icon.png").string().c_str()))
+        {
+            SDL_SetWindowIcon(g_window, icon);
+            SDL_DestroySurface(icon);
+        }
+#endif
         if (!host::video::Init(g_window, g_settings))
-            return Fail("Direct3D 11 couldn't start.");
+            return Fail(std::string("The picture can't be shown: ") + SDL_GetError());
         SDL_AudioSpec spec{ SDL_AUDIO_S16, 2, 44100 };
         g_audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
         if (g_audio)

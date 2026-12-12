@@ -330,8 +330,7 @@ namespace psx
         std::lock_guard lock(g_missLock);
         if (g_misses.empty())
             return;
-        FILE* f = nullptr;
-        fopen_s(&f, path, "w");
+        FILE* f = fopen(path, "w");
         if (!f)
             return;
         for (uint32_t pc : g_misses)

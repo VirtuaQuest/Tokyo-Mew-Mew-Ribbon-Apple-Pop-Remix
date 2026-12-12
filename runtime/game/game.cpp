@@ -22,7 +22,7 @@ namespace game
         text::Install();
         psx::state::g_gameState = text::State;
         if (!text::LoadTranslation(translation))
-            fprintf(stderr, "[text] no translation in %s\n", translation.u8string().c_str());
+            fprintf(stderr, "[text] no translation in %s\n", reinterpret_cast<const char*>(translation.u8string().c_str()));
         images::Load(translation);
         dialogue::Install();
         battle::Install();

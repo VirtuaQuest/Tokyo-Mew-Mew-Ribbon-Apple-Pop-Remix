@@ -24,15 +24,29 @@ endforeach()
 foreach (option SDL_STATIC SDL_VIDEO SDL_AUDIO SDL_JOYSTICK SDL_HAPTIC SDL_HIDAPI SDL_SENSOR)
     set(${option} ON CACHE BOOL "" FORCE)
 endforeach()
+if (NOT WIN32)
+    # Linux (the Steam Deck): the picture goes through SDL's renderer (Vulkan or OpenGL), as Direct3D isn't there.
+    set(SDL_RENDER ON CACHE BOOL "" FORCE)
+    # X11 only (the copy of SDL here leaves out the Wayland protocol files): the Steam Deck's game mode (gamescope)
+    # runs games through X11, and its desktop has XWayland.
+    set(SDL_WAYLAND OFF CACHE BOOL "" FORCE)
+    if (NOT CMAKE_BUILD_TYPE)
+        set(CMAKE_BUILD_TYPE Release)
+    endif()
+    add_compile_options(-Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare -Wno-missing-field-initializers
+        -Wno-unused-function -Wno-deprecated-declarations)
+endif()
 add_subdirectory(thirdparty/SDL EXCLUDE_FROM_ALL)
 
-# The recompiler and the tools that read the disc.
+# The recompiler and the tools that read the disc (Setup runs them on Windows).
+if (WIN32)
 add_executable(psxrecomp
     recompiler/main.cpp
     recompiler/analysis.cpp
     recompiler/codegen.cpp
     common/disc.cpp)
 target_include_directories(psxrecomp PRIVATE common)
+endif()
 
 # The console: CPU dispatch, interpreter, GTE, hardware, HLE BIOS.
 add_library(mewcore STATIC
@@ -64,6 +78,9 @@ if (MEW_GENERATED_SOURCES)
     message(STATUS "Recompiled code: ${MEW_GENERATED_DIR} (${CMAKE_MATCH_COUNT})")
     add_library(mewgenerated STATIC ${MEW_GENERATED_SOURCES})
     target_include_directories(mewgenerated PRIVATE runtime)
+    if (NOT MSVC)
+        target_compile_options(mewgenerated PRIVATE -Wno-unused-label -Wno-unused-but-set-variable -Wno-unreachable-code)
+    endif()
     if (MSVC)
         # Big generated functions: optimize, but skip the slowest passes.
         target_compile_options(mewgenerated PRIVATE $<$<NOT:$<CONFIG:Debug>>:/O2>)
@@ -81,7 +98,12 @@ else()
     set(MEW_RECOMP_LIB mewgenerated)
 endif()
 
-# The program icon: Setup takes it from the player's disc (out/generated/icon.ico); without it there is none.
+# The program icon: Setup takes it from the player's disc (out/generated/icon.ico); without it there is none. (Linux:
+# the game shows assets/icon.png as the window's icon instead.)
+set(MEW_ICON_RC "")
+if (WIN32)
+    set(MEW_ICON_RC ${CMAKE_BINARY_DIR}/game_icon.rc)
+endif()
 if (EXISTS "${MEW_GENERATED_DIR}/icon.ico")
     file(WRITE "${CMAKE_BINARY_DIR}/game_icon.rc" "1 ICON \"${MEW_GENERATED_DIR}/icon.ico\"
 ")
@@ -106,8 +128,14 @@ add_executable(MewMew WIN32
     runtime/game/font.cpp
     runtime/game/text.cpp
     runtime/game/images.cpp
-    ${CMAKE_BINARY_DIR}/game_icon.rc)
-target_link_libraries(MewMew PRIVATE mewcore ${MEW_RECOMP_LIB} SDL3::SDL3-static d3d11 dxgi d3dcompiler winmm)
+    ${MEW_ICON_RC})
+if (WIN32)
+    set(MEW_SYSTEM_LIBS d3d11 dxgi d3dcompiler winmm)
+else()
+    # Everything but the C library inside the program, so it runs on SteamOS as it is.
+    set(MEW_SYSTEM_LIBS -static-libstdc++ -static-libgcc)
+endif()
+target_link_libraries(MewMew PRIVATE mewcore ${MEW_RECOMP_LIB} SDL3::SDL3-static ${MEW_SYSTEM_LIBS})
 target_include_directories(MewMew PRIVATE runtime common)
 set_target_properties(MewMew PROPERTIES OUTPUT_NAME "TokyoMewMew")
 # A console window as well, for the log, with MEW_CONSOLE.
@@ -131,11 +159,12 @@ add_executable(MewMewCli
     runtime/game/font.cpp
     runtime/game/text.cpp
     runtime/game/images.cpp)
-target_link_libraries(MewMewCli PRIVATE mewcore ${MEW_RECOMP_LIB} SDL3::SDL3-static d3d11 dxgi d3dcompiler winmm)
+target_link_libraries(MewMewCli PRIVATE mewcore ${MEW_RECOMP_LIB} SDL3::SDL3-static ${MEW_SYSTEM_LIBS})
 target_include_directories(MewMewCli PRIVATE runtime common)
 set_target_properties(MewMewCli PROPERTIES OUTPUT_NAME "TokyoMewMewCli")
 
-# The launcher: settings and Play.
+# The launcher: settings and Play (Windows; on the Steam Deck the game starts from Steam and reads settings.ini).
+if (WIN32)
 add_executable(MewLauncher WIN32
     launcher/main.cpp
     launcher/remap.cpp
@@ -147,6 +176,7 @@ add_executable(MewLauncher WIN32
 target_include_directories(MewLauncher PRIVATE ui common runtime)
 target_link_libraries(MewLauncher PRIVATE SDL3::SDL3-static comctl32 comdlg32 shell32 ole32 gdiplus msimg32)
 set_target_properties(MewLauncher PROPERTIES OUTPUT_NAME "TokyoMewMewLauncher")
+endif()
 
 # The English goes next to the game.
 add_custom_command(TARGET MewMew POST_BUILD

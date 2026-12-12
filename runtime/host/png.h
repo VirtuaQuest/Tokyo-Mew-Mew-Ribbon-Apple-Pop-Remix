@@ -2,6 +2,7 @@
 // Writes an RGBA image as a PNG (stored, uncompressed deflate: no zlib needed).
 #include <cstdint>
 #include <cstdio>
+#include "../../common/portable.h"
 #include <filesystem>
 #include <vector>
 
@@ -65,8 +66,7 @@ namespace host
         z.push_back(uint8_t(adler >> 8));
         z.push_back(uint8_t(adler));
 
-        FILE* f = nullptr;
-        _wfopen_s(&f, path.c_str(), L"wb");
+        FILE* f = portable::Open(path, "wb");
         if (!f)
             return false;
         auto be32 = [&](uint32_t v) {

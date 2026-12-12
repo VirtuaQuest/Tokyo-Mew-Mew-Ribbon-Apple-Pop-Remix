@@ -1,4 +1,5 @@
 #include "memcard.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -136,7 +137,7 @@ namespace psx::memcard
             {
                 uint32_t size = uint32_t(blocks) * BLOCK;
                 memcpy(f + 4, &size, 4);
-                strncpy_s(reinterpret_cast<char*>(f + 0x0A), 21, name.c_str(), 20);
+                memcpy(f + 0x0A, name.c_str(), std::min<size_t>(name.size(), 20)); // (the frame was cleared: ends with a 0)
             }
             uint16_t next = (k + 1 < freeBlocks.size()) ? uint16_t(freeBlocks[k + 1] - 1) : 0xFFFF;
             memcpy(f + 8, &next, 2);

@@ -1,5 +1,6 @@
 // GTE, after the documented behaviour of the hardware (nocash's psx-spx): 44 bit MAC accumulators, saturation
 // flags, the FIFOs and the UNR divider.
+#include <bit>
 #include "state.h"
 #include "gte.h"
 #include <algorithm>
@@ -52,9 +53,7 @@ namespace psx::gte
                 v = ~v;
             if (v == 0)
                 return 32;
-            unsigned long index;
-            _BitScanReverse(&index, v);
-            return 31 - index;
+            return uint32_t(std::countl_zero(v));
         }
 
         void InitUnr()

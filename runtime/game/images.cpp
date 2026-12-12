@@ -494,7 +494,7 @@ namespace game::images
             while (fields >> extra)
             {
                 if (extra.size() > 1 && extra[0] == '@')
-                    sscanf_s(extra.c_str() + 1, "%d,%d,%d,%d", &p.dx, &p.dy, &p.dw, &p.dh);
+                    sscanf(extra.c_str() + 1, "%d,%d,%d,%d", &p.dx, &p.dy, &p.dw, &p.dh);
                 else if (extra.size() > 1 && extra[0] == '#')
                     p.background = atoi(extra.c_str() + 1);
                 else if (extra == "v")

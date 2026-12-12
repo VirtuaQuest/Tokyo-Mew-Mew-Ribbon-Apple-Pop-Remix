@@ -1239,6 +1239,6 @@ namespace game::text
         psx::ExecSetNative(COPY_LINES, CopyLinesHook);
         g_testMode = getenv("MEW_TEXT_TEST") != nullptr;
         if (const char* log = getenv("MEW_TEXT_LOG"))
-            fopen_s(&g_stringLog, log, "a");
+            g_stringLog = fopen(log, "a");
     }
 }

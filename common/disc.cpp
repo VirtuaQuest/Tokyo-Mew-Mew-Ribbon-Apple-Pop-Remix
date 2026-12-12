@@ -1,4 +1,5 @@
 #include "disc.h"
+#include "portable.h"
 #include <algorithm>
 #include <cctype>
 #include <cstring>
@@ -11,6 +12,7 @@ namespace disc
 {
     fs::path LongPath(const fs::path& path)
     {
+#ifdef _WIN32
         // Paths past MAX_PATH (260) need the \\?\ prefix, with an absolute path and backslashes.
         std::error_code ec;
         fs::path absolute = fs::absolute(path, ec);
@@ -22,6 +24,10 @@ namespace disc
         if (w.rfind(L"\\\\", 0) == 0)
             return fs::path(L"\\\\?\\UNC\\" + w.substr(2));
         return fs::path(L"\\\\?\\" + w);
+#else
+        // No length limit on Linux; names differ by case there, so a near match will do.
+        return portable::FindIgnoringCase(path);
+#endif
     }
 
     namespace
@@ -29,7 +35,7 @@ namespace disc
         int ParseMsf(const std::string& text)
         {
             int m = 0, s = 0, f = 0;
-            if (sscanf_s(text.c_str(), "%d:%d:%d", &m, &s, &f) != 3)
+            if (sscanf(text.c_str(), "%d:%d:%d", &m, &s, &f) != 3)
                 return -1;
             return (m * 60 + s) * 75 + f;
         }
@@ -43,9 +49,7 @@ namespace disc
 
         FILE* OpenRead(const fs::path& path)
         {
-            FILE* f = nullptr;
-            _wfopen_s(&f, LongPath(path).c_str(), L"rb");
-            return f;
+            return portable::Open(LongPath(path), "rb");
         }
     }
 
@@ -75,10 +79,10 @@ namespace disc
                 m_error = "Can't open " + p.filename().string();
                 return false;
             }
-            _fseeki64(h, 0, SEEK_END);
+            portable::Seek(h, 0, SEEK_END);
             File f;
             f.handle = h;
-            f.size = _ftelli64(h);
+            f.size = portable::Tell(h);
             m_files.push_back(f);
             return true;
         };
@@ -219,7 +223,7 @@ namespace disc
             memset(out, 0, RAW_SECTOR);
             return true;
         }
-        _fseeki64(f.handle, offset, SEEK_SET);
+        portable::Seek(f.handle, offset, SEEK_SET);
         if (fread(out, 1, RAW_SECTOR, f.handle) != RAW_SECTOR)
         {
             memset(out, 0, RAW_SECTOR);

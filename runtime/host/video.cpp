@@ -1,14 +1,17 @@
-// Shows the GPU's picture with Direct3D 11: aspect correct (or stretched) scaling and a choice of filters.
+// Shows the GPU's picture, aspect correct (or stretched), with a choice of filters: through Direct3D 11 on Windows, through
+// SDL's renderer (Vulkan or OpenGL) on Linux and the Steam Deck.
 #include "video.h"
 #include "../hw/gpu.h"
 #include "../game/font.h"
 #include <SDL3/SDL.h>
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
 #include <d3d11.h>
 #include <d3dcompiler.h>
 #include <dxgi1_5.h>
+#endif
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -21,8 +24,9 @@ namespace host::video
     namespace
     {
         SDL_Window* g_window;
-        HWND g_hwnd;
         Settings g_settings;
+#ifdef _WIN32
+        HWND g_hwnd;
         ID3D11Device* g_device;
         ID3D11DeviceContext* g_context;
         IDXGISwapChain1* g_swap;
@@ -34,6 +38,11 @@ namespace host::video
         ID3D11Texture2D* g_texture;
         ID3D11ShaderResourceView* g_srv;
         int g_texW, g_texH;
+#else
+        SDL_Renderer* g_renderer;
+        SDL_Texture* g_sdlTexture;
+        int g_texW, g_texH;
+#endif
         std::vector<uint32_t> g_frame;
 
         int g_frameW, g_frameH;
@@ -77,6 +86,7 @@ namespace host::video
                 pen += game::font::Advance(ch) * k;
             }
         }
+#ifdef _WIN32
         bool g_tearing;
 
         struct Constants
@@ -201,6 +211,8 @@ float4 ps(V i) : SV_Target
             g_texH = h;
         }
 
+#endif
+
         // Copies the displayed part of VRAM into g_frame.
         void Grab()
         {
@@ -252,8 +264,50 @@ float4 ps(V i) : SV_Target
                     dst[x] = src[(vx + x) % stride] | 0xFF000000;
             }
         }
+
+        // Where the picture goes in a window ww x wh pixels.
+        struct Place
+        {
+            float x, y, w, h;
+        };
+        Place Layout(int ww, int wh)
+        {
+            psx::gpu::Display d = psx::gpu::GetDisplay();
+            double aspect = 4.0 / 3.0;
+            if (g_settings.aspect == Aspect::Widescreen)
+                aspect = 16.0 / 9.0;
+            float vx = 0, vy = 0, vw = float(ww), vh = float(wh);
+            if (g_settings.aspect != Aspect::Stretch)
+            {
+                if (double(ww) / wh > aspect)
+                {
+                    vw = float(wh * aspect);
+                    vx = (ww - vw) / 2;
+                }
+                else
+                {
+                    vh = float(ww / aspect);
+                    vy = (wh - vh) / 2;
+                }
+                if (g_settings.integerScale)
+                {
+                    int nativeH = std::max(d.height, 1);
+                    int k = std::max(1, int(vh / nativeH));
+                    float nh = float(k * nativeH), nw = float(nh * aspect);
+                    if (nw <= ww)
+                    {
+                        vx = (ww - nw) / 2;
+                        vy = (wh - nh) / 2;
+                        vw = nw;
+                        vh = nh;
+                    }
+                }
+            }
+            return { vx, vy, vw, vh };
+        }
     }
 
+#ifdef _WIN32
     bool Init(SDL_Window* window, const Settings& settings)
     {
         g_window = window;
@@ -384,36 +438,8 @@ float4 ps(V i) : SV_Target
 
         // Where the picture goes in the window.
         psx::gpu::Display d = psx::gpu::GetDisplay();
-        double aspect = 4.0 / 3.0;
-        if (g_settings.aspect == Aspect::Widescreen)
-            aspect = 16.0 / 9.0;
-        float vx = 0, vy = 0, vw = float(ww), vh = float(wh);
-        if (g_settings.aspect != Aspect::Stretch)
-        {
-            if (double(ww) / wh > aspect)
-            {
-                vw = float(wh * aspect);
-                vx = (ww - vw) / 2;
-            }
-            else
-            {
-                vh = float(ww / aspect);
-                vy = (wh - vh) / 2;
-            }
-            if (g_settings.integerScale)
-            {
-                int nativeH = std::max(d.height, 1);
-                int k = std::max(1, int(vh / nativeH));
-                float nh = float(k * nativeH), nw = float(nh * aspect);
-                if (nw <= ww)
-                {
-                    vx = (ww - nw) / 2;
-                    vy = (wh - nh) / 2;
-                    vw = nw;
-                    vh = nh;
-                }
-            }
-        }
+        Place place = Layout(ww, wh);
+        float vx = place.x, vy = place.y, vw = place.w, vh = place.h;
 
         float black[4] = { 0, 0, 0, 1 };
         g_context->OMSetRenderTargets(1, &g_rtv, nullptr);
@@ -443,6 +469,86 @@ float4 ps(V i) : SV_Target
         UINT flags = (!g_settings.vsync && g_tearing && !g_settings.fullscreen) ? DXGI_PRESENT_ALLOW_TEARING : 0;
         g_swap->Present(g_settings.vsync ? 1 : 0, flags);
     }
+
+#else
+    bool Init(SDL_Window* window, const Settings& settings)
+    {
+        g_window = window;
+        g_settings = settings;
+        g_renderer = SDL_CreateRenderer(window, nullptr);
+        if (!g_renderer)
+            return false;
+        SDL_SetRenderVSync(g_renderer, settings.vsync ? 1 : 0);
+        fprintf(stderr, "[video] SDL renderer: %s\n", SDL_GetRendererName(g_renderer));
+        return true;
+    }
+
+    void Shutdown()
+    {
+        if (g_sdlTexture)
+            SDL_DestroyTexture(g_sdlTexture);
+        g_sdlTexture = nullptr;
+        if (g_renderer)
+            SDL_DestroyRenderer(g_renderer);
+        g_renderer = nullptr;
+    }
+
+    void Resize() {}
+
+    void Present()
+    {
+        Grab();
+        if (g_drawHook && g_frameW > 0 && g_frameH > 0)
+            g_drawHook(g_frame.data(), g_frameW, g_frameH);
+        DrawOverlay();
+        if (!g_renderer || g_frameW <= 0 || g_frameH <= 0)
+            return;
+        if (!g_sdlTexture || g_texW != g_frameW || g_texH != g_frameH)
+        {
+            if (g_sdlTexture)
+                SDL_DestroyTexture(g_sdlTexture);
+            // The frame's bytes are R, G, B, A: ABGR8888 as a 32 bit value.
+            g_sdlTexture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, g_frameW, g_frameH);
+            g_texW = g_frameW;
+            g_texH = g_frameH;
+            if (!g_sdlTexture)
+                return;
+            // Sharp (and CRT): whole pixels with smooth edges; Smooth: bilinear; Pixels: nearest.
+            SDL_ScaleMode mode = g_settings.filter == Filter::Smooth ? SDL_SCALEMODE_LINEAR
+                : g_settings.filter == Filter::Pixels                ? SDL_SCALEMODE_NEAREST
+                                                                     : SDL_SCALEMODE_PIXELART;
+            if (!SDL_SetTextureScaleMode(g_sdlTexture, mode))
+                SDL_SetTextureScaleMode(g_sdlTexture, SDL_SCALEMODE_LINEAR);
+        }
+        SDL_UpdateTexture(g_sdlTexture, nullptr, g_frame.data(), g_frameW * 4);
+        int ww = 0, wh = 0;
+        SDL_GetCurrentRenderOutputSize(g_renderer, &ww, &wh);
+        if (ww <= 0 || wh <= 0)
+            return;
+        Place place = Layout(ww, wh);
+        SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
+        SDL_RenderClear(g_renderer);
+        SDL_FRect dst{ place.x, place.y, place.w, place.h };
+        SDL_RenderTexture(g_renderer, g_sdlTexture, nullptr, &dst);
+        if (g_settings.filter == Filter::Crt)
+        {
+            // Scanlines: the lower part of each of the picture's lines a little darker.
+            psx::gpu::Display d = psx::gpu::GetDisplay();
+            int lines = std::max(d.height, 1) / (d.interlaced ? 2 : 1);
+            float step = place.h / float(lines);
+            if (step >= 2.0f)
+            {
+                SDL_SetRenderDrawBlendMode(g_renderer, SDL_BLENDMODE_BLEND);
+                SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 90);
+                std::vector<SDL_FRect> bands(static_cast<size_t>(lines));
+                for (int i = 0; i < lines; i++)
+                    bands[size_t(i)] = { place.x, place.y + step * (float(i) + 0.6f), place.w, step * 0.4f };
+                SDL_RenderFillRects(g_renderer, bands.data(), lines);
+            }
+        }
+        SDL_RenderPresent(g_renderer);
+    }
+#endif
 
     void Capture(std::vector<uint8_t>& rgba, int& width, int& height)
     {

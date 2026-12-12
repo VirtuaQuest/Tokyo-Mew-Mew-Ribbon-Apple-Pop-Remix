@@ -1,8 +1,10 @@
 #include "input.h"
 #include "../hw/input.h"
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#endif
 #include <algorithm>
 
 namespace host::input
@@ -40,6 +42,7 @@ namespace host::input
             }
         }
 
+#ifdef _WIN32
         // Windows' virtual key for a key, for reading the keyboard while the window is in the background.
         int VirtualKey(SDL_Scancode sc)
         {
@@ -95,12 +98,18 @@ namespace host::input
             }
         }
 
+#endif
+
         bool KeyDown(SDL_Scancode sc, const bool* keys, bool focused)
         {
             if (focused)
                 return keys[sc];
+#ifdef _WIN32
             int vk = VirtualKey(sc);
             return vk && (GetAsyncKeyState(vk) & 0x8000);
+#else
+            return false; // Only the window with the focus has the keyboard here.
+#endif
         }
 
         bool PadDown(SDL_Gamepad* gp, int in)
