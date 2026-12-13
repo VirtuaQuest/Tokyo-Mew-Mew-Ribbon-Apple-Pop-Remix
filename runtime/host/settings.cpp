@@ -33,6 +33,7 @@ namespace host
         prompts = controls::Style(std::clamp(f.GetInt("Input", "Prompts", int(prompts)), 0, controls::STYLE_COUNT - 1));
         backgroundInput = f.GetBool("Input", "BackgroundInput", backgroundInput);
         dialogueButtons = f.GetBool("Input", "DialogueButtons", dialogueButtons);
+        holdToLoad = f.GetBool("Input", "HoldToLoad", holdToLoad);
         for (int i = 0; i < 16; i++)
         {
             keys[i] = f.Get("Keyboard", controls::PsButtonName(i), controls::DefaultKeys(i));
@@ -71,6 +72,7 @@ namespace host
         f.SetInt("Input", "Prompts", int(prompts));
         f.SetBool("Input", "BackgroundInput", backgroundInput);
         f.SetBool("Input", "DialogueButtons", dialogueButtons);
+        f.SetBool("Input", "HoldToLoad", holdToLoad);
         for (int i = 0; i < 16; i++)
         {
             f.Set("Keyboard", controls::PsButtonName(i), keys[i]);

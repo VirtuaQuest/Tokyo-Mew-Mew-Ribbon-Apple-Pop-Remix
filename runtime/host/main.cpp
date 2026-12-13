@@ -108,6 +108,48 @@ namespace
     int g_fpsFrames;
     Clock::time_point g_fpsStart;
 
+    // Waits for the next frame's time: asleep for most of it, then exactly.
+    void WaitUntil(Clock::time_point t)
+    {
+#ifdef _WIN32
+        // Windows sleeps in whole timer ticks (1 ms at best).
+        while (Clock::now() < t - std::chrono::microseconds(1500))
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+#else
+        // Linux wakes within tens of microseconds: sleeping nearly to the end saves the CPU (and a Deck's battery).
+        std::this_thread::sleep_until(t - std::chrono::microseconds(250));
+#endif
+        while (Clock::now() < t)
+            std::this_thread::yield();
+    }
+
+    // Vsync paces the game only if presenting really waits for a 60 Hz screen. Some compositors and virtual screens
+    // return at once, or run faster than the rate they report: over a second of frames shown much faster than 60 a
+    // second, the game goes back to keeping its own time (as it does anyway on screens not at 60 Hz).
+    void CheckVsyncPacing()
+    {
+        static Clock::time_point since;
+        static int shown;
+        if (!g_paceByVsync)
+        {
+            shown = 0;
+            return;
+        }
+        auto now = Clock::now();
+        if (shown++ == 0)
+            since = now;
+        if (shown <= 60)
+            return;
+        double ms = std::chrono::duration<double, std::milli>(now - since).count() / 60;
+        shown = 0;
+        if (ms < 14.0)
+        {
+            g_paceByVsync = false;
+            g_nextFrame = now;
+            fprintf(stderr, "[video] the screen doesn't hold frames back to 60 a second (%.1f ms each): the game keeps its own time\n", ms);
+        }
+    }
+
     fs::path ExeDir() { return portable::ExeDir(); }
 
     // The disc when the settings don't name one that is there (the Steam Deck has no launcher): a relative path is
@@ -473,7 +515,24 @@ namespace
             buttons[1] = f.buttons[1];
             for (int h = 0; h < controls::HOTKEY_COUNT; h++)
             {
-                if (f.hotkeys[h] && !g_hotkeysHeld[h])
+                if (h == controls::LOAD_STATE && g_settings.holdToLoad)
+                {
+                    // Held for a moment first (HoldToLoad): a grip squeezed by accident doesn't throw the play away.
+                    static Clock::time_point pressedAt;
+                    static bool loaded;
+                    if (f.hotkeys[h] && !g_hotkeysHeld[h])
+                    {
+                        pressedAt = Clock::now();
+                        loaded = false;
+                        Message("Keep holding to load state " + std::to_string(g_stateSlot));
+                    }
+                    else if (f.hotkeys[h] && !loaded && Clock::now() - pressedAt >= std::chrono::milliseconds(700))
+                    {
+                        loaded = true;
+                        Hotkey(h);
+                    }
+                }
+                else if (f.hotkeys[h] && !g_hotkeysHeld[h])
                     Hotkey(h);
                 g_hotkeysHeld[h] = f.hotkeys[h];
             }
@@ -532,10 +591,20 @@ namespace
         host::WritePng(path, rgba.data(), w, h);
     }
 
+    // No mouse pointer over the picture in fullscreen (on a Steam Deck a touch of the trackpad would show one).
+    void ShowCursorIfWindowed()
+    {
+        if (g_settings.fullscreen)
+            SDL_HideCursor();
+        else
+            SDL_ShowCursor();
+    }
+
     void ToggleFullscreen()
     {
         g_settings.fullscreen = !g_settings.fullscreen;
         SDL_SetWindowFullscreen(g_window, g_settings.fullscreen);
+        ShowCursorIfWindowed();
     }
 
     void PumpEvents()
@@ -619,18 +688,14 @@ namespace
             if (g_headless)
                 continue;
             host::video::Present();
+            CheckVsyncPacing();
             AdjustAudioRate();
             g_nextFrame += std::chrono::nanoseconds(16715000);
             auto now = Clock::now();
             if (g_nextFrame < now - std::chrono::milliseconds(100))
                 g_nextFrame = now;
             if (!g_paceByVsync)
-            {
-                while (Clock::now() < g_nextFrame - std::chrono::microseconds(1500))
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
-                while (Clock::now() < g_nextFrame)
-                    std::this_thread::yield();
-            }
+                WaitUntil(g_nextFrame);
         }
         // The buttons held to close it shouldn't reach the game as a press.
         g_hotkeysHeld[controls::FAST_FORWARD] = false;
@@ -714,7 +779,10 @@ namespace
         int every = g_runSpeed > 100 ? (g_runSpeed + 99) / 100 : 1;
         bool show = g_fastForwardNow ? (g_frame % 4) == 0 : (g_frame % every) == 0;
         if (show)
+        {
             host::video::Present();
+            CheckVsyncPacing();
+        }
         AdjustAudioRate();
 
         // Pace to the console's frame rate (times the speed up) unless vsync at about 60 Hz already does it.
@@ -727,10 +795,7 @@ namespace
             g_nextFrame += frameTime;
             if (g_nextFrame < now - std::chrono::milliseconds(100))
                 g_nextFrame = now;
-            while (Clock::now() < g_nextFrame - std::chrono::microseconds(1500))
-                std::this_thread::sleep_for(std::chrono::milliseconds(1));
-            while (Clock::now() < g_nextFrame)
-                std::this_thread::yield();
+            WaitUntil(g_nextFrame);
         }
 
         if (g_settings.showFps)
@@ -925,6 +990,7 @@ int main(int argc, char** argv)
 #endif
         if (!host::video::Init(g_window, g_settings))
             return Fail(std::string("The picture can't be shown: ") + SDL_GetError());
+        ShowCursorIfWindowed();
         SDL_AudioSpec spec{ SDL_AUDIO_S16, 2, 44100 };
         g_audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
         if (g_audio)

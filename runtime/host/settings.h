@@ -47,6 +47,8 @@ namespace host
         controls::Style prompts = controls::Style::Auto; // Button pictures in the game.
         bool backgroundInput = false; // Read the controls while the window isn't in front.
         bool dialogueButtons = true;  // In conversations: Triangle the log, Select auto, Start skip.
+        bool holdToLoad = false;      // Load a state only once its button is held for a moment (the Deck's back
+                                      // grips are easily squeezed, and a load loses the play since the save).
 
         void Load(const std::filesystem::path& path);
         void Save(const std::filesystem::path& path) const;

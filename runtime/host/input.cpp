@@ -108,7 +108,10 @@ namespace host::input
             int vk = VirtualKey(sc);
             return vk && (GetAsyncKeyState(vk) & 0x8000);
 #else
-            return false; // Only the window with the focus has the keyboard here.
+            // Only the window with the focus gets keys here, and SDL lets go of them all when it loses it: what it
+            // holds is the game's own, so it counts even if a compositor (the Deck's Gaming Mode) never reports the
+            // window as focused.
+            return keys[sc];
 #endif
         }
 

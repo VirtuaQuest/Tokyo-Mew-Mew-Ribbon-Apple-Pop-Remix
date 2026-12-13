@@ -48,11 +48,16 @@ for f in icon.png logo.png; do
 done
 cp "$REPO/tools/steamdeck/settings.ini" "$STAGE/settings.ini"
 cp "$REPO/tools/steamdeck/README.txt" "$STAGE/README.txt"
-# What an earlier package had that is the player's: settings, cards, states (the disc stays where it is).
+# What an earlier package had that is the player's: cards, states (the disc stays where it is), and the settings if
+# they were changed from the ones that package came with (unchanged ones take this version's defaults).
 if [ -d "$OUT" ]; then
-    [ -f "$OUT/settings.ini" ] && cp "$OUT/settings.ini" "$STAGE/settings.ini"
+    if [ -f "$OUT/settings.ini" ] && ! cmp -s "$OUT/settings.ini" "$BUILD/settings.shipped.ini"; then
+        echo "Keeping the settings.ini changed in $OUT"
+        cp "$OUT/settings.ini" "$STAGE/settings.ini"
+    fi
     cp -r "$OUT/user/." "$STAGE/user/" 2>/dev/null || true
 fi
+cp "$REPO/tools/steamdeck/settings.ini" "$BUILD/settings.shipped.ini"
 find "$STAGE" -type d -exec chmod 755 {} +
 find "$STAGE" -type f -exec chmod 644 {} +
 chmod 755 "$STAGE/TokyoMewMew"

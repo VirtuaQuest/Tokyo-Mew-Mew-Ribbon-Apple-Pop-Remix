@@ -21,9 +21,23 @@ Buttons
 -------
 In conversations:   Y  dialogue log,  Menu  skip,  View  auto.
 Anywhere:           R3 (click the right stick)  speed up on/off;  L3 (click the left stick)  fast forward while held.
-Save states:        F5 saves, F8 loads, F6/F7 pick the slot. The Deck has no F keys: in the game's controller
-                    settings (Steam button > Controller settings), set the back grips L4/R4 to the keyboard keys F5
-                    and F8, for example.
+Save states:        F5 saves, F8 loads, F7/F6 pick the next/previous slot. Loading needs the button held for a
+                    moment (a message says so), so a grip squeezed by accident doesn't throw your play away.
+                    The text in the game names the Deck's buttons (A, B, Y, Menu...), as you have them set.
+
+Save states on the back grips
+-----------------------------
+Steam hands the game a standard controller, without the back grips, so give them keys (once; Steam remembers):
+  Steam button > Controller settings > Edit layout > Back grips, and set
+    R4  to the keyboard key F5 (save)      L4  to F8 (load: hold it)
+    R5  to F7 (next slot)                  L5  to F6 (previous slot)
+Or instead turn Steam Input off for this game (its Properties > Controller > Disable Steam Input): the game then
+reads the Deck's controller itself, and the grips already do the same as above.
+
+The Deck OLED
+-------------
+Its screen runs at 90 Hz, where the game's 60 frames a second look a little uneven when the picture scrolls. In the
+Quick Access menu (the ... button) > Performance, tick "Use per-game profile" and set the refresh rate to 60.
 
 Settings
 --------
