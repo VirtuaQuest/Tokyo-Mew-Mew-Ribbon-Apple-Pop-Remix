@@ -1,9 +1,14 @@
 # The game's character codes as text.
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-HIRA = "\u3041\u3042\u3043\u3044\u3045\u3046\u3047\u3048\u3049\u304a\u304b\u304c\u304d\u304e\u304f\u3050\u3051\u3052\u3053\u3054\u3055\u3056\u3057\u3058\u3059\u305a\u305b\u305c\u305d\u305e\u305f\u3060\u3061\u3062\u3063\u3064\u3065\u3066\u3067\u3068\u3069\u306a\u306b\u306c\u306d\u306e\u306f\u3070\u3071\u3072\u3073\u3074\u3075\u3076\u3077\u3078\u3079\u307a\u307b\u307c\u307d\u307e\u307f\u3080\u3081\u3082\u3083\u3084\u3085\u3086\u3087\u3088\u3089\u308a\u308b\u308c\u308d\u308f\u3092\u3093"
-KATA = "\u30a1\u30a2\u30a3\u30a4\u30a5\u30a6\u30a7\u30a8\u30a9\u30aa\u30ab\u30ac\u30ad\u30ae\u30af\u30b0\u30b1\u30b2\u30b3\u30b4\u30b5\u30b6\u30b7\u30b8\u30b9\u30ba\u30bb\u30bc\u30bd\u30be\u30bf\u30c0\u30c1\u30c2\u30c3\u30c4\u30c5\u30c6\u30c7\u30c8\u30c9\u30ca\u30cb\u30cc\u30cd\u30ce\u30cf\u30d0\u30d1\u30d2\u30d3\u30d4\u30d5\u30d6\u30d7\u30d8\u30d9\u30da\u30db\u30dc\u30dd\u30de\u30df\u30e0\u30e1\u30e2\u30e3\u30e4\u30e5\u30e6\u30e7\u30e8\u30e9\u30ea\u30eb\u30ec\u30ed\u30ef\u30f2\u30f3"
-SYM = "\u3090\u3091\u30f0\u30f1\u3094\u30f4\u308e\u30f5\u30f6\u30ee\u30f6\u30fc、。\uff1f\uff01　\u30fb…\uff08\uff09「」『』\uff1c\uff1e“”‼⁉⁈\uff5e∞○×△□♥㎜㎞→←♪\uff06─"
+# Codes 200-24F hold hiragana and 250-29F katakana, in Unicode order without the small wa and the old wi/we.
+# From 2A0 come these signs, in the game's order.
+HIRA = ''.join(chr(c) for c in range(0x3041, 0x3094) if c not in (0x308E, 0x3090, 0x3091))
+KATA = ''.join(chr(c) for c in range(0x30A1, 0x30F4) if c not in (0x30EE, 0x30F0, 0x30F1))
+SYM = "\u3090\u3091\u30f0\u30f1\u3094\u30f4\u308e\u30f5\u30f6\u30ee\u30f6\u30fc\u3001\u3002\uff1f\uff01\u3000\u30fb\u2026\uff08\uff09\u300c\u300d\u300e\u300f\uff1c\uff1e\u201c\u201d\u203c\u2049\u2048\uff5e\u221e\u25cb\u00d7\u25b3\u25a1\u2665\u339c\u339e\u2192\u2190\u266a\uff06\u2500"
+# kanji_rows.txt (each line: first code in hex, a space, then that row's characters) is the game font's kanji order,
+# written out by hand from the font. It is not in the repository; without it, kanji show as {code}.
+KANJI = os.path.join(HERE, 'kanji_rows.txt')
 def build():
     t = {}
     assert len(HIRA) == 80, len(HIRA)
@@ -11,12 +16,12 @@ def build():
     for i, ch in enumerate(HIRA): t[0x200 + i] = ch
     for i, ch in enumerate(KATA): t[0x250 + i] = ch
     for i, ch in enumerate(SYM): t[0x2A0 + i] = ch
-    for line in open(os.path.join(HERE, 'kanji_rows.txt'), encoding='utf-8'):
+    for line in open(KANJI, encoding='utf-8') if os.path.exists(KANJI) else []:
         line = line.strip()
         if not line: continue
         code, chars = line.split(' ', 1)
         for i, ch in enumerate(chars):
-            if ch != '■': t[int(code, 16) + i] = ch
+            if ch != '\u25a0': t[int(code, 16) + i] = ch
     return t
 TABLE = build()
 # One-byte codes: A-Z from 01, a-z from 1B (unconfirmed), 0-9 from 36; a few signs.

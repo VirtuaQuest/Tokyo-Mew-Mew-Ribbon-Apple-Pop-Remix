@@ -18,3 +18,4 @@
 __pycache__/
 .vs/
 .vscode/
+/tools/translation/kanji_rows.txt

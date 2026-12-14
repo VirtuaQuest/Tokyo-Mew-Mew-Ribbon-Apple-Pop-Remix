@@ -35,7 +35,7 @@ for en in sorted(glob.glob(os.path.join(root, 'batches', '*.en.txt'))):
         jlines = max(p.count('\n') + 1 for p in jpages)
         def jw(l): return sum(8 if c.isascii() else 12 for c in re.sub(r'\{FC ....\}', '', l))
         widest = max(jw(l) for l in ja.replace('\n--\n', '\n').split('\n'))
-        typed = r['file'] == 'D_SCE.BIN' and ja.startswith(('「', '\uff08', '『'))
+        typed = r['file'] == 'D_SCE.BIN' and ja.startswith(('\u300c', '\uff08', '\u300e'))  # opening quote or bracket
         w = max(widest, 240 if (jlines > 1 or typed) else 0); w = max(w, 24)
         cap = max(jlines, 3 if typed else 1)
         t = re.sub(r'\{PAD (\d+)\}', lambda m: ' ' * (int(m.group(1)) // 3), t)
