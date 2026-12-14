@@ -1,0 +1,264 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Tokyo Mew Mew: Ribbon Apple Pop Remix",
+  "repo": "VirtuaQuest/Tokyo-Mew-Mew-Ribbon-Apple-Pop-Remix",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your disc image (.cue with its .bin files) of Tokyo Mew Mew - Toujou! Shin Mew Mew for PlayStation, Japan, SLPM-87178.",
+      "help": "Keep the .bin files beside the .cue. The game reads its CD audio from them while you play, so keep the copy where it is.",
+      "formats": [{ "type": "file", "extensions": ["cue", "bin"] }],
+      "check": { "ids": ["SLPM-87178"] }
+    }
+  ],
+  "start": {
+    "program": ["TokyoMewMew.exe"],
+    "args": ["--play", "--game={input:game}", "--data={data}"]
+  },
+  "prepare": {
+    "program": ["TokyoMewMew.exe"],
+    "args": ["--prepare", "--game={input:game}", "--data={data}"],
+    "label": "Building the game from your disc (about 10 to 30 minutes)",
+    "done": ["{install}/out/build/TokyoMewMew.exe", "{install}/out/build/mew-build.txt"]
+  },
+  "system": {
+    "windows": { "version": "10", "graphics": { "d3d11": "11_0" } }
+  },
+  "saves": ["{data}/user/memcards", "{data}/user/states"],
+  "config": [
+    { "id": "main", "format": "ini", "file": [{ "path": "{data}/settings.ini" }] }
+  ],
+  "folders": {
+    "logs": [{ "path": "{install}/out/setup" }],
+    "screenshots": [{ "path": "{data}/user/screenshots" }]
+  },
+  "actions": [
+    { "id": "screenshots", "label": "Open Screenshots", "help": "Screenshots you took with F12.", "open": "screenshots" }
+  ],
+  "exit_codes": {
+    "3": "The game isn't built yet. Set it up again from its page."
+  },
+  "settings": [
+    {
+      "id": "window", "label": "Window", "group": "Display",
+      "help": "Full screen fills your screen. F11 switches while you play.",
+      "choices": [
+        { "label": "In a window", "set": { "Display/Fullscreen": "0" } },
+        { "label": "Full screen", "set": { "Display/Fullscreen": "1" } }
+      ],
+      "defaults": { "Display/Fullscreen": "0" }
+    },
+    {
+      "id": "window_size", "label": "Window size", "group": "Display",
+      "help": "How large the window opens.",
+      "choices": [
+        { "label": "1x (320 x 240)", "set": { "Display/WindowScale": "1" } },
+        { "label": "2x (640 x 480)", "set": { "Display/WindowScale": "2" } },
+        { "label": "3x (960 x 720)", "set": { "Display/WindowScale": "3" } },
+        { "label": "4x (1280 x 960)", "set": { "Display/WindowScale": "4" } },
+        { "label": "5x (1600 x 1200)", "set": { "Display/WindowScale": "5" } },
+        { "label": "6x (1920 x 1440)", "set": { "Display/WindowScale": "6" } }
+      ],
+      "defaults": { "Display/WindowScale": "3", "Display/Fullscreen": "0" },
+      "when": { "Display/Fullscreen": "0" }
+    },
+    {
+      "id": "aspect", "label": "Aspect ratio", "group": "Display",
+      "help": "Widescreen shows more to the sides in 3D scenes when Widescreen 3D is on.",
+      "choices": [
+        { "label": "Original 4:3", "set": { "Display/Aspect": "0" } },
+        { "label": "Widescreen 16:9", "set": { "Display/Aspect": "1" } },
+        { "label": "Stretch to the window", "set": { "Display/Aspect": "2" } }
+      ],
+      "defaults": { "Display/Aspect": "0" }
+    },
+    {
+      "id": "filter", "label": "Screen filter", "group": "Display",
+      "help": "How the picture is scaled up to your screen.",
+      "choices": [
+        { "label": "Sharp", "set": { "Display/Filter": "0" } },
+        { "label": "Smooth", "set": { "Display/Filter": "1" } },
+        { "label": "Pixels", "set": { "Display/Filter": "2" } },
+        { "label": "CRT scanlines", "set": { "Display/Filter": "3" } }
+      ],
+      "defaults": { "Display/Filter": "0" }
+    },
+    {
+      "id": "integer_scale", "label": "Whole number scaling", "group": "Display",
+      "help": "Scales only by whole numbers, so every pixel is the same size. Leaves a border.",
+      "choices": [
+        { "label": "Off", "set": { "Display/IntegerScale": "0" } },
+        { "label": "On", "set": { "Display/IntegerScale": "1" } }
+      ],
+      "defaults": { "Display/IntegerScale": "0" }
+    },
+    {
+      "id": "vsync", "label": "V-Sync", "group": "Display",
+      "help": "Waits for the screen, so the picture never tears.",
+      "choices": [
+        { "label": "On", "set": { "Display/VSync": "1" } },
+        { "label": "Off", "set": { "Display/VSync": "0" } }
+      ],
+      "defaults": { "Display/VSync": "1" }
+    },
+    {
+      "id": "resolution", "label": "Resolution", "group": "Graphics",
+      "help": "What the 3D scenes are drawn at. 1x is the console's own.",
+      "choices": [
+        { "label": "1x (as the console)", "set": { "Graphics/RenderScale": "1" } },
+        { "label": "2x", "set": { "Graphics/RenderScale": "2" } },
+        { "label": "3x", "set": { "Graphics/RenderScale": "3" } },
+        { "label": "4x", "set": { "Graphics/RenderScale": "4" } },
+        { "label": "5x", "set": { "Graphics/RenderScale": "5" } },
+        { "label": "6x", "set": { "Graphics/RenderScale": "6" } },
+        { "label": "8x", "set": { "Graphics/RenderScale": "8" } }
+      ],
+      "defaults": { "Graphics/RenderScale": "2" }
+    },
+    {
+      "id": "color", "label": "Color", "group": "Graphics",
+      "help": "True color gives smooth gradients; Original keeps the console's dithering.",
+      "choices": [
+        { "label": "True color", "set": { "Graphics/TrueColor": "1" } },
+        { "label": "Original (dithered)", "set": { "Graphics/TrueColor": "0" } }
+      ],
+      "defaults": { "Graphics/TrueColor": "1" }
+    },
+    {
+      "id": "widescreen_3d", "label": "Widescreen 3D", "group": "Graphics",
+      "help": "Draws the 3D scenes wider for a 16:9 picture.",
+      "choices": [
+        { "label": "Off", "set": { "Graphics/Widescreen": "0" } },
+        { "label": "On", "set": { "Graphics/Widescreen": "1" } }
+      ],
+      "defaults": { "Graphics/Widescreen": "0", "Display/Aspect": "0" },
+      "when": { "Display/Aspect": "1" }
+    },
+    {
+      "id": "volume", "label": "Volume", "group": "Sound",
+      "slider": { "key": "Audio/Volume", "min": 0, "max": 100, "step": 10, "format": "%.0f" },
+      "defaults": { "Audio/Volume": "100" }
+    },
+    {
+      "id": "interpolation", "label": "Sound filter", "group": "Sound",
+      "help": "Original is soft, as on the console. Sharper brings out the high notes.",
+      "choices": [
+        { "label": "Original (soft)", "set": { "Audio/Interpolation": "0" } },
+        { "label": "Sharper", "set": { "Audio/Interpolation": "1" } },
+        { "label": "Linear", "set": { "Audio/Interpolation": "2" } }
+      ],
+      "defaults": { "Audio/Interpolation": "0" }
+    },
+    {
+      "id": "reverb", "label": "Reverb", "group": "Sound",
+      "choices": [
+        { "label": "On", "set": { "Audio/Reverb": "1" } },
+        { "label": "Off", "set": { "Audio/Reverb": "0" } }
+      ],
+      "defaults": { "Audio/Reverb": "1" }
+    },
+    {
+      "id": "language", "label": "Language", "group": "Game",
+      "help": "The English translation, or the original Japanese text.",
+      "choices": [
+        { "label": "English", "set": { "Game/English": "1" } },
+        { "label": "Japanese (original)", "set": { "Game/English": "0" } }
+      ],
+      "defaults": { "Game/English": "1" }
+    },
+    {
+      "id": "loading", "label": "Loading", "group": "Game",
+      "help": "How fast the disc reads.",
+      "choices": [
+        { "label": "As the console", "set": { "Game/FastLoading": "1" } },
+        { "label": "2x faster", "set": { "Game/FastLoading": "2" } },
+        { "label": "4x faster", "set": { "Game/FastLoading": "4" } },
+        { "label": "8x faster", "set": { "Game/FastLoading": "8" } }
+      ],
+      "defaults": { "Game/FastLoading": "2" }
+    },
+    {
+      "id": "dialogue", "label": "Conversations", "group": "Game",
+      "help": "In conversations: a log of what was said, auto and skip.",
+      "choices": [
+        { "label": "On (log, auto, skip)", "set": { "Input/DialogueButtons": "1" } },
+        { "label": "Off (as the original)", "set": { "Input/DialogueButtons": "0" } }
+      ],
+      "defaults": { "Input/DialogueButtons": "1" }
+    },
+    {
+      "id": "speed_up", "label": "Speed up", "group": "Game",
+      "help": "How fast the game runs with Speed up on (Space, or a click of the right stick).",
+      "choices": [
+        { "label": "2x", "set": { "Game/SpeedUp": "200" } },
+        { "label": "3x", "set": { "Game/SpeedUp": "300" } },
+        { "label": "4x", "set": { "Game/SpeedUp": "400" } },
+        { "label": "6x", "set": { "Game/SpeedUp": "600" } }
+      ],
+      "defaults": { "Game/SpeedUp": "300" }
+    },
+    {
+      "id": "swap_confirm", "label": "Swap confirm button", "group": "Controls",
+      "help": "In Japan the bottom face button cancels. Swap makes it confirm.",
+      "choices": [
+        { "label": "Off (as in Japan)", "set": { "Input/SwapConfirm": "0" } },
+        { "label": "On", "set": { "Input/SwapConfirm": "1" } }
+      ],
+      "defaults": { "Input/SwapConfirm": "0" }
+    },
+    {
+      "id": "prompts", "label": "Button prompts", "group": "Controls",
+      "help": "The button names shown in the game.",
+      "choices": [
+        { "label": "Your controller", "set": { "Input/Prompts": "0" } },
+        { "label": "PlayStation", "set": { "Input/Prompts": "1" } },
+        { "label": "Xbox", "set": { "Input/Prompts": "2" } },
+        { "label": "Nintendo Switch", "set": { "Input/Prompts": "3" } }
+      ],
+      "defaults": { "Input/Prompts": "0" }
+    },
+    {
+      "id": "deadzone", "label": "Stick deadzone", "group": "Controls",
+      "slider": { "key": "Input/Deadzone", "min": 0, "max": 90, "step": 5, "format": "%.0f" },
+      "defaults": { "Input/Deadzone": "25" }
+    },
+    {
+      "id": "hold_to_load", "label": "Hold to load a state", "group": "Controls",
+      "help": "Load State works only when held, so a stray press doesn't lose your progress.",
+      "choices": [
+        { "label": "Off", "set": { "Input/HoldToLoad": "0" } },
+        { "label": "On", "set": { "Input/HoldToLoad": "1" } }
+      ],
+      "defaults": { "Input/HoldToLoad": "0" }
+    },
+    {
+      "id": "cpu_speed", "label": "Game speed headroom", "group": "Advanced", "advanced": true,
+      "help": "Gives the game's processor more time each frame, which can smooth out slowdown. 100% is the console.",
+      "choices": [
+        { "label": "100% (as the console)", "set": { "Game/CpuSpeed": "100" } },
+        { "label": "150%", "set": { "Game/CpuSpeed": "150" } },
+        { "label": "200%", "set": { "Game/CpuSpeed": "200" } },
+        { "label": "300%", "set": { "Game/CpuSpeed": "300" } }
+      ],
+      "defaults": { "Game/CpuSpeed": "100" }
+    },
+    {
+      "id": "show_fps", "label": "Frame rate in title", "group": "Advanced", "advanced": true,
+      "choices": [
+        { "label": "Off", "set": { "Game/ShowFps": "0" } },
+        { "label": "On", "set": { "Game/ShowFps": "1" } }
+      ],
+      "defaults": { "Game/ShowFps": "0" }
+    },
+    {
+      "id": "background_input", "label": "Background input", "group": "Advanced", "advanced": true,
+      "help": "Reads the controller while the game isn't in front. Leave it off when the launcher's overlay is open.",
+      "choices": [
+        { "label": "Off", "set": { "Input/BackgroundInput": "0" } },
+        { "label": "On", "set": { "Input/BackgroundInput": "1" } }
+      ],
+      "defaults": { "Input/BackgroundInput": "0" }
+    }
+  ]
+}
