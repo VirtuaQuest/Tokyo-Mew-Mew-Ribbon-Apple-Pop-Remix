@@ -19,7 +19,7 @@
   "prepare": {
     "program": ["TokyoMewMew.exe"],
     "args": ["--prepare", "--game={input:game}", "--data={data}"],
-    "label": "Building the game from your disc (about 10 to 30 minutes)",
+    "label": "Building the game from your disc (a few minutes)",
     "done": ["{install}/out/build/TokyoMewMew.exe", "{install}/out/build/mew-build.txt"]
   },
   "system": {
