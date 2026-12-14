@@ -3,7 +3,11 @@
 // Nothing of the game comes with this project; all of it is made on the player's PC and stays there.
 //
 //   MewSetup.exe                      the window
-//   MewSetup.exe --prepare --game X   the whole build without a window ("progress 0.42 Text" lines, exit code)
+//   MewSetup.exe --prepare --game X   the whole build without a window ("progress 0.42 Text" lines, exit code);
+//                                     "progress 1 Already built" when nothing changed since the last finished build
+//   MewSetup.exe --play --game X      starts the built game (exit code 3 when it isn't built yet)
+// --data <folder> (or RECOMPLAUNCHER_DATA) is where the game's settings and saves go when it's started with --play.
+// Options take "--game X" or "--game=X". RecompLauncher ships this as TokyoMewMew.exe (see recomplauncher.json).
 #include "theme.h"
 #include "../common/disc.h"
 #include "../common/ini.h"
@@ -11,6 +15,7 @@
 #include <commctrl.h>
 #include <commdlg.h>
 #include <shellapi.h>
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -52,7 +57,8 @@ namespace
     theme::Form g_form;
     HWND g_window, g_game, g_build, g_launcher, g_bar, g_log;
     int g_gameStatus, g_stepLabel, g_timeLabel, g_toolLabels[3];
-    fs::path g_root, g_buildDir, g_logPath;
+    fs::path g_root, g_buildDir, g_logPath, g_dataDir;
+    std::string g_failure;
     std::atomic<bool> g_busy;
     std::mutex g_logLock;
     std::wstring g_pendingLog;
@@ -97,7 +103,7 @@ namespace
         }
         if (g_headless)
         {
-            printf("log %s\n", line.c_str());
+            printf("%s\n", line.c_str());
             fflush(stdout);
             return;
         }
@@ -117,6 +123,14 @@ namespace
         std::lock_guard lock(g_progressLock);
         g_progress = { value, text };
         PostMessageW(g_window, WM_APP_PROGRESS, 0, 0);
+    }
+
+    // Why the build stopped, in words a player can act on. Printed last without a window.
+    bool Fail(const std::string& why)
+    {
+        g_failure = why;
+        Log(why);
+        return false;
     }
 
     // Runs a program, handing each line of its output to a function. Returns its exit code.
@@ -211,7 +225,7 @@ namespace
         disc::Image image;
         if (!image.Open(path))
         {
-            r.message = Widen(image.error());
+            r.message = L"That isn't a disc image this can read (" + Widen(image.error()) + L"). Choose the .cue file of your copy.";
             return r;
         }
         std::vector<disc::FileEntry> files;
@@ -240,6 +254,60 @@ namespace
     }
 
     // ---- The build ----
+
+    // Everything the build is made from. When none of it changed since the last finished build (the stamp in
+    // out/build), there's nothing to do. The stamp is removed when a build starts and written when it finishes.
+    fs::path StampPath() { return g_buildDir / L"mew-build.txt"; }
+
+    std::string SourceFingerprint()
+    {
+        std::vector<fs::path> files{ g_root / L"CMakeLists.txt" };
+        std::error_code ec;
+        for (const wchar_t* dir : { L"recompiler", L"runtime", L"common", L"launcher", L"ui", L"setup", L"translation", L"thirdparty", L"tools" })
+        {
+            fs::recursive_directory_iterator it(g_root / dir, fs::directory_options::skip_permission_denied, ec), end;
+            for (; !ec && it != end; it.increment(ec))
+            {
+                const fs::path& p = it->path();
+                if (it->is_regular_file(ec) && p.extension() != L".pyc")
+                    files.push_back(p);
+            }
+        }
+        std::sort(files.begin(), files.end());
+        uint64_t h = 1469598103934665603ull;
+        auto mix = [&](const void* data, size_t size) {
+            const uint8_t* b = static_cast<const uint8_t*>(data);
+            for (size_t i = 0; i < size; i++)
+                h = (h ^ b[i]) * 1099511628211ull;
+        };
+        std::vector<char> buffer(1 << 20);
+        for (const fs::path& p : files)
+        {
+            std::string name = Narrow(p.lexically_relative(g_root).generic_wstring()) + '\n';
+            mix(name.data(), name.size());
+            std::ifstream f(p, std::ios::binary);
+            while (f.read(buffer.data(), std::streamsize(buffer.size())) || f.gcount() > 0)
+                mix(buffer.data(), size_t(f.gcount()));
+        }
+        char hex[32];
+        snprintf(hex, sizeof(hex), "%016llx", static_cast<unsigned long long>(h));
+        return hex;
+    }
+
+    std::string ReadStamp()
+    {
+        std::ifstream f(StampPath());
+        std::string line;
+        std::getline(f, line);
+        return line;
+    }
+
+    // Visual Studio's C++ tools, which the build needs, don't run under Wine or Proton.
+    bool UnderWine()
+    {
+        HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+        return ntdll && GetProcAddress(ntdll, "wine_get_version");
+    }
 
     // Maps a sub-step's own 0..1 into the overall bar.
     struct Span
@@ -284,30 +352,33 @@ namespace
         DiscCheck check = CheckDisc(gamePath);
         Log(Narrow(check.message));
         if (!check.ok)
+        {
+            g_failure = Narrow(check.message);
             return false;
+        }
         std::error_code ec;
         fs::space_info space = fs::space(g_root, ec);
         if (!ec && space.available < NEEDED_BYTES)
             Log("Warning: under 2 GB free on this drive; the build may run out of room.");
+        if (UnderWine())
+            return Fail("Setting up needs Windows: the game is compiled on your PC with Visual Studio's C++ tools, which don't run under Wine or Proton. "
+                        "On Linux or a Steam Deck, use the Linux version instead (tools/steamdeck/README.txt).");
         if (FindVisualStudio().empty())
-        {
-            Log("Visual Studio's C++ tools weren't found. Install \"Desktop development with C++\" (Visual Studio 2022 or its Build Tools).");
-            return false;
-        }
+            return Fail("Visual Studio's C++ tools weren't found. Install \"Desktop development with C++\" (Visual Studio 2022 or its Build Tools), "
+                        "then set up again.");
+        std::string fingerprint = SourceFingerprint();
+        fs::remove(StampPath(), ec);
 
         if (Compile(L"psxrecomp", { 0.02, 0.10 }, L"Building the recompiler") != 0)
-        {
-            Log("The recompiler didn't build: the messages above say why.");
-            return false;
-        }
+            return Fail("The recompiler didn't build: the messages above say why.");
 
         // Recompile: the project's list of entry points, and the ones this PC's game has reported since the last build.
         Report(0.10, L"Recompiling the game's code");
         std::wstring command = L"\"" + (g_buildDir / L"psxrecomp.exe").wstring() + L"\" --disc \"" + gamePath.wstring() + L"\" --out \"" +
                                (g_root / L"out" / L"generated").wstring() + L"\" --extra \"" + (g_root / L"recompiler" / L"entries.txt").wstring() + L"\"";
-        fs::path misses = g_buildDir / L"user" / L"recomp_misses.txt";
-        if (fs::exists(misses))
-            command += L" --extra \"" + misses.wstring() + L"\"";
+        for (const fs::path& misses : { g_buildDir / L"user" / L"recomp_misses.txt", g_dataDir.empty() ? fs::path() : g_dataDir / L"user" / L"recomp_misses.txt" })
+            if (!misses.empty() && fs::exists(misses))
+                command += L" --extra \"" + misses.wstring() + L"\"";
         Span recompile{ 0.10, 0.18 };
         bool recompileError = false;
         int code = Run(command, g_root, [&](const std::string& line) {
@@ -322,16 +393,10 @@ namespace
             Log(line);
         });
         if (code != 0 || recompileError)
-        {
-            Log("Recompiling didn't work: see above.");
-            return false;
-        }
+            return Fail("Recompiling didn't work: the messages above say why.");
 
         if (Compile(L"MewMew MewMewCli MewLauncher", { 0.18, 0.86 }, L"Compiling the game (the longest step)") != 0)
-        {
-            Log("The game didn't compile: the messages above say why.");
-            return false;
-        }
+            return Fail("The game didn't compile: the messages above say why.");
 
         // The icon and the launcher's logo, from the player's own game.
         Report(0.86, L"Taking the icon and logo from your game");
@@ -350,6 +415,11 @@ namespace
         else
             Log("The icon couldn't be taken from the game; the game works without it.");
 
+        // The English text, which the build copies only when the game itself is linked again.
+        fs::copy(g_root / L"translation", g_buildDir / L"translation", fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
+        if (ec)
+            return Fail("The English text couldn't be copied into out\\build: " + ec.message());
+
         // Where the disc is, for the launcher.
         ini::File settings;
         fs::path settingsPath = g_buildDir / L"settings.ini";
@@ -361,6 +431,7 @@ namespace
         char done[128];
         snprintf(done, sizeof(done), "Done in %d min %02d s.", int(seconds) / 60, int(seconds) % 60);
         Log(done);
+        std::ofstream(StampPath()) << fingerprint << "\n";
         Report(1.0, L"Ready to play");
         return true;
     }
@@ -567,6 +638,68 @@ namespace
         }
         return fs::current_path();
     }
+
+    // One argument for a Windows command line.
+    std::wstring Quote(const std::wstring& a)
+    {
+        if (!a.empty() && a.find_first_of(L" \t\"") == std::wstring::npos)
+            return a;
+        std::wstring q = L"\"";
+        size_t slashes = 0;
+        for (wchar_t c : a)
+        {
+            if (c == L'\\')
+            {
+                slashes++;
+                continue;
+            }
+            q.append(c == L'"' ? slashes * 2 + 1 : slashes, L'\\');
+            slashes = 0;
+            q += c;
+        }
+        q.append(slashes * 2, L'\\');
+        return q + L"\"";
+    }
+
+    // --play: the built game, with its settings and saves in the data folder. Returns the game's exit code.
+    int Play(fs::path game, const std::vector<std::wstring>& extra)
+    {
+        fs::path exe = g_buildDir / L"TokyoMewMew.exe";
+        if (!fs::exists(exe))
+        {
+            const wchar_t* text = L"The game isn't built yet. Set it up first: start this program without --play.";
+            if (GetEnvironmentVariableW(L"RECOMPLAUNCHER", nullptr, 0) == 0)
+                MessageBoxW(nullptr, text, L"Tokyo Mew Mew", MB_OK | MB_ICONINFORMATION);
+            return 3;
+        }
+        if (game.empty())
+        {
+            ini::File settings;
+            settings.Load(g_buildDir / L"settings.ini");
+            game = Widen(settings.Get("Game", "Disc"));
+        }
+        std::wstring command = Quote(exe.wstring());
+        if (!game.empty())
+            command += L" --game " + Quote(game.wstring());
+        if (!g_dataDir.empty())
+        {
+            std::error_code ec;
+            fs::create_directories(g_dataDir, ec);
+            command += L" --settings " + Quote((g_dataDir / L"settings.ini").wstring()) + L" --user " + Quote((g_dataDir / L"user").wstring());
+        }
+        for (const std::wstring& a : extra)
+            command += L" " + Quote(a);
+        STARTUPINFOW si{ sizeof(si) };
+        PROCESS_INFORMATION pi{};
+        if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr, FALSE, 0, nullptr, g_buildDir.c_str(), &si, &pi))
+            return 1;
+        WaitForSingleObject(pi.hProcess, INFINITE);
+        DWORD code = 1;
+        GetExitCodeProcess(pi.hProcess, &code);
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        return int(code);
+    }
 }
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show)
@@ -580,28 +713,75 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show)
     int argc = 0;
     wchar_t** argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     fs::path gameArgument;
-    bool prepare = false;
+    bool prepare = false, play = false;
+    std::vector<std::wstring> extra;
+    {
+        wchar_t data[MAX_PATH * 2];
+        DWORD n = GetEnvironmentVariableW(L"RECOMPLAUNCHER_DATA", data, DWORD(std::size(data)));
+        if (n > 0 && n < std::size(data))
+            g_dataDir = data;
+    }
     for (int i = 1; i < argc; i++)
     {
         std::wstring a = argv[i];
+        // "--name value" or "--name=value".
+        auto option = [&](const wchar_t* name, fs::path& out) {
+            size_t length = wcslen(name);
+            if (a == name && i + 1 < argc)
+                out = argv[++i];
+            else if (a.size() > length && a.compare(0, length, name) == 0 && a[length] == L'=')
+                out = a.substr(length + 1);
+            else
+                return false;
+            return true;
+        };
         if (a == L"--prepare")
             prepare = true;
-        else if (a == L"--game" && i + 1 < argc)
-            gameArgument = argv[++i];
+        else if (a == L"--play")
+            play = true;
+        else if (option(L"--game", gameArgument) || option(L"--data", g_dataDir))
+            continue;
+        else
+            extra.push_back(a);  // given to the game with --play
     }
+
+    if (play)
+        return Play(gameArgument, extra);
 
     if (prepare)
     {
-        // Without a window: for scripts and launchers. Writes to the console it was started from.
-        if (AttachConsole(ATTACH_PARENT_PROCESS))
+        // Without a window: for scripts and launchers. Writes to the output it was given (RecompLauncher's pipe), or
+        // to the console it was started from.
+        if (GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) == FILE_TYPE_UNKNOWN && AttachConsole(ATTACH_PARENT_PROCESS))
         {
             FILE* f;
             freopen_s(&f, "CONOUT$", "w", stdout);
         }
         g_headless = true;
+        DiscCheck check = CheckDisc(gameArgument);
+        if (!check.ok)
+        {
+            printf("wrong-input game %s\n", Narrow(check.message).c_str());
+            fflush(stdout);
+            return 1;
+        }
+        if (fs::exists(g_buildDir / L"TokyoMewMew.exe") && ReadStamp() == SourceFingerprint())
+        {
+            // Remember this copy for the launcher, as a build would.
+            ini::File settings;
+            fs::path settingsPath = g_buildDir / L"settings.ini";
+            settings.Load(settingsPath);
+            settings.Set("Game", "Disc", Narrow(gameArgument.wstring()));
+            settings.Save(settingsPath);
+            printf("progress 1 Already built\n");
+            fflush(stdout);
+            return 0;
+        }
         fs::remove(g_logPath, ec);
         bool ok = BuildAll(gameArgument);
         printf("result %s\n", ok ? "ok" : "failed");
+        if (!ok && !g_failure.empty())
+            printf("%s\n", g_failure.c_str());
         fflush(stdout);
         return ok ? 0 : 1;
     }

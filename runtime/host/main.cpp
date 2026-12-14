@@ -943,6 +943,8 @@ int main(int argc, char** argv)
         g_settings.english = false;
         g_settings.volume = 0;
     }
+    else if (const char* mode = getenv("RECOMPLAUNCHER_MODE"); mode && std::string(mode) == "bigpicture")
+        g_settings.fullscreen = true;  // started from RecompLauncher's Big Picture mode (F11 still toggles it)
     if (g_userDir.empty())
         g_userDir = g_exeDir / "user";
     std::error_code ec;
