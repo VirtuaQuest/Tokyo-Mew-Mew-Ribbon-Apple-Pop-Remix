@@ -26,6 +26,11 @@ namespace host::backlog
         int g_pressing;        // Frames left of a confirm press made for the player.
         int g_released;        // Frames to leave the button up after one.
         int g_notTalking;
+        // The button hints above the message box: shown for a few seconds when a conversation starts and after each
+        // use of log, skip or auto, and while skip or auto runs; otherwise they fade, so they never stay over the
+        // game's own pictures (the member screen's labels sit where they go).
+        int g_hintFrames;
+        constexpr int HINT_SHOW = 300, HINT_FADE = 30;
 
         // ---- The log screen ----
 
@@ -178,25 +183,25 @@ namespace host::backlog
                 }
         }
 
-        void Glyph(Canvas& c, int x, int y, char ch, Rgb color)
+        void Glyph(Canvas& c, int x, int y, char ch, Rgb color, float alpha = 1.0f)
         {
             const game::font::Glyph& g = game::font::Get(ch);
             for (int r = 0; r < game::font::HEIGHT; r++)
                 for (int col = 0; col < g.width; col++)
                     if (g.rows[r] & (1 << col))
-                        Fill(c, x + col, y + r, 1, 1, color);
+                        Fill(c, x + col, y + r, 1, 1, color, alpha);
         }
 
         int TextWidth(const std::string& s) { return game::font::TextWidth(s.c_str(), int(s.size())); }
 
         // Text with the game's dark shadow to the right and below.
-        void Text(Canvas& c, int x, int y, const std::string& s, Rgb color, Rgb shadow = { 40, 16, 32 })
+        void Text(Canvas& c, int x, int y, const std::string& s, Rgb color, Rgb shadow = { 40, 16, 32 }, float alpha = 1.0f)
         {
             int pen = x;
             for (char ch : s)
             {
-                Glyph(c, pen + 1, y + 1, ch, shadow);
-                Glyph(c, pen, y, ch, color);
+                Glyph(c, pen + 1, y + 1, ch, shadow, alpha);
+                Glyph(c, pen, y, ch, color, alpha);
                 pen += game::font::Advance(ch);
             }
         }
@@ -235,17 +240,17 @@ namespace host::backlog
 
         // The game's message box: a frame of five rows (dark red outside, then light pink, rose, pink, dark rose),
         // a dark see-through inside, gold stars at the corners.
-        void Box(Canvas& c, int x, int y, int w, int h, float bright, Rgb inside, float insideAlpha, bool stars)
+        void Box(Canvas& c, int x, int y, int w, int h, float bright, Rgb inside, float insideAlpha, bool stars, float alpha = 1.0f)
         {
             static const Rgb FRAME_ROWS[5] = { { 99, 0, 0 }, { 247, 206, 214 }, { 198, 107, 132 }, { 231, 148, 189 }, { 173, 57, 82 } };
-            Fill(c, x + 5, y + 5, w - 10, h - 10, inside, insideAlpha);
+            Fill(c, x + 5, y + 5, w - 10, h - 10, inside, insideAlpha * alpha);
             for (int i = 0; i < 5; i++)
             {
                 Rgb col = Scale(FRAME_ROWS[i], bright);
-                Fill(c, x + i, y + i, w - 2 * i, 1, col);
-                Fill(c, x + i, y + h - 1 - i, w - 2 * i, 1, col);
-                Fill(c, x + i, y + i, 1, h - 2 * i, col);
-                Fill(c, x + w - 1 - i, y + i, 1, h - 2 * i, col);
+                Fill(c, x + i, y + i, w - 2 * i, 1, col, alpha);
+                Fill(c, x + i, y + h - 1 - i, w - 2 * i, 1, col, alpha);
+                Fill(c, x + i, y + i + 1, 1, h - 2 * i - 2, col, alpha);
+                Fill(c, x + w - 1 - i, y + i + 1, 1, h - 2 * i - 2, col, alpha);
             }
             if (!stars)
                 return;
@@ -375,6 +380,9 @@ namespace host::backlog
         {
             if (!g_used || (!dialogue::InDialogue() && !g_skip))
                 return;
+            float alpha = g_skip || g_auto ? 1.0f : std::clamp(1.0f - float(g_hintFrames - HINT_SHOW) / HINT_FADE, 0.0f, 1.0f);
+            if (alpha <= 0.0f)
+                return;
             Canvas c = MakeCanvas(px, w, h);
             struct Item
             {
@@ -386,20 +394,20 @@ namespace host::backlog
                 { ButtonName(3, "Start"), g_skip ? "Skip >>" : "Skip", g_skip },
                 { ButtonName(0, "Select"), "Auto", g_auto },
             };
-            constexpr int GAP = 9, SPACE = 3;
+            constexpr int GAP = 7, SPACE = 3, PAD = 7;
             int width = 0;
             for (const Item& it : items)
                 width += TextWidth(it.button) + SPACE + TextWidth(it.label) + GAP;
-            width += 16 - GAP;
+            width += 2 * PAD - GAP;
             int x = 320 - width - 4, y = std::max(0, g_rows - 87);
-            Box(c, x, y, width, 21, 1.0f, { 64, 40, 54 }, 0.75f, false);
+            Box(c, x, y, width, 21, 1.0f, { 64, 40, 54 }, 0.75f, false, alpha);
             float pulse = 0.75f + 0.25f * std::sin(float(g_tick) * 0.12f);
-            int pen = x + 8;
+            int pen = x + PAD;
             for (const Item& it : items)
             {
-                Text(c, pen, y + 5, it.button, it.on ? Rgb{ 255, 214, 90 } : Rgb{ 214, 178, 96 });
+                Text(c, pen, y + 5, it.button, it.on ? Rgb{ 255, 214, 90 } : Rgb{ 214, 178, 96 }, { 40, 16, 32 }, alpha);
                 pen += TextWidth(it.button) + SPACE;
-                Text(c, pen, y + 5, it.label, it.on ? Scale({ 255, 236, 244 }, pulse) : Rgb{ 168, 150, 160 });
+                Text(c, pen, y + 5, it.label, it.on ? Scale({ 255, 236, 244 }, pulse) : Rgb{ 168, 150, 160 }, { 40, 16, 32 }, alpha);
                 pen += TextWidth(it.label) + GAP;
             }
             g_tick++;
@@ -413,8 +421,13 @@ namespace host::backlog
         uint16_t pressed = buttons & ~g_previous;
         g_previous = buttons;
         bool talking = dialogue::InDialogue();
+        if (!talking)
+            g_hintFrames = 0; // The next conversation shows them again.
         if (talking)
         {
+            g_hintFrames++;
+            if (pressed & (TRIANGLE | SELECT | START))
+                g_hintFrames = 0;
             g_notTalking = 0;
             buttons &= uint16_t(~(TRIANGLE | SELECT | START));
             if (pressed & TRIANGLE)
