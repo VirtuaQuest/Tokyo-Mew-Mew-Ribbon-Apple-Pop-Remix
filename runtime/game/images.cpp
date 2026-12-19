@@ -34,6 +34,10 @@ namespace game::images
             // "~i,j": the indices only the writing has, for writing over a figure: the writing is those and the other
             // text indices next to them (a few steps out); it is filled in from the pixels around it.
             std::vector<int> sure;
+            // "g<row>,<edge>": writing over a garland that starts at that row (the member screen's labels). Above it
+            // the writing and the edge colour around it become transparent; from it down, the writing becomes the
+            // edge colour (the garland's top line where the writing covered it).
+            int garlandRow = -1, garlandEdge = 0;
             std::string english;      // "|" breaks a line.
         };
 
@@ -348,7 +352,33 @@ namespace game::images
             // rebuilds bars and plain backgrounds behind the writing.
             // With no text indices listed, the whole box is cleared that way.
             std::vector<uint8_t> marked(size_t(im.w) * im.h, 0);
-            if (!p.sure.empty())
+            if (p.garlandRow >= 0)
+            {
+                std::vector<std::pair<int, int>> clear, edge;
+                for (int y = y0; y < y1; y++)
+                    for (int x = x0; x < x1; x++)
+                    {
+                        int v = im.Get(x, y);
+                        bool nextToWriting = false;
+                        for (int dy = -1; dy <= 1 && !nextToWriting; dy++)
+                            for (int dx = -1; dx <= 1; dx++)
+                                if (x + dx >= 0 && y + dy >= 0 && x + dx < im.w && y + dy < im.h && isText(im.Get(x + dx, y + dy)))
+                                {
+                                    nextToWriting = true;
+                                    break;
+                                }
+                        if (y < p.garlandRow && (isText(v) || (v == p.garlandEdge && nextToWriting)))
+                            clear.push_back({ x, y });
+                        else if (y >= p.garlandRow && isText(v))
+                            edge.push_back({ x, y });
+                    }
+                for (auto [x, y] : clear)
+                    im.Set(x, y, 0);
+                for (auto [x, y] : edge)
+                    im.Set(x, y, p.garlandEdge);
+                x1 = x0; // Nothing left for the rows.
+            }
+            else if (!p.sure.empty())
             {
                 EraseOverFigure(im, p, x0, y0, x1, y1);
                 x1 = x0; // Nothing left for the rows.
@@ -499,6 +529,8 @@ namespace game::images
                     p.background = atoi(extra.c_str() + 1);
                 else if (extra == "v")
                     p.columns = true;
+                else if (extra.size() > 1 && extra[0] == 'g')
+                    sscanf(extra.c_str() + 1, "%d,%d", &p.garlandRow, &p.garlandEdge);
                 else if (extra.size() > 1 && extra[0] == '^')
                     p.highlight = atoi(extra.c_str() + 1);
                 else if (extra.size() > 1 && extra[0] == '~')
