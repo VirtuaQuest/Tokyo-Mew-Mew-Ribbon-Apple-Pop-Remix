@@ -772,19 +772,19 @@ Parapara (Rank S)
 {LEAD}'s level rose to {FC 0420}{FC FFFF}{FC 0020}!
 
 @f55e9e0b0f785621
-x{FC FFFF}={FC FFFF} pts
+{LEAD}x{FC FFFF}={FC FFFF} pts
 
 @82bfaaa90645ec1f
-x{FC FFFF}={FC FFFF} pts
+{LEAD}x{FC FFFF}={FC FFFF} pts
 {FC FFFF}x{FC FFFF}={FC FFFF} pts
 
 @d4802a8a57b1f04d
-x{FC FFFF}={FC FFFF} pts
+{LEAD}x{FC FFFF}={FC FFFF} pts
 {FC FFFF}x{FC FFFF}={FC FFFF} pts
 {FC FFFF}x{FC FFFF}={FC FFFF} pts
 
 @6083933d67a0bc23
-x{FC FFFF}={FC FFFF} pts
+{LEAD}x{FC FFFF}={FC FFFF} pts
 {FC FFFF}x{FC FFFF}={FC FFFF} pts
 {FC FFFF}x{FC FFFF}={FC FFFF} pts
 {FC FFFF}x{FC FFFF}={FC FFFF} pts
@@ -836,7 +836,7 @@ RDA whose data you've collected get a "Got it!" mark on their picture in the Ani
 1000 item points get!
 
 @9065c8b43e055c34
- - use it?
+{LEAD}Use it?
 
 @8abd50b5542ff901
 You don't have any
@@ -859,10 +859,10 @@ Save
 Quit game
 
 @30c207cd2b8b34a2
-                {FC FFFF} -> {FC 0420}{FC FFFF}
+{LEAD}                {FC FFFF} -> {FC 0420}{FC FFFF}
 
 @e5a14ae3102ce1cb
- {FC FFFF} {FC FFFF}{FC 0020}
+{LEAD} {FC FFFF} {FC FFFF}{FC 0020}
 Use on whom?
 
 @6accca0b87ddd145
@@ -12009,7 +12009,7 @@ Money{FC 0580}{FC FFFF}
 {FC FFFF}
 
 @aeda5ad6000dd872
-x{FC FFFF}={FC FFFF}
+{LEAD}x{FC FFFF}={FC FFFF}
 
 @d0fbf997d3cdbb15
 Rank G

@@ -349,6 +349,10 @@ namespace game::text
                 {
                     s.push_back(uint8_t(psx::Read8(p + uint32_t(++i))));
                     s.push_back(uint8_t(psx::Read8(p + uint32_t(++i))));
+                    // A picture (FC xx 20, xx odd): four bytes of operands, which may be anything.
+                    if (s.back() == 0x20 && (s[s.size() - 2] & 1))
+                        for (int k = 0; k < 4; k++)
+                            s.push_back(uint8_t(psx::Read8(p + uint32_t(++i))));
                     continue;
                 }
                 if (b == 0xFF)
@@ -364,6 +368,8 @@ namespace game::text
             uint8_t typing[3] = {}; // The insertion the game types with (FC xx yy between characters), if any.
             bool typed = false;
         };
+
+        size_t InsertLength(const std::vector<uint8_t>& line, size_t i);
 
         Original Measure(const std::vector<uint8_t>& s)
         {
@@ -381,7 +387,7 @@ namespace game::text
                 else if (b == 0xFC && i + 2 < s.size())
                 {
                     fcCounts[uint32_t(s[i + 1]) << 8 | s[i + 2]]++;
-                    i += 2;
+                    i += InsertLength(s, i) - 1;
                 }
                 else if (b == 0xFD || b == 0xFE)
                 {
@@ -458,11 +464,27 @@ namespace game::text
             return out;
         }
 
+        // How many bytes an insertion at line[i] takes (FC xx yy, and FC xx 20 with xx odd has four more), or 0.
+        size_t InsertLength(const std::vector<uint8_t>& line, size_t i)
+        {
+            if (line[i] != 0xFC)
+                return 0;
+            size_t n = (i + 2 < line.size() && line[i + 2] == 0x20 && (line[i + 1] & 1)) ? 7 : 3;
+            return std::min(n, line.size() - i);
+        }
+
         int Width(const std::vector<uint8_t>& line)
         {
             int w = 0;
-            for (uint8_t ch : line)
-                w += font::Advance(char(ch));
+            for (size_t i = 0; i < line.size(); i++)
+            {
+                if (size_t n = InsertLength(line, i))
+                {
+                    i += n - 1; // A pause takes no room (only pauses are in text that wraps).
+                    continue;
+                }
+                w += font::Advance(char(line[i]));
+            }
             return w;
         }
 
@@ -478,7 +500,8 @@ namespace game::text
             {
                 size_t j = i;
                 while (j < text.size() && text[j] != ' ')
-                    j++;
+                    j += std::max<size_t>(1, InsertLength(text, j)); // An insertion's bytes are never split.
+                j = std::min(j, text.size());
                 std::vector<uint8_t> word(text.begin() + i, text.begin() + j);
                 std::vector<uint8_t>& line = lines.back();
                 std::vector<uint8_t> candidate = line;
@@ -528,8 +551,8 @@ namespace game::text
                         int w = 0;
                         for (size_t k = 0; k < bytes.size(); k++)
                         {
-                            if (bytes[k] == 0xFC)
-                                k += 2;
+                            if (size_t n = InsertLength(bytes, k))
+                                k += n - 1;
                             else
                                 w += font::Advance(char(bytes[k]));
                         }
@@ -539,6 +562,18 @@ namespace game::text
                             w += font::Advance(' ');
                         }
                         p = close + 1;
+                        continue;
+                    }
+                    // {FC xx20 aabbccdd}: a picture with its operands (from {LEAD}).
+                    if (line.compare(p, 4, "{FC ") == 0 && p + 18 <= line.size() && line[p + 8] == ' ' && line[p + 17] == '}')
+                    {
+                        unsigned v = unsigned(strtoul(line.substr(p + 4, 4).c_str(), nullptr, 16));
+                        bytes.push_back(0xFC);
+                        bytes.push_back(uint8_t(v >> 8));
+                        bytes.push_back(uint8_t(v));
+                        for (int k = 0; k < 4; k++)
+                            bytes.push_back(uint8_t(strtoul(line.substr(p + 9 + 2 * k, 2).c_str(), nullptr, 16)));
+                        p += 18;
                         continue;
                     }
                     if (line.compare(p, 4, "{FC ") == 0 && p + 9 <= line.size() && line[p + 8] == '}')
@@ -556,7 +591,15 @@ namespace game::text
                     bytes.insert(bytes.end(), encoded.begin(), encoded.end());
                     p += chunk.size();
                 }
-                bool hasInsert = std::find(bytes.begin(), bytes.end(), uint8_t(0xFC)) != bytes.end() || line.find("{X ") != std::string::npos;
+                // A line with an insertion other than a pause (a name, a number, a colour) or columns is kept as it is.
+                bool hasInsert = line.find("{X ") != std::string::npos;
+                for (size_t k = 0; k < bytes.size(); k++)
+                    if (size_t n = InsertLength(bytes, k))
+                    {
+                        if (n != 3 || bytes[k + 2] != 0x3E)
+                            hasInsert = true;
+                        k += n - 1;
+                    }
                 std::vector<std::vector<uint8_t>> lines = hasInsert ? std::vector<std::vector<uint8_t>>{ bytes } : Wrap(bytes, width);
                 for (auto& l : lines)
                 {
@@ -566,11 +609,19 @@ namespace game::text
                     setAscii(true);
                     if (original.typed)
                     {
-                        // Typed out like the original: a pause every second character.
+                        // Typed out like the original: a pause every second character. Insertions (a pause of the
+                        // translation's own, a name) go in whole and don't count.
+                        int letters = 0;
                         for (size_t k = 0; k < l.size(); k++)
                         {
+                            if (size_t n = InsertLength(l, k))
+                            {
+                                out.insert(out.end(), l.begin() + ptrdiff_t(k), l.begin() + ptrdiff_t(k + n));
+                                k += n - 1;
+                                continue;
+                            }
                             out.push_back(l[k]);
-                            if (k % 2 == 1 && l[k] != ' ' && k + 1 < l.size())
+                            if (letters++ % 2 == 1 && l[k] != ' ' && k + 1 < l.size() && l[k + 1] != 0xFC)
                                 out.insert(out.end(), original.typing, original.typing + 3);
                         }
                     }
@@ -646,6 +697,16 @@ namespace game::text
                 {
                     if (i + 2 >= bytes.size())
                         break;
+                    // A picture (FC xx 20, xx odd) keeps its four bytes of operands: {FC xx20 aabbccdd}. Read as
+                    // letters they would garble the line (the item exchange's "[picture][number] points").
+                    if (bytes[i + 2] == 0x20 && (bytes[i + 1] & 1) && i + 6 < bytes.size())
+                    {
+                        char t[32];
+                        snprintf(t, sizeof(t), "{FC %02X20 %02X%02X%02X%02X}", bytes[i + 1], bytes[i + 3], bytes[i + 4], bytes[i + 5], bytes[i + 6]);
+                        lead += t;
+                        i += 6;
+                        continue;
+                    }
                     if (!(bytes[i + 1] == 0x00 && bytes[i + 2] == 0x3E))
                     {
                         char t[16];
@@ -912,7 +973,7 @@ namespace game::text
                 else if (b == 0xFC)
                 {
                     pen += 24; // An inserted value (a number, a name).
-                    i += 2;
+                    i += InsertLength(english, i) - 1;
                 }
                 else if (b != 0xFB)
                     pen += font::Advance(char(b));
