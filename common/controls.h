@@ -39,7 +39,18 @@ namespace controls
     const char* DefaultPad(int bit);                // controller
 
     // Things the player can do besides the game's buttons.
-    enum Hotkey { SAVE_STATE, LOAD_STATE, NEXT_SLOT, PREVIOUS_SLOT, SPEED_TOGGLE, FAST_FORWARD, HOTKEY_COUNT };
+    enum Hotkey
+    {
+        SAVE_STATE, LOAD_STATE, NEXT_SLOT, PREVIOUS_SLOT, SPEED_TOGGLE, FAST_FORWARD,
+        LOG, SKIP, AUTO,   // In conversations.
+        MAP, OPTIONS,      // While walking around.
+        HOTKEY_COUNT
+    };
+    // The game's button (bit) whose binding a hotkey has until the player gives it its own, or -1.
+    int HotkeyFollows(int hotkey);
+    // Whether two actions (0-15 the game's buttons, 16 + a hotkey) can be wanted at the same moment, so the same key
+    // or button can't be both.
+    bool Clash(int a, int b);
     const char* HotkeyName(int hotkey);             // "Save state"
     const char* HotkeyId(int hotkey);               // "SaveState" (settings.ini)
     const char* DefaultHotkeyKeys(int hotkey);

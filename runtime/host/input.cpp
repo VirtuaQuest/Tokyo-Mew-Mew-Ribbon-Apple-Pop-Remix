@@ -136,6 +136,36 @@ namespace host::input
             }
         }
 
+        // The game's buttons with the confirm/cancel swap, as the player's controller has them.
+        uint16_t Swapped(uint16_t b)
+        {
+            using namespace psx::input;
+            if (!g_swap)
+                return b;
+            // The bottom button confirms (Circle) and the right one cancels (Cross), as on most PC games.
+            bool circle = b & CIRCLE, cross = b & CROSS;
+            return uint16_t((b & ~(CIRCLE | CROSS)) | (circle ? CROSS : 0) | (cross ? CIRCLE : 0));
+        }
+
+        // The game's buttons that the inputs held for a hotkey press as well.
+        uint16_t SharedWith(const Binding& hotkey, const bool* keys, bool focused, SDL_Gamepad* gp)
+        {
+            uint16_t bits = 0;
+            for (int bit = 0; bit < 16; bit++)
+            {
+                const Binding& b = g_buttons[bit];
+                if (keys)
+                    for (int i = 0; i < hotkey.keyCount; i++)
+                        if (std::find(b.keys, b.keys + b.keyCount, hotkey.keys[i]) != b.keys + b.keyCount && KeyDown(hotkey.keys[i], keys, focused))
+                            bits |= uint16_t(1 << bit);
+                if (gp)
+                    for (int i = 0; i < hotkey.padCount; i++)
+                        if (std::find(b.pads, b.pads + b.padCount, hotkey.pads[i]) != b.pads + b.padCount && PadDown(gp, hotkey.pads[i]))
+                            bits |= uint16_t(1 << bit);
+            }
+            return gp ? Swapped(bits) : bits;
+        }
+
         bool AnyDown(const Binding& b, const bool* keys, bool focused, SDL_Gamepad* gp)
         {
             if (keys)
@@ -175,7 +205,11 @@ namespace host::input
             if (AnyDown(g_buttons[bit], keys, focused, nullptr))
                 f.buttons[0] |= uint16_t(1 << bit);
         for (int h = 0; h < controls::HOTKEY_COUNT; h++)
-            f.hotkeys[h] = AnyDown(g_hotkeys[h], keys, focused, nullptr);
+            if (AnyDown(g_hotkeys[h], keys, focused, nullptr))
+            {
+                f.hotkeys[h] = true;
+                f.taken[h] |= SharedWith(g_hotkeys[h], keys, focused, nullptr);
+            }
         for (size_t pad = 0; pad < gamepads.size(); pad++)
         {
             SDL_Gamepad* gp = gamepads[pad];
@@ -183,21 +217,43 @@ namespace host::input
             for (int bit = 0; bit < 16; bit++)
                 if (AnyDown(g_buttons[bit], nullptr, focused, gp))
                     b |= uint16_t(1 << bit);
-            if (g_swap)
-            {
-                // The bottom button confirms (Circle) and the right one cancels (Cross), as on most PC games.
-                bool circle = b & CIRCLE, cross = b & CROSS;
-                b = uint16_t((b & ~(CIRCLE | CROSS)) | (circle ? CROSS : 0) | (cross ? CIRCLE : 0));
-            }
+            b = Swapped(b);
             for (int h = 0; h < controls::HOTKEY_COUNT; h++)
                 if (AnyDown(g_hotkeys[h], nullptr, focused, gp))
+                {
                     f.hotkeys[h] = true;
+                    f.taken[h] |= SharedWith(g_hotkeys[h], nullptr, focused, gp);
+                }
             if (b)
                 g_lastUsed = SDL_GetGamepadID(gp);
             // Two players at most: the first controller with the keyboard, the second on its own.
             f.buttons[std::min<size_t>(pad, 1)] |= b;
         }
         return f;
+    }
+
+    Raw ReadRaw(const std::vector<SDL_Gamepad*>& gamepads, bool focused)
+    {
+        Raw r;
+        if (!focused && !g_background)
+            return r;
+        const bool* keys = SDL_GetKeyboardState(nullptr);
+        for (int sc = SDL_SCANCODE_A; sc < SDL_SCANCODE_COUNT; sc++)
+            if (KeyDown(SDL_Scancode(sc), keys, focused) && *SDL_GetScancodeName(SDL_Scancode(sc)))
+                r.keys.push_back(SDL_GetScancodeName(SDL_Scancode(sc)));
+        for (SDL_Gamepad* gp : gamepads)
+            for (int in = 0; in < controls::PAD_INPUT_COUNT; in++)
+                if (PadDown(gp, in))
+                    r.pads.push_back(in);
+        return r;
+    }
+
+    std::string HotkeyLabel(int hotkey, controls::Style style, bool keyboard)
+    {
+        const Binding& b = g_hotkeys[hotkey];
+        if (keyboard)
+            return b.keyCount ? SDL_GetScancodeName(b.keys[0]) : "";
+        return b.padCount ? controls::PadInputName(b.pads[0], style) : "";
     }
 
     int PadInputFor(int bit)

@@ -188,6 +188,16 @@
       "defaults": { "Input/DialogueButtons": "1" }
     },
     {
+      "id": "map", "label": "Map", "group": "Game",
+      "help": "A map of where you can go: in the game's menu, and a small one in the corner while you walk.",
+      "choices": [
+        { "label": "On, with the small map", "set": { "Game/Map": "1", "Game/SmallMap": "1" } },
+        { "label": "On, without the small map", "set": { "Game/Map": "1", "Game/SmallMap": "0" } },
+        { "label": "Off (as the original)", "set": { "Game/Map": "0", "Game/SmallMap": "0" } }
+      ],
+      "defaults": { "Game/Map": "1", "Game/SmallMap": "1" }
+    },
+    {
       "id": "speed_up", "label": "Speed up", "group": "Game",
       "help": "How fast the game runs with Speed up on (Space, or a click of the right stick).",
       "choices": [

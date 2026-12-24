@@ -28,9 +28,18 @@ Settings, saves and screenshots are kept in the game's data folder.
 
 Keyboard, by default (the launcher changes them): arrow keys to move, W/A/S/D for the face buttons as they sit on the
 controller (S is Cross, D is Circle), Enter is Start, Backspace is Select, 1/3 and Q/E the shoulder buttons.
-Controllers work as they are. F5 saves a state, F8 loads
+Controllers work as they are. To change any of them, in the game: the menu > Settings > Controls (or Start on a
+controller, O on the keyboard, while walking around). F5 saves a state, F8 loads
 it, F6/F7 pick the slot, Space turns Speed up on and off, Tab fast-forwards while held, F11 switches full screen and
 F12 takes a screenshot.
+
+## Map
+
+While you walk around, a small map in the corner shows where you can go, with the ways out in gold. Select on a
+controller, M on the keyboard, or Map in the game's menu opens the full map: move to look around, L2/R2 to zoom,
+L1/R1 to pick a way out, and the bottom face button to look at the area behind it. It only shows places; beside a
+machine at the Forest by the Cottage, Map in the menu is still the game's own, which travels. The map is drawn from
+your disc as you play. `Map=0` or `SmallMap=0` under `[Game]` in `settings.ini` turns it, or just the small one, off.
 
 ## Steam Deck and Linux
 

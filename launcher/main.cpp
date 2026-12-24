@@ -27,13 +27,13 @@ namespace
         ID_SCALE, ID_COLOR, ID_WIDE3D,
         ID_VOLUME, ID_INTERP, ID_REVERB,
         ID_LANGUAGE, ID_LOADING, ID_CPU, ID_FPS,
-        ID_SWAP, ID_PROMPTS, ID_BACKGROUND, ID_SPEEDUP, ID_DIALOGUE,
+        ID_SWAP, ID_PROMPTS, ID_BACKGROUND, ID_SPEEDUP, ID_DIALOGUE, ID_MAP,
         ID_DISC, ID_BROWSE, ID_PLAY, ID_SAVE, ID_DEFAULTS, ID_REMAP,
     };
 
     theme::Form g_form;
     HWND g_window;
-    HWND g_controls[ID_DIALOGUE + 1];
+    HWND g_controls[ID_MAP + 1];
     HWND g_disc;
     int g_status;
     host::Settings g_settings;
@@ -61,6 +61,7 @@ namespace
     const wchar_t* BACKGROUNDS[] = { L"Off (only when in front)", L"On" };
     const wchar_t* SPEEDUPS[] = { L"2x", L"3x", L"4x", L"6x" };
     const wchar_t* DIALOGUES[] = { L"Off (as the original)", L"On (log, auto, skip)" };
+    const wchar_t* MAPS[] = { L"On, with the small map", L"On, without the small map", L"Off (as the original)" };
     const int SPEEDUP_VALUES[] = { 200, 300, 400, 600 };
 
     template <size_t N>
@@ -125,6 +126,8 @@ namespace
         g_settings.backgroundInput = Get(ID_BACKGROUND) == 1;
         g_settings.speedUp = SPEEDUP_VALUES[std::clamp(Get(ID_SPEEDUP), 0, 3)];
         g_settings.dialogueButtons = Get(ID_DIALOGUE) == 1;
+        g_settings.map = Get(ID_MAP) != 2;
+        g_settings.smallMap = Get(ID_MAP) == 0;
     }
 
     void ToControls()
@@ -151,6 +154,7 @@ namespace
         set(ID_BACKGROUND, g_settings.backgroundInput);
         set(ID_SPEEDUP, IndexOf(SPEEDUP_VALUES, g_settings.speedUp));
         set(ID_DIALOGUE, g_settings.dialogueButtons);
+        set(ID_MAP, !g_settings.map ? 2 : g_settings.smallMap ? 0 : 1);
         EnableWindow(g_controls[ID_WIDE3D], g_settings.aspect == host::Aspect::Widescreen);
     }
 
@@ -268,11 +272,12 @@ namespace
         combo(ID_SPEEDUP, col2, y, L"Speed up", SPEEDUPS, 4);
         y += 34;
         combo(ID_DIALOGUE, col1, y, L"Conversations", DIALOGUES, 2);
+        combo(ID_MAP, col2, y, L"Map", MAPS, 3);
         y += 40;
         g_form.AddButton(ID_REMAP, col1, y, 190, 30, L"Remap buttons...");
         g_form.AddLabel(col1 + 204, y - 4, col2 + colW - col1 - 204, 58,
             L"In the game: F5/F8 save and load a state (F6/F7 pick the slot), Space or R3 speeds up (battles at most 2x), Tab or L3 fast forwards, "
-            L"F11 is full screen, F12 takes a screenshot. In conversations: Y (Triangle) shows the log, Select turns auto on and off, Start skips.",
+            L"F11 is full screen, F12 takes a screenshot. In conversations: Y (Triangle) log, Select auto, Start skip; walking around: Select or M the map, Start or O these controls.",
             theme::DIM, theme::Font::Small, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
         int rows = 0;
         int keysTop = controlsTop;

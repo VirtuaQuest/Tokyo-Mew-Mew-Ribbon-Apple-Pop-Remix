@@ -20,6 +20,8 @@ If the program doesn't start from Dolphin or Steam: right-click it > Properties 
 Buttons
 -------
 In conversations:   Y  dialogue log,  Menu  skip,  View  auto.
+Walking around:     View  the map,  Menu  the controls screen, where every button here can be changed (it is also in
+                    the game's menu, under Settings).
 Anywhere:           R3 (click the right stick)  speed up on/off;  L3 (click the left stick)  fast forward while held.
 Save states:        F5 saves, F8 loads, F7/F6 pick the next/previous slot. Loading needs the button held for a
                     moment (a message says so), so a grip squeezed by accident doesn't throw your play away.

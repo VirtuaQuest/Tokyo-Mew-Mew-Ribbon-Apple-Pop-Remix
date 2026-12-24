@@ -21,6 +21,10 @@
 #include "assets.h"
 #include "input.h"
 #include "backlog.h"
+#include "map.h"
+#include "options.h"
+#include "ui.h"
+#include "../game/field.h"
 #include "stretch.h"
 #include "../bios/bios.h"
 #include "../bios/memcard.h"
@@ -66,7 +70,7 @@ namespace fs = std::filesystem;
 namespace
 {
     host::Settings g_settings;
-    fs::path g_exeDir, g_userDir;
+    fs::path g_exeDir, g_userDir, g_settingsPath;
     SDL_Window* g_window;
     SDL_AudioStream* g_audio;
     bool g_headless;
@@ -88,7 +92,10 @@ namespace
     bool g_stretch;
     host::TimeStretch g_stretcher;
     std::vector<int16_t> g_stretched;
-    bool g_openLog;        // The dialogue log asked for: opens once the frame is done.
+    // A screen of ours asked for: opens once the frame is done.
+    enum class Open { None, Log, Map, Controls };
+    Open g_open = Open::None;
+    uint16_t g_swallow;    // The game's buttons that don't reach it until they are let go.
     int g_stateSlot = 1;   // 1-9.
     bool g_stateBusy;      // A save or load waits for the dispatcher.
     int g_promptCheck;     // Frames until the button pictures' style is looked at again.
@@ -99,6 +106,7 @@ namespace
     {
         uint64_t from, frames;
         uint16_t buttons;
+        host::input::Raw raw;
     };
     std::vector<ScriptLine> g_script;
 
@@ -206,8 +214,14 @@ namespace
             if (!(s >> l.from >> l.frames))
                 continue;
             std::string b;
+            // Buttons of the game by name; for the controls screen, keys and controller inputs: KEY:F9, PAD:west.
             while (s >> b)
-                l.buttons |= ButtonByName(b);
+                if (b.rfind("KEY:", 0) == 0)
+                    l.raw.keys.push_back(b.substr(4));
+                else if (b.rfind("PAD:", 0) == 0)
+                    l.raw.pads.push_back(controls::PadInputFromId(b.substr(4)));
+                else
+                    l.buttons |= ButtonByName(b);
             g_script.push_back(l);
         }
     }
@@ -423,6 +437,7 @@ namespace
             host::backlog::Reset();
             game::dialogue::Reset();
             game::battle::Reset();
+            game::field::Reset();
         }
         if (ok && g_audio)
         {
@@ -471,13 +486,13 @@ namespace
         }
     }
 
-    void UpdatePrompts()
+    void UpdatePrompts(bool now = false)
     {
         controls::Style style = host::input::ActiveStyle(g_gamepads);
         // With no controller connected, text names the keys.
         const bool keyboard = g_gamepads.empty() && !g_headless;
         static bool s_keyboard;
-        if (style == g_promptStyle && keyboard == s_keyboard)
+        if (style == g_promptStyle && keyboard == s_keyboard && !now)
             return;
         g_promptStyle = style;
         s_keyboard = keyboard;
@@ -486,6 +501,9 @@ namespace
             names[b] = host::input::ButtonName(b, style, keyboard);
         game::text::SetButtonNames(names);
         host::backlog::SetButtonNames(names);
+        auto key = [&](int h) { return host::input::HotkeyLabel(h, style, keyboard); };
+        host::backlog::SetKeyNames(key(controls::LOG), key(controls::SKIP), key(controls::AUTO));
+        host::map::SetButtonNames(names, key(controls::MAP));
         using psx::input::Button;
         auto bit = [](uint16_t b) { int n = 0; while (!(b & 1)) { b >>= 1; n++; } return n; };
         game::images::Prompts p;
@@ -503,16 +521,77 @@ namespace
         game::images::SetPrompts(p);
     }
 
+    bool Focused() { return !g_headless && (SDL_GetWindowFlags(g_window) & SDL_WINDOW_INPUT_FOCUS) != 0; }
+
+    // The player's controls and a test script's. In a script the game's buttons are the hotkeys they are by default.
+    host::input::Frame ReadControls()
+    {
+        using namespace psx::input;
+        host::input::Frame f;
+        if (!g_headless)
+            f = host::input::Read(g_gamepads, Focused());
+        for (const ScriptLine& l : g_script)
+        {
+            if (g_frame < l.from || g_frame >= l.from + l.frames)
+                continue;
+            f.buttons[0] |= l.buttons;
+            for (int h = controls::LOG; h < controls::HOTKEY_COUNT; h++)
+                if (const uint16_t bit = uint16_t(1 << controls::HotkeyFollows(h)); l.buttons & bit)
+                {
+                    f.hotkeys[h] = true;
+                    f.taken[h] |= bit;
+                }
+        }
+        return f;
+    }
+
+    // The map, and the controls screen: their buttons while the player walks around, and their places in the game's
+    // menus (its Map item, a row in its Settings).
+    void OurScreens(uint16_t& buttons, const host::input::Frame& f)
+    {
+        using namespace psx::input;
+        static uint16_t before;
+        static bool mapHeld, controlsHeld;
+        g_swallow &= buttons;
+        buttons &= uint16_t(~g_swallow);
+        const uint16_t pressed = buttons & ~before;
+        before = buttons;
+        const bool mapKey = f.hotkeys[controls::MAP] && g_settings.map, controlsKey = f.hotkeys[controls::OPTIONS];
+        if (game::field::Walking())
+        {
+            if (mapKey && !mapHeld)
+                g_open = Open::Map;
+            else if (controlsKey && !controlsHeld)
+                g_open = Open::Controls;
+            if (mapKey)
+                buttons &= uint16_t(~f.taken[controls::MAP]);
+            if (controlsKey)
+                buttons &= uint16_t(~f.taken[controls::OPTIONS]);
+        }
+        else if (game::field::MapChosen() && (pressed & CIRCLE))
+            g_open = Open::Map;
+        else if (game::field::ControlsChosen())
+        {
+            buttons &= uint16_t(~(LEFT | RIGHT)); // There is nothing to set in this row.
+            if (pressed & CIRCLE)
+                g_open = Open::Controls;
+        }
+        mapHeld = mapKey;
+        controlsHeld = controlsKey;
+        if (g_open == Open::Map || g_open == Open::Controls)
+        {
+            g_swallow = 0xFFFF; // What opens and closes the screen isn't for the game.
+            buttons = 0;
+        }
+    }
+
     void ReadInput()
     {
         using namespace psx::input;
-        uint16_t buttons[2] = { 0, 0 };
+        const host::input::Frame f = ReadControls();
+        uint16_t buttons[2] = { f.buttons[0], f.buttons[1] };
         if (!g_headless)
         {
-            bool focused = (SDL_GetWindowFlags(g_window) & SDL_WINDOW_INPUT_FOCUS) != 0;
-            host::input::Frame f = host::input::Read(g_gamepads, focused);
-            buttons[0] = f.buttons[0];
-            buttons[1] = f.buttons[1];
             for (int h = 0; h < controls::HOTKEY_COUNT; h++)
             {
                 if (h == controls::LOAD_STATE && g_settings.holdToLoad)
@@ -543,13 +622,15 @@ namespace
             g_promptCheck = 30;
             UpdatePrompts();
         }
-        for (const ScriptLine& l : g_script)
-            if (g_frame >= l.from && g_frame < l.from + l.frames)
-                buttons[0] |= l.buttons;
+        OurScreens(buttons[0], f);
         // In conversations: the log, auto and skip.
         host::backlog::Events ev;
         if (g_settings.dialogueButtons)
-            ev = host::backlog::Filter(buttons[0]);
+        {
+            host::backlog::Keys keys{ f.hotkeys[controls::LOG], f.hotkeys[controls::SKIP], f.hotkeys[controls::AUTO] };
+            keys.taken = uint16_t(f.taken[controls::LOG] | f.taken[controls::SKIP] | f.taken[controls::AUTO]);
+            ev = host::backlog::Filter(buttons[0], keys);
+        }
         if (ev.autoChanged)
             Message(host::backlog::AutoOn() ? "Auto: on" : "Auto: off");
         if (ev.skipChanged)
@@ -567,7 +648,7 @@ namespace
             }
         }
         if (ev.openLog)
-            g_openLog = true;
+            g_open = Open::Log;
         g_pads[0].buttons = buttons[0];
         g_pads[1].buttons = buttons[1];
         g_pads[1].connected = g_gamepads.size() > 1;
@@ -656,30 +737,61 @@ namespace
     double g_slowestFrameMs;
     uint64_t g_slowFrames; // Slower than a frame at 59.8 Hz.
 
-    // The dialogue log: the game waits (this runs inside its frame) while the log has its own frames, sound and
-    // pace. Its frames count as frames, so test scripts and screenshots go on through it.
-    void RunBacklog()
+    // The controls screen changed something: it counts at once, and is kept.
+    void ApplyControls()
     {
-        g_openLog = false;
-        host::backlog::Open(host::input::ActiveStyle(g_gamepads), g_settings.swapConfirm);
+        host::input::Init(g_settings);
+        UpdatePrompts(true);
+        if (!g_settings.SaveControls(g_settingsPath))
+            Message("Couldn't save the settings");
+    }
+
+    // One of our screens (the dialogue log, the map, the controls): the game waits (this runs inside its frame)
+    // while the screen has its own frames, sound and pace. Its frames count as frames, so test scripts and
+    // screenshots go on through it.
+    void RunScreen()
+    {
+        const Open which = g_open;
+        g_open = Open::None;
+        if (which == Open::Log)
+            host::backlog::Open(host::input::ActiveStyle(g_gamepads), g_settings.swapConfirm);
+        else if (which == Open::Controls)
+            host::options::Open(g_settings);
+        else if (!host::map::Open(g_settings.swapConfirm))
+        {
+            Message("There is no map of this place");
+            return;
+        }
+        auto isOpen = [&] { return which == Open::Log ? host::backlog::IsOpen() : which == Open::Map ? host::map::IsOpen() : host::options::IsOpen(); };
         int16_t sound[738 * 2];
-        while (host::backlog::IsOpen() && !psx::ExecStopRequested())
+        while (isOpen() && !psx::ExecStopRequested())
         {
             g_frame++;
-            uint16_t buttons = 0;
             if (!g_headless)
-            {
                 PumpEvents();
-                bool focused = (SDL_GetWindowFlags(g_window) & SDL_WINDOW_INPUT_FOCUS) != 0;
-                buttons = host::input::Read(g_gamepads, focused).buttons[0];
+            const host::input::Frame f = ReadControls();
+            if (which == Open::Log)
+                host::backlog::Update(f.buttons[0], f.hotkeys[controls::LOG]);
+            else if (which == Open::Map)
+                host::map::Update(f.buttons[0], f.hotkeys[controls::MAP]);
+            else
+            {
+                host::input::Raw raw;
+                if (!g_headless)
+                    raw = host::input::ReadRaw(g_gamepads, Focused());
+                for (const ScriptLine& l : g_script)
+                    if (g_frame >= l.from && g_frame < l.from + l.frames)
+                    {
+                        raw.keys.insert(raw.keys.end(), l.raw.keys.begin(), l.raw.keys.end());
+                        raw.pads.insert(raw.pads.end(), l.raw.pads.begin(), l.raw.pads.end());
+                    }
+                host::options::Update(raw, host::input::ActiveStyle(g_gamepads), g_headless || !g_gamepads.empty());
+                if (host::options::TakeChanged())
+                    ApplyControls();
             }
-            for (const ScriptLine& l : g_script)
-                if (g_frame >= l.from && g_frame < l.from + l.frames)
-                    buttons |= l.buttons;
-            host::backlog::Update(buttons);
             // About 44100 / 59.8 samples a frame.
             int frames = (g_frame % 5) == 0 ? 738 : 737;
-            host::backlog::Mix(sound, frames);
+            host::ui::Mix(sound, frames);
             AudioOut(sound, frames);
             if (g_shotFrames.count(g_frame))
                 SaveShot(g_shotDir / ("frame_" + std::to_string(g_frame) + ".png"));
@@ -697,8 +809,28 @@ namespace
             if (!g_paceByVsync)
                 WaitUntil(g_nextFrame);
         }
-        // The buttons held to close it shouldn't reach the game as a press.
-        g_hotkeysHeld[controls::FAST_FORWARD] = false;
+        // The buttons held to close it shouldn't reach the game as a press, nor work as a hotkey.
+        g_swallow = 0xFFFF;
+        std::fill(std::begin(g_hotkeysHeld), std::end(g_hotkeysHeld), true);
+    }
+
+    // Over the game's picture before it is shown.
+    void DrawOver(uint32_t* pixels, int w, int h)
+    {
+        if (host::map::IsOpen())
+            host::map::Draw(pixels, w, h);
+        else if (host::options::IsOpen())
+            host::options::Draw(pixels, w, h);
+        else
+        {
+            if (!host::backlog::IsOpen())
+            {
+                host::options::DrawSettingsRow(pixels, w, h);
+                if (g_settings.map && g_settings.smallMap)
+                    host::map::DrawSmall(pixels, w, h);
+            }
+            host::backlog::Draw(pixels, w, h);
+        }
     }
 
     void OnFrame()
@@ -762,14 +894,14 @@ namespace
         if (g_headless)
         {
             ReadInput();
-            if (g_openLog)
-                RunBacklog();
+            if (g_open != Open::None)
+                RunScreen();
             return;
         }
         PumpEvents();
         ReadInput();
-        if (g_openLog)
-            RunBacklog();
+        if (g_open != Open::None)
+            RunScreen();
         // Battles go at most twice as fast (fast forward too), with the sound stretched rather than raised.
         const bool battle = game::battle::InBattle();
         g_runSpeed = battle ? (g_fastForward ? 200 : std::min(g_speed, 200)) : g_speed;
@@ -932,6 +1064,7 @@ int main(int argc, char** argv)
     }
 
     g_settings.Load(settingsPath);
+    g_settingsPath = settingsPath;
     if (!g_extractDir.empty())
     {
         // Fixed settings, so the frames are the same on every PC.
@@ -1021,13 +1154,15 @@ int main(int argc, char** argv)
     if (!g_extractDir.empty())
         psx::gpu::TrackPrimitives(true);
     psx::spu::SetOutput(AudioOut);
-    host::video::SetDrawHook(host::backlog::Draw);
+    host::video::SetDrawHook(DrawOver);
     psx::memcard::g_cards[0].Load(g_userDir / "memcards" / "card1.mcd");
     psx::memcard::g_cards[1].Load(g_userDir / "memcards" / "card2.mcd");
     std::string error;
     if (!psx::bios::Boot(image, error))
         return Fail(error);
     game::Install(image, g_exeDir / "translation");
+    if (g_extractDir.empty())
+        game::field::SetMapInMenu(g_settings.map);
 
     g_nextFrame = Clock::now();
     g_fpsStart = g_nextFrame;

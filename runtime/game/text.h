@@ -19,6 +19,8 @@ namespace game::text
     void SetDumpFolder(const std::filesystem::path& folder);
 
     uint64_t Hash(const uint8_t* data, size_t size);
+    // One of the game's messages (its number in the main table) in English, or "".
+    std::string MessageText(uint32_t number);
     // What the English calls the game's buttons: "{BTN Circle}" (the button's name as in controls::PsButtonName) is
     // drawn as names[bit], the button the player presses for it ("A" on an Xbox controller with the confirm swap).
     void SetButtonNames(const std::string names[16]);

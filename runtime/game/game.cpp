@@ -4,6 +4,7 @@
 #include "images.h"
 #include "dialogue.h"
 #include "battle.h"
+#include "field.h"
 #include "../../common/disc.h"
 #include "../core/state.h"
 #include "../core/mem.h"
@@ -16,7 +17,7 @@ namespace game
 {
     bool g_english = true;
 
-    void Install(disc::Image&, const std::filesystem::path& translation)
+    void Install(disc::Image& image, const std::filesystem::path& translation)
     {
         // The game's text drawing goes through native code, which puts the English in place of the Japanese.
         text::Install();
@@ -26,12 +27,14 @@ namespace game
         images::Load(translation);
         dialogue::Install();
         battle::Install();
+        field::Install(image);
     }
 
     void OnFrame(uint64_t frame)
     {
         dialogue::OnFrame();
         battle::OnFrame();
+        field::OnFrame();
         // Debugging: MEW_TRACE_RAM=addr:bytes,... prints those values whenever they change, with the frame.
         static const char* trace = getenv("MEW_TRACE_RAM");
         if (!trace)

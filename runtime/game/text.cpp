@@ -16,6 +16,7 @@
 #include "images.h"
 #include "game.h"
 #include "dialogue.h"
+#include "field.h"
 #include "../core/exec.h"
 #include "../core/mem.h"
 #include "../core/state.h"
@@ -1140,6 +1141,9 @@ namespace game::text
                     english = it->second;
                 if (english.empty() && g_page.buffer == string && !g_page.english.empty() && g_english_enabled())
                     english = g_page.english;
+                // The menu's Map away from the machine is this project's map, which doesn't travel.
+                if (h == 0x1b32970e5d530c9eull && !english.empty() && field::MapIsOurs())
+                    english = "See where you can go: a map of this area and the ones around it.";
                 // The save screen, after "Saving your game and system data...": the game draws its next message
                 // from the insertion queue without putting anything in it, which leaves an empty box waiting for a
                 // button. It is the end of the save, so it says so.
@@ -1233,6 +1237,18 @@ namespace game::text
     }
 
     void SetDumpFolder(const fs::path& folder) { g_dumpFolder = folder; }
+
+    std::string MessageText(uint32_t number)
+    {
+        const uint32_t string = MessageAddress(number >> 8, number & 255);
+        const std::string* english = EnglishFor(string);
+        if (!english)
+            return "";
+        std::string out = *english;
+        for (size_t at; (at = out.find("{LEAD}")) != std::string::npos;)
+            out.replace(at, 6, LeadOf(ReadString(string)));
+        return out;
+    }
 
     void SetButtonNames(const std::string names[16])
     {

@@ -4,6 +4,8 @@
 #include <filesystem>
 #include <string>
 
+namespace ini { class File; }
+
 namespace host
 {
     enum class Aspect { Auto, Widescreen, Stretch };
@@ -34,6 +36,8 @@ namespace host
         int fastLoading = 2;      // 1 = as the console.
         int cpuSpeed = 100;       // Percent of the console's speed for the game code.
         bool showFps = false;
+        bool map = true;          // The map: its screen, and Map in the game's menu everywhere.
+        bool smallMap = true;     // The small map in the corner while walking.
         int speedUp = 300;        // Percent: how fast the speed up hotkey runs the game (battles).
 
         // Input: for each pad button (bit of psx::input::Button), keyboard keys (SDL's names) and controller inputs
@@ -52,6 +56,11 @@ namespace host
 
         void Load(const std::filesystem::path& path);
         void Save(const std::filesystem::path& path) const;
+        // Only what the game's own controls screen changes; the rest of the file stays as it is.
+        bool SaveControls(const std::filesystem::path& path) const;
+
+    private:
+        void SetControls(ini::File& f) const;
     };
 
     // The default key for each PlayStation button (indexed by bit of psx::input::Button).

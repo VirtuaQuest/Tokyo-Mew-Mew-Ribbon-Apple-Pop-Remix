@@ -26,6 +26,8 @@ namespace host
         english = f.GetBool("Game", "English", english);
         fastLoading = std::clamp(f.GetInt("Game", "FastLoading", fastLoading), 1, 8);
         cpuSpeed = std::clamp(f.GetInt("Game", "CpuSpeed", cpuSpeed), 100, 400);
+        map = f.GetBool("Game", "Map", map);
+        smallMap = f.GetBool("Game", "SmallMap", smallMap);
         showFps = f.GetBool("Game", "ShowFps", showFps);
         speedUp = std::clamp(f.GetInt("Game", "SpeedUp", speedUp), 150, 800);
         deadzone = std::clamp(f.GetInt("Input", "Deadzone", deadzone), 0, 90);
@@ -41,9 +43,38 @@ namespace host
         }
         for (int i = 0; i < controls::HOTKEY_COUNT; i++)
         {
-            hotkeyKeys[i] = f.Get("HotkeysKeyboard", controls::HotkeyId(i), controls::DefaultHotkeyKeys(i));
-            hotkeyPad[i] = f.Get("HotkeysController", controls::HotkeyId(i), controls::DefaultHotkeyPad(i));
+            // The dialogue and map keys used to be the game's own Triangle, Start and Select: until they are set
+            // themselves they go with those (on the keyboard, the map and controls screen have keys of their own).
+            const int from = controls::HotkeyFollows(i);
+            const bool shared = i == controls::LOG || i == controls::SKIP || i == controls::AUTO;
+            hotkeyKeys[i] = f.Get("HotkeysKeyboard", controls::HotkeyId(i), shared ? keys[from] : controls::DefaultHotkeyKeys(i));
+            hotkeyPad[i] = f.Get("HotkeysController", controls::HotkeyId(i), from >= 0 ? pad[from] : controls::DefaultHotkeyPad(i));
         }
+    }
+
+    void Settings::SetControls(ini::File& f) const
+    {
+        f.SetBool("Input", "SwapConfirm", swapConfirm);
+        f.SetBool("Input", "DialogueButtons", dialogueButtons);
+        f.SetBool("Game", "SmallMap", smallMap);
+        for (int i = 0; i < 16; i++)
+        {
+            f.Set("Keyboard", controls::PsButtonName(i), keys[i]);
+            f.Set("Controller", controls::PsButtonName(i), pad[i]);
+        }
+        for (int i = 0; i < controls::HOTKEY_COUNT; i++)
+        {
+            f.Set("HotkeysKeyboard", controls::HotkeyId(i), hotkeyKeys[i]);
+            f.Set("HotkeysController", controls::HotkeyId(i), hotkeyPad[i]);
+        }
+    }
+
+    bool Settings::SaveControls(const std::filesystem::path& path) const
+    {
+        ini::File f;
+        f.Load(path);
+        SetControls(f);
+        return f.Save(path);
     }
 
     void Settings::Save(const std::filesystem::path& path) const
@@ -68,21 +99,11 @@ namespace host
         f.SetBool("Game", "ShowFps", showFps);
         f.SetInt("Game", "SpeedUp", speedUp);
         f.SetInt("Input", "Deadzone", deadzone);
-        f.SetBool("Input", "SwapConfirm", swapConfirm);
         f.SetInt("Input", "Prompts", int(prompts));
         f.SetBool("Input", "BackgroundInput", backgroundInput);
-        f.SetBool("Input", "DialogueButtons", dialogueButtons);
         f.SetBool("Input", "HoldToLoad", holdToLoad);
-        for (int i = 0; i < 16; i++)
-        {
-            f.Set("Keyboard", controls::PsButtonName(i), keys[i]);
-            f.Set("Controller", controls::PsButtonName(i), pad[i]);
-        }
-        for (int i = 0; i < controls::HOTKEY_COUNT; i++)
-        {
-            f.Set("HotkeysKeyboard", controls::HotkeyId(i), hotkeyKeys[i]);
-            f.Set("HotkeysController", controls::HotkeyId(i), hotkeyPad[i]);
-        }
+        f.SetBool("Game", "Map", map);
+        SetControls(f);
         f.Save(path);
     }
 }

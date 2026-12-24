@@ -1,5 +1,6 @@
 #include "controls.h"
 #include <sstream>
+#include <utility>
 
 namespace controls
 {
@@ -63,10 +64,11 @@ namespace controls
         };
 
         const char* HOTKEY_NAMES[HOTKEY_COUNT] = { "Save state", "Load state", "Next state slot", "Previous slot",
-            "Speed up (on/off)", "Fast forward (hold)" };
-        const char* HOTKEY_IDS[HOTKEY_COUNT] = { "SaveState", "LoadState", "NextSlot", "PreviousSlot", "SpeedUp", "FastForward" };
-        const char* HOTKEY_KEYS[HOTKEY_COUNT] = { "F5", "F8", "F7", "F6", "Space", "Tab" };
-        const char* HOTKEY_PAD[HOTKEY_COUNT] = { "", "", "", "", "rightstick", "leftstick" };
+            "Speed up (on/off)", "Fast forward (hold)", "Dialogue log", "Skip dialogue", "Auto dialogue", "Map", "Controls screen" };
+        const char* HOTKEY_IDS[HOTKEY_COUNT] = { "SaveState", "LoadState", "NextSlot", "PreviousSlot", "SpeedUp", "FastForward",
+            "Log", "Skip", "Auto", "Map", "Controls" };
+        const char* HOTKEY_KEYS[HOTKEY_COUNT] = { "F5", "F8", "F7", "F6", "Space", "Tab", "W", "Return", "Backspace", "M", "O" };
+        const char* HOTKEY_PAD[HOTKEY_COUNT] = { "", "", "", "", "rightstick", "leftstick", "north", "start", "back", "back", "start" };
     }
 
     const char* StyleName(Style s)
@@ -106,6 +108,34 @@ namespace controls
     const char* HotkeyId(int h) { return h >= 0 && h < HOTKEY_COUNT ? HOTKEY_IDS[h] : ""; }
     const char* DefaultHotkeyKeys(int h) { return h >= 0 && h < HOTKEY_COUNT ? HOTKEY_KEYS[h] : ""; }
     const char* DefaultHotkeyPad(int h) { return h >= 0 && h < HOTKEY_COUNT ? HOTKEY_PAD[h] : ""; }
+
+    int HotkeyFollows(int h)
+    {
+        switch (h)
+        {
+        case LOG: return 12;               // Triangle
+        case SKIP: case OPTIONS: return 3; // Start
+        case AUTO: case MAP: return 0;     // Select
+        default: return -1;
+        }
+    }
+
+    bool Clash(int a, int b)
+    {
+        if (a > b)
+            std::swap(a, b);
+        if (a == b || b < PS_BUTTONS)
+            return a != b;
+        auto talking = [](int x) { return x == PS_BUTTONS + LOG || x == PS_BUTTONS + SKIP || x == PS_BUTTONS + AUTO; };
+        auto walking = [](int x) { return x == PS_BUTTONS + MAP || x == PS_BUTTONS + OPTIONS; };
+        // Conversations use the directions, Circle and Cross; walking uses Triangle (the menu) too.
+        const bool basic = (a >= 4 && a <= 7) || a == 13 || a == 14;
+        if (talking(b))
+            return a < PS_BUTTONS ? basic : !walking(a);
+        if (walking(b))
+            return a < PS_BUTTONS ? basic || a == 12 : !talking(a);
+        return true;
+    }
 
     std::vector<std::string> Split(const std::string& binding)
     {
