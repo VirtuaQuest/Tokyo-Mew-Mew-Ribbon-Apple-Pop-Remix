@@ -783,20 +783,75 @@ namespace game::text
             }
         };
 
+        // Where DrawString is in the canvas, as far as it decides whether it goes on: a position (FC xx yy, yy from 80) or
+        // a line break past the last cell ends the string there, and the values its remaining insertions would have
+        // taken stay in the queue for the next string. The item exchange counts on it: its list has eight rows of
+        // insertions, the canvas has room for six, and only six are queued.
+        struct Place
+        {
+            uint32_t root, a, b = 0;
+            int y = 0;
+            bool small; // Flag 40 (the game's ASCII mode): lines of 8 pixels, not 16.
+            bool ended = false;
+
+            void MoveTo(int x, int newY)
+            {
+                a = root;
+                b = 0;
+                y = newY;
+                for (int guard = 0; guard < 32 && !ended; guard++)
+                {
+                    Cell c = ReadCell(a, b);
+                    const bool across = x >= c.width;
+                    if (!across && y < c.height)
+                        return;
+                    const uint16_t next = across ? c.right : c.down;
+                    (across ? x : y) -= across ? c.width : c.height;
+                    Follow(next);
+                }
+            }
+
+            void NewLine()
+            {
+                y += small ? 8 : 16;
+                Cell c = ReadCell(a, b);
+                if (y < c.height)
+                    return;
+                y -= c.height;
+                Follow(c.down);
+            }
+
+            void Follow(uint16_t link)
+            {
+                if (link == 0xFFFF)
+                    ended = true;
+                a = link >> 8;
+                b = link & 0xFF;
+            }
+        };
+
         // False when it can't be done exactly (a value of FF, which can't be written in; an untranslated inserted
         // message that takes values itself; nesting too deep). The result is drawn as ours (ASCII), so the game's
         // one-byte codes in "in" are turned into ASCII unless it already is.
         uint64_t g_lastMessage; // The last message inserted with English (its key).
 
-        bool Expand(const std::vector<uint8_t>& in, bool ascii, Queue& q, std::vector<uint8_t>& out, bool& english, int depth)
+        bool Expand(const std::vector<uint8_t>& in, bool ascii, Queue& q, Place& place, std::vector<uint8_t>& out, bool& english, int depth)
         {
             if (depth > 6)
                 return false;
-            for (size_t i = 0; i < in.size();)
+            for (size_t i = 0; i < in.size() && !place.ended;)
             {
                 uint8_t b = in[i];
                 if (b == 0xFF)
                     break;
+                if (b == 0xFB)
+                    place.small = !place.small;
+                else if (b == 0xFD)
+                {
+                    place.NewLine();
+                    if (place.ended)
+                        break;
+                }
                 if (b >= 0xF0 && b <= 0xFA && i + 1 < in.size())
                 {
                     out.push_back(b);
@@ -831,7 +886,7 @@ namespace game::text
                         for (size_t p; (p = text.find("{LEAD}")) != std::string::npos;)
                             text.replace(p, 6, LeadOf(ReadString(at)));
                         std::vector<uint8_t> inner = Encode(text, true, 100000, Original{});
-                        if (!Expand(inner, true, q, out, english, depth + 1))
+                        if (!Expand(inner, true, q, place, out, english, depth + 1))
                             return false;
                         english = true;
                         continue;
@@ -841,6 +896,12 @@ namespace game::text
                 }
                 if (xx == 0xFF || yy == 0xFF)
                     return false;
+                if (yy >= 0x80)
+                {
+                    place.MoveTo((xx & 63) * 8, (yy & 63) * 8);
+                    if (place.ended)
+                        break;
+                }
                 out.push_back(0xFC);
                 out.push_back(xx);
                 out.push_back(yy);
@@ -854,7 +915,7 @@ namespace game::text
 
         // The string with its insertions resolved, if any inserted message has English (and nothing is taken from
         // the queue otherwise).
-        bool ExpandInserts(const std::vector<uint8_t>& s, bool ascii, std::vector<uint8_t>& out)
+        bool ExpandInserts(const std::vector<uint8_t>& s, bool ascii, uint32_t cell, int x, int y, uint32_t flags, std::vector<uint8_t>& out)
         {
             if (std::find(s.begin(), s.end(), uint8_t(0xFC)) == s.end())
                 return false;
@@ -863,7 +924,10 @@ namespace game::text
                 return false;
             out.clear();
             bool english = false;
-            if (!Expand(s, ascii, q, out, english, 0) || !english)
+            Place place{ cell, cell };
+            place.small = (flags & 0x40) != 0;
+            place.MoveTo(x, y);
+            if (!Expand(s, ascii, q, place, out, english, 0) || !english)
                 return false;
             out.push_back(0xFF);
             psx::Write32(ARGS_READ, q.read);
@@ -1187,7 +1251,8 @@ namespace game::text
                 {
                     bool ours = string >= ARENA && string < ARENA_END;
                     std::vector<uint8_t> expanded;
-                    if (ExpandInserts(ours ? ReadString(string) : bytes, ours, expanded))
+                    if (ExpandInserts(ours ? ReadString(string) : bytes, ours, c->r[psx::A0] & 0xFF, int(c->r[psx::A2] & 0xFFFF),
+                                      int(c->r[psx::A3] & 0xFFFF), flags, expanded))
                     {
                         string = Store(expanded);
                         psx::Write32(sp + 0x10, string);
