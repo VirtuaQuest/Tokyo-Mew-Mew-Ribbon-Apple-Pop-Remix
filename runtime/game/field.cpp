@@ -60,6 +60,7 @@ namespace game::field
         constexpr uint32_t MENU_ASKS = 0x80083500;     // Where the menu asks it which items to show (flags 64-73).
         constexpr uint32_t MENU_COUNT = 0x801077BC, MENU_CURSOR = 0x801077BD, MENU_ITEMS = 0x801077C2;
         constexpr int FLAG_MAP = 72, ITEM_MAP = 8;
+        constexpr uint32_t MODE = 0x800FEB28;          // The top bit: a battle, whose menu the same code builds.
         constexpr uint32_t FLAGS = 0x800FF722;         // The event flags, a bit each.
         // The list the game shows choices in: the cursor (halfword), how many (+2), which list (+6), how many
         // fit (+8, and lines at +14).
@@ -222,7 +223,10 @@ namespace game::field
             }
         }
 
-        // Is an event flag set? As the game's own, except that the menu is told to show Map.
+        bool Battle() { return psx::Read32(MODE) >> 31; }
+
+        // Is an event flag set? As the game's own, except that the menu is told to show Map (not a battle's menu, which
+        // has no such item: it would get one too many, a second Run over the help box).
         void FlagSetHook(psx::CpuState* c)
         {
             const uint32_t flag = c->r[psx::A0] & 0xFFFF;
@@ -240,7 +244,7 @@ namespace game::field
                 c->r[psx::V0] = c->r[psx::A0] ? 1 : 0;
                 instructions = 20;
             }
-            if (g_mapInMenu && flag == uint32_t(FLAG_MAP) && c->r[psx::RA] == MENU_ASKS)
+            if (g_mapInMenu && flag == uint32_t(FLAG_MAP) && c->r[psx::RA] == MENU_ASKS && !Battle())
                 c->r[psx::V0] = 1;
             c->cycle += int64_t((int64_t(instructions) * psx::g_cyclesPerInstrNum) >> psx::CYCLE_SHIFT);
             c->pc = c->r[psx::RA];
@@ -536,7 +540,7 @@ namespace game::field
     bool MapChosen()
     {
         const uint32_t cursor = psx::Read8(MENU_CURSOR);
-        return MapIsOurs() && Command() == COMMAND_MENU && Step() == 2 && cursor < psx::Read8(MENU_COUNT) &&
+        return MapIsOurs() && !Battle() && Command() == COMMAND_MENU && Step() == 2 && cursor < psx::Read8(MENU_COUNT) &&
             psx::Read16(MENU_ITEMS + cursor * 2) == uint32_t(ITEM_MAP);
     }
 
